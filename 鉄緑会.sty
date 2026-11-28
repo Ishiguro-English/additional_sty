@@ -44,7 +44,7 @@
 \renewcommand{\ebgtfamily}{\originalgtfamily\ebseries\mathversion{bold}\ebgtrel}
 \def\oubungtseries{\originalgtfamily\mdseries}
 % 基本設定--------------------------------------------------------------------
-\番号付け変更[1]{\ajKaku}\番号付け変更[2]{\ajMaru}\番号付け変更[3]{\ajKakkoalph}%
+\番号付け変更[1]{\ajKaku}\番号付け変更[2]{\ajMaru}\番号付け変更[3]{\ajKakkoalph}\番号付け変更[3]{\ajKakkoroman}%
 \番号付き箇条書きの空白設定(0pt)<0zw>[1zw]{1.5zw}{1zw}%
 \選択肢番号付け変更{\Kaku}%
 \選択肢の空白設定(0pt)<0zw>[1zw]{1zw}%
@@ -652,7 +652,7 @@
 \newenvironment{bignumenu}{\begin{enumerate}\全番号付け変更{\bignum}}{\end{enumerate}}%
 \解答選択肢の見出し強調対応{\Bignum}{\gbfamily\Star}%
 %---
-\newcommand{\全番号付け変更}[1]{\番号付け変更[1]{#1}\番号付け変更[2]{#1}\番号付け変更[3]{#1}}%
+\newcommand{\全番号付け変更}[1]{\番号付け変更[1]{#1}\番号付け変更[2]{#1}\番号付け変更[3]{#1}\番号付け変更[4]{#1}}%
 \def\maru{\ajMaru}%
 \newenvironment{maruenu}{\begin{enumerate}\全番号付け変更{\ajMaru}}{\end{enumerate}}%
 \def\marub#1{\bgt{\ajKuroMaru{#1}}}%
