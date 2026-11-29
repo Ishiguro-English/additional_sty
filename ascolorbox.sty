@@ -330,70 +330,131 @@ underlay last={\draw[\basiccolor!50!white!40!white,line width=.5pt]
        -- (frame.north west);},
 IfValueTF={#1}{title={【#2】〈#1〉}}{title=【#2】},before upper=\段落下げ,#4}
 
+\newcommand{\ascolorboxsetup}[2]{%
+  \ifthenelse{\equal{#2}{}}{%
+    \tcbset{%
+      notitle,%
+      underlay unbroken={%
+        \fill[\basiccolor]
+          ([xshift=2pt,yshift=-2pt]frame.north west) -- ++ (0pt,-8pt)
+          arc [start angle=270, end angle=360, radius=8pt] -- cycle;
+        \fill[\basiccolor]
+          ([xshift=-2pt,yshift=-2pt]frame.north east) -- ++ (-8pt,0pt)
+          arc [start angle=180, end angle=270, radius=8pt] -- cycle;
+        \fill[\basiccolor]
+          ([xshift=-2pt,yshift=2pt]frame.south east) -- ++ (0pt,8pt)
+          arc [start angle=90, end angle=180, radius=8pt] -- cycle;
+        \fill[\basiccolor]
+          ([xshift=2pt,yshift=2pt]frame.south west) -- ++ (8pt,0pt)
+          arc [start angle=0, end angle=90, radius=8pt] -- cycle;
+        \draw[\basiccolor!50!white,line width=.5pt]
+          ([yshift=-4pt]frame.north east) -- ([xshift=-12pt,yshift=-4pt]frame.north east)
+          arc [start angle=180, end angle=270, radius=8pt]
+          -- ([xshift=-4pt,yshift=12pt]frame.south east)
+          arc [start angle=90, end angle=180, radius=8pt]
+          -- ([xshift=12pt,yshift=4pt]frame.south west)
+          arc [start angle=0, end angle=90, radius=8pt]
+          -- ([xshift=4pt,yshift=-12pt]frame.north west)
+          arc [start angle=270, end angle=360, radius=8pt]
+          -- ([yshift=-4pt]frame.north west);%
+      },%
+      underlay first={%
+        \fill[\basiccolor]
+          ([xshift=2pt,yshift=-2pt]frame.north west) -- ++ (0pt,-8pt)
+          arc [start angle=270, end angle=360, radius=8pt] -- cycle;
+        \fill[\basiccolor]
+          ([xshift=-2pt,yshift=-2pt]frame.north east) -- ++ (-8pt,0pt)
+          arc [start angle=180, end angle=270, radius=8pt] -- cycle;
+        \draw[\basiccolor!50!white,line width=.5pt]
+          ([yshift=-4pt]frame.north east) -- ([xshift=-12pt,yshift=-4pt]frame.north east)
+          arc [start angle=180, end angle=270, radius=8pt]
+          -- ([xshift=-4pt]frame.south east);
+        \draw[\basiccolor!50!white,line width=.5pt]
+          ([xshift=4pt]frame.south west)
+          -- ([xshift=4pt,yshift=-12pt]frame.north west)
+          arc [start angle=270, end angle=360, radius=8pt]
+          -- ([yshift=-4pt]frame.north west);%
+      },%
+    }%
+  }{%
+    \tcbset{%
+      IfValueTF={#1}{title=\!\,【#2】〈#1〉\!\,}{title=\!\,【#2】\!\,},%
+      underlay unbroken={%
+        \fill[\basiccolor]
+          ([xshift=2pt,yshift=-2pt]frame.north west) -- ++ (0pt,-8pt)
+          arc [start angle=270, end angle=360, radius=8pt] -- cycle;
+        \fill[\basiccolor]
+          ([xshift=-2pt,yshift=-2pt]frame.north east) -- ++ (-8pt,0pt)
+          arc [start angle=180, end angle=270, radius=8pt] -- cycle;
+        \fill[\basiccolor]
+          ([xshift=-2pt,yshift=2pt]frame.south east) -- ++ (0pt,8pt)
+          arc [start angle=90, end angle=180, radius=8pt] -- cycle;
+        \fill[\basiccolor]
+          ([xshift=2pt,yshift=2pt]frame.south west) -- ++ (8pt,0pt)
+          arc [start angle=0, end angle=90, radius=8pt] -- cycle;
+        \draw[\basiccolor!50!white,line width=.5pt]
+          ([yshift=-4pt]title.east|-frame.north east) -- ([xshift=-12pt,yshift=-4pt]frame.north east)
+          arc [start angle=180, end angle=270, radius=8pt]
+          -- ([xshift=-4pt,yshift=12pt]frame.south east)
+          arc [start angle=90, end angle=180, radius=8pt]
+          -- ([xshift=12pt,yshift=4pt]frame.south west)
+          arc [start angle=0, end angle=90, radius=8pt]
+          -- ([xshift=4pt,yshift=-12pt]frame.north west)
+          arc [start angle=270, end angle=360, radius=8pt]
+          -- ([yshift=-4pt]frame.north west-|title.west);%
+      },%
+      underlay first={%
+        \fill[\basiccolor]
+          ([xshift=2pt,yshift=-2pt]frame.north west) -- ++ (0pt,-8pt)
+          arc [start angle=270, end angle=360, radius=8pt] -- cycle;
+        \fill[\basiccolor]
+          ([xshift=-2pt,yshift=-2pt]frame.north east) -- ++ (-8pt,0pt)
+          arc [start angle=180, end angle=270, radius=8pt] -- cycle;
+        \draw[\basiccolor!50!white,line width=.5pt]
+          ([yshift=-4pt]title.east|-frame.north east) -- ([xshift=-12pt,yshift=-4pt]frame.north east)
+          arc [start angle=180, end angle=270, radius=8pt]
+          -- ([xshift=-4pt]frame.south east);
+        \draw[\basiccolor!50!white,line width=.5pt]
+          ([xshift=4pt]frame.south west)
+          -- ([xshift=4pt,yshift=-12pt]frame.north west)
+          arc [start angle=270, end angle=360, radius=8pt]
+          -- ([yshift=-4pt]frame.north west-|title.west);%
+      },%
+    }%
+  }%
+}
 
 \DeclareTColorBox{ascolorbox12}{ o m O{} }%
-{enhanced, colback=white, colframe=\basiccolor, sharp corners,boxrule=2pt,
-attach boxed title to top left={xshift=1cm,yshift=-9pt}, fonttitle=\bfseries,varwidth boxed title=0.7\linewidth, coltitle=\basiccolor, breakable,
- enlarge top by=2mm, top=4mm,
-%boxed title style={colframe=\basiccolor, size=small,colback=\basiccolor!50!white!20!white}, 
+{enhanced, colback=white, colframe=\basiccolor, sharp corners, boxrule=2pt,
+attach boxed title to top left={xshift=1cm,yshift=-9pt}, fonttitle=\bfseries, varwidth boxed title=0.7\linewidth, coltitle=\basiccolor, breakable,
+enlarge top by=2mm, top=4mm,
 colbacktitle=white, boxed title style={left=0pt, right=0pt, frame hidden, boxrule=0pt},%
-underlay unbroken={\fill[\basiccolor]
-       ([xshift=2pt,yshift=-2pt]frame.north west) -- ++ (0pt,-8pt)
-       arc [start angle=270, end angle=360, radius=8pt] -- cycle;
-       \fill[\basiccolor]
-       ([xshift=-2pt,yshift=-2pt]frame.north east) -- ++ (-8pt,0pt)
-       arc [start angle=180, end angle=270, radius=8pt] -- cycle;
-       \fill[\basiccolor]
-       ([xshift=-2pt,yshift=2pt]frame.south east) -- ++ (0pt,8pt)
-       arc [start angle=90, end angle=180, radius=8pt] -- cycle;
-       \fill[\basiccolor]
-       ([xshift=2pt,yshift=2pt]frame.south west) -- ++ (8pt,0pt)
-       arc [start angle=0, end angle=90, radius=8pt] -- cycle;
-       \draw[\basiccolor!50!white,line width=.5pt]
-       ([yshift=-4pt]title.east|-frame.north east) -- ([xshift=-12pt,yshift=-4pt]frame.north east) 
-       arc [start angle=180, end angle=270, radius=8pt] 
-       -- ([xshift=-4pt,yshift=12pt]frame.south east) 
-       arc [start angle=90, end angle=180, radius=8pt] 
-       -- ([xshift=12pt,yshift=4pt]frame.south west)
-       arc [start angle=0, end angle=90, radius=8pt] 
-       -- ([xshift=4pt,yshift=-12pt]frame.north west)
-       arc [start angle=270, end angle=360, radius=8pt] 
-       -- ([yshift=-4pt]frame.north west-|title.west) ;},
-underlay first={\fill[\basiccolor]
-       ([xshift=2pt,yshift=-2pt]frame.north west) -- ++ (0pt,-8pt)
-       arc [start angle=270, end angle=360, radius=8pt] -- cycle;
-       \fill[\basiccolor]
-       ([xshift=-2pt,yshift=-2pt]frame.north east) -- ++ (-8pt,0pt)
-       arc [start angle=180, end angle=270, radius=8pt] -- cycle;
-       \draw[\basiccolor!50!white,line width=.5pt]
-       ([yshift=-4pt]title.east|-frame.north east) -- ([xshift=-12pt,yshift=-4pt]frame.north east) 
-       arc [start angle=180, end angle=270, radius=8pt] 
-       -- ([xshift=-4pt]frame.south east);
-       \draw[\basiccolor!50!white,line width=.5pt]
-       ([xshift=4pt]frame.south west)
-       -- ([xshift=4pt,yshift=-12pt]frame.north west)
-       arc [start angle=270, end angle=360, radius=8pt] 
-       -- ([yshift=-4pt]frame.north west-|title.west) ;},
-underlay middle={       \draw[\basiccolor!50!white,line width=.5pt]
-       ([xshift=-4pt]frame.north east)
-       -- ([xshift=-4pt]frame.south east);
-       \draw[\basiccolor!50!white,line width=.5pt]
-       ([xshift=4pt]frame.south west)
-       -- ([xshift=4pt]frame.north west);},
-underlay last={\fill[\basiccolor]
-       ([xshift=-2pt,yshift=2pt]frame.south east) -- ++ (0pt,8pt)
-       arc [start angle=90, end angle=180, radius=8pt] -- cycle;
-       \fill[\basiccolor]
-       ([xshift=2pt,yshift=2pt]frame.south west) -- ++ (8pt,0pt)
-       arc [start angle=0, end angle=90, radius=8pt] -- cycle;
-       \draw[\basiccolor!50!white,line width=.5pt]
-       ([xshift=-4pt]frame.north east) 
-       -- ([xshift=-4pt,yshift=12pt]frame.south east) 
-       arc [start angle=90, end angle=180, radius=8pt] 
-       -- ([xshift=12pt,yshift=4pt]frame.south west)
-       arc [start angle=0, end angle=90, radius=8pt] 
-       -- ([xshift=4pt]frame.north west);},
-IfValueTF={#1}{title=\!\,【#2】〈#1〉\!\,}{title=\!\,【#2】\!\,},before upper=\段落下げ,#3}
+underlay middle={%
+  \draw[\basiccolor!50!white,line width=.5pt]
+    ([xshift=-4pt]frame.north east)
+    -- ([xshift=-4pt]frame.south east);
+  \draw[\basiccolor!50!white,line width=.5pt]
+    ([xshift=4pt]frame.south west)
+    -- ([xshift=4pt]frame.north west);%
+},%
+underlay last={%
+  \fill[\basiccolor]
+    ([xshift=-2pt,yshift=2pt]frame.south east) -- ++ (0pt,8pt)
+    arc [start angle=90, end angle=180, radius=8pt] -- cycle;
+  \fill[\basiccolor]
+    ([xshift=2pt,yshift=2pt]frame.south west) -- ++ (8pt,0pt)
+    arc [start angle=0, end angle=90, radius=8pt] -- cycle;
+  \draw[\basiccolor!50!white,line width=.5pt]
+    ([xshift=-4pt]frame.north east)
+    -- ([xshift=-4pt,yshift=12pt]frame.south east)
+    arc [start angle=90, end angle=180, radius=8pt]
+    -- ([xshift=12pt,yshift=4pt]frame.south west)
+    arc [start angle=0, end angle=90, radius=8pt]
+    -- ([xshift=4pt]frame.north west);%
+},%
+before upper=\段落下げ,
+/utils/exec={\ascolorboxsetup{#1}{#2}},
+#3}
 
 
 \DeclareTColorBox{ascolorbox13}{ o m O{} }%

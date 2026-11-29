@@ -1,7 +1,7 @@
 \NeedsTeXFormat{pLaTeX2e}
 \ProvidesPackage{構文}[2026/08/22, ver.1.0.1]
 
-\fboxsep=1pt
+%\fboxsep=1pt
 \let\originalfbox\fbox
 \renewcommand{\fbox}[1]{\originalfbox{\vphantom{あ}#1}}
 \renewcommand{\白黒反転文字列}[1]{%
@@ -25,6 +25,7 @@
 \def\x#1{\textcolor{brown}{\uu{\textcolor{black}{#1}}{\bgt{×}}}}
 \def\X[#1]#2{\textcolor{brown}{\uu{\textcolor{black}{#2}}{\bgt{#1}}}}
 \newcommand{\gray}[1]{\textcolor{black!60}{(#1)}}
+\providecommand{\keikou}[1]{\ul[.05zw,width=3.4pt,color=black!25,background]{#1}}
 \renewcommand{\mru}[2][]{%
   \jghostguarded{% 前後に和文ゴースト挿入
   \begingroup
