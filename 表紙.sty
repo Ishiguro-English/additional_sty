@@ -38,6 +38,41 @@
 
 %-------------------------------------------------------------------
 
+\newlength{\テキスト表紙幅}
+\NewDocumentCommand\テキスト表紙{ O{white} m m m m }
+  {%
+    \thispagestyle{empty}
+    \def\テキスト表紙サブタイトル{\gt[3]{\Large#2}}
+    \def\テキスト表紙タイトル{\gt[5]{\scalebox{2.2}{#3}}}
+    \def\テキスト表紙科{\Large#4}
+    \def\テキスト表紙右下{\large#5}
+    \settowidth{\テキスト表紙幅}{\テキスト表紙タイトル}
+    \begin{tikzpicture}[overlay, remember picture]
+      \coordinate (frameNW) at
+        ([xshift=1.5cm,yshift=-1.5cm]current page.north west);
+      \coordinate (frameNE) at
+        ([xshift=-1.5cm,yshift=-1.5cm]current page.north east);
+      \coordinate (frameSE) at
+        ([xshift=-1.5cm,yshift=1.5cm]current page.south east);
+      \coordinate (frameSW) at
+        ([xshift=1.5cm,yshift=1.5cm]current page.south west);
+      \coordinate (P) at ($(frameNW)!1/7!(frameSW)$);
+      \draw[draw=none,fill=#1!30]
+        (current page.north west)--(current page.north east)--(current page.south east)--(current page.south west)--cycle;
+      \draw[color=black,line width=2.25pt]
+        ([xshift=1.375pt,yshift=-2.25pt]frameNE)--([xshift=1.375pt,yshift=-1.375pt]frameSE)--([xshift=2.25pt,yshift=-1.375pt]frameSW);
+      \draw[color=black,line width=.5pt]
+        (frameNW)--(frameNE)--(frameSE)--(frameSW)--cycle;
+      \draw[color=black,line width=3.25pt] (P) -- ([xshift=\dimexpr\テキスト表紙幅+10mm\relax]P);
+      \node[anchor=north west] at ([xshift=4mm, yshift=-2mm]P) {\テキスト表紙タイトル};
+      \node[anchor=south west] at ([xshift=4mm, yshift=2mm]P) {\テキスト表紙サブタイトル};
+      \node[anchor=north east] at ([yshift=-2mm]frameSE) {\hosogo\テキスト表紙右下};
+      \node[anchor=south east] at ([xshift=-4mm, yshift=4mm]frameSE) {\gt[5]{\Large 鉄緑会}\gt[3]{\テキスト表紙科}};
+    \end{tikzpicture}
+  }
+
+%-------------------------------------------------------------------
+
 \newlength{\spcoverH@sp@one}
 
 %\definecolor{背景上部}{RGB}{239,246,253}
