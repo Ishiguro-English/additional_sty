@@ -258,8 +258,10 @@
   \clearpage}
 
 %===================================================================
+\makeatletter
 \newcounter{tsume@total}
 \newcounter{tsume@chap}
+\newmarks\tsume@marks
 
 \pgfkeys{
   /tsume/.is family, /tsume,
@@ -317,13 +319,12 @@
     }{%
       \setcounter{tsume@chap}{#1}%
       \ifthenelse{\NOT \equal{\tsume@first}{}}{\addtocounter{tsume@chap}{-1}}{}%
-      \edef#2{\tsume@prefix\arabic{tsume@chap}\tsume@suffix}%
+      \edef#2{\tsume@prefix\単発tetsuarabic{\value{tsume@chap}}\tsume@suffix}%
     }%
   }%
 }
 
 \newcommand{\tsume@draw}[6]{%
-  % #1:枠色, #2:塗色, #3:上端Y, #4:下端Y, #5:ラベル, #6:タイトル
   \pgfmathsetmacro{\yMid}{#3 - \tsume@labelheight}%
   \pgfmathsetmacro{\yText}{\yMid - 0.1}%
   \ifx&#2&\else
@@ -341,6 +342,22 @@
     -- ([xshift=\tsume@sign*1.2cm,yshift=\yMid cm]current page.north \tsume@anchor);
   \draw([xshift=\tsume@sign*0.6cm,yshift=\yText cm]current page.north \tsume@anchor)
     node[below]{\pbox<t>{\textcolor{#1}{\gt{#6}}}};
+}
+
+\let\tsume@orig@stepcounter\stepcounter
+\renewcommand{\stepcounter}[1]{%
+  \tsume@orig@stepcounter{#1}%
+  \ifthenelse{\equal{#1}{section}}{\marks\tsume@marks{\arabic{section}}}{}%
+}
+\newcommand{\tsume@aftersec}{\@ifstar{\tsume@sec@star}{\tsume@sec@nostar}}
+\newcommand{\tsume@sec@star}[1]{\tsume@orig@section*{#1}}
+\newcommand{\tsume@sec@nostar}[2][]{%
+  \ifx&#1&%
+    \tsume@orig@section{#2}%
+  \else
+    \tsume@orig@section[#1]{#2}%
+  \fi
+  \marks\tsume@marks{\arabic{section}}%
 }
 
 \newcommand{\ツメ}[2][]{%
@@ -373,6 +390,7 @@
   \fancyhead[OL,ER]{}%
   \fancyhead[OR]{\１５文字[r]{\tsume@headleft}}%
   \fancyhead[EL]{\１５文字[l]{\tsume@headright}}%
+  \marks\tsume@marks{0}%
   \AtBeginShipout{\AtBeginShipoutAddToBox{%
     \begin{tikzpicture}[remember picture,overlay]%
       \ifthenelse{\isodd{\value{page}}}{%
@@ -398,16 +416,29 @@
         \@ifundefined{tsume@title@\i}{%
           \edef\tab@c{\tsume@color}\def\tab@t{}%
         }{%
-          \def\tab@c{white}\edef\tab@t{\csname tsume@title@\i\endcsname}%
+          \def\tab@c{white}%
+          \expandafter\let\expandafter\tab@t\csname tsume@title@\i\endcsname
         }%
         \tsume@label{\i}{\tab@l}%
         \tsume@draw{\tab@c}{}{\yTop}{\yBot}{\tab@l}{\tab@t}%
       }%
+      % 最終タブ下端線
+      \pgfmathsetmacro{\yLastBot}{-1 - \tsume@tabheight*\value{tsume@total}}%
+      \draw[draw=white,semithick]
+        ([xshift=0cm,yshift=\yLastBot cm]current page.north \tsume@anchor)
+        -- ([xshift=\tsume@sign*1.2cm,yshift=\yLastBot cm]current page.north \tsume@anchor);
       % 現在章
-      \pgfmathsetmacro{\yTop}{-1 - \tsume@tabheight*(\thesection - 1)}%
-      \pgfmathsetmacro{\yBot}{\yTop - \tsume@tabheight}%
-      \tsume@label{\thesection}{\act@l}%
-      \tsume@draw{white}{\tsume@activecolor}{\yTop}{\yBot}{\act@l}{\@nameuse{tsume@title@\thesection}}%
+      \edef\tsume@secnum{\botmarks\tsume@marks}%
+      \ifx\tsume@secnum\@empty\def\tsume@secnum{0}\fi
+      \ifthenelse{\tsume@secnum>0 \OR \NOT \equal{\tsume@first}{}}{%
+        \setcounter{tsume@chap}{\tsume@secnum}%
+        \ifthenelse{\NOT \equal{\tsume@first}{}}{\stepcounter{tsume@chap}}{}%
+        \pgfmathsetmacro{\yTop}{-1 - \tsume@tabheight*(\value{tsume@chap} - 1)}%
+        \pgfmathsetmacro{\yBot}{\yTop - \tsume@tabheight}%
+        \tsume@label{\value{tsume@chap}}{\act@l}%
+        \expandafter\let\expandafter\act@t\csname tsume@title@\arabic{tsume@chap}\endcsname
+        \tsume@draw{white}{\tsume@activecolor}{\yTop}{\yBot}{\act@l}{\act@t}%
+      }{}%
       % ノンブル
       \draw[draw=white,fill=white]
         ([xshift=\tsume@sign*0.6cm,yshift=.6cm]current page.south \tsume@anchor)
@@ -415,3 +446,4 @@
     \end{tikzpicture}%
   }}%
 }
+\makeatother
