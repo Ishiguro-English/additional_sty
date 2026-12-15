@@ -258,11 +258,16 @@
   \clearpage}
 
 %===================================================================
-\makeatletter
 \newcounter{tsume@total}
 \newcounter{tsume@chap}
 \newcounter{tsume@tmp}
 \newcounter{tsume@active}
+\newlength{\tsume@labelw}
+\newlength{\tsume@maxlabelw}
+\newlength{\tsume@onecharw}
+\newif\iftsume@hide
+\tsume@hidefalse
+\newcommand{\ツメなし}{\thispagestyle{empty}\global\tsume@hidetrue}
 
 \pgfkeys{
   /tsume/.is family, /tsume,
@@ -275,6 +280,7 @@
   最大数/.store in=\tsume@max,
   タブ高さ/.store in=\tsume@tabheight,
   ラベル高さ/.store in=\tsume@labelheight,
+  タイトル横幅/.store in=\tsume@manualchars,
   ヘッダ左/.store in=\tsume@headleft,
   ヘッダ右/.store in=\tsume@headright,
   色=gray!80!white,
@@ -286,6 +292,7 @@
   最大数=9,
   タブ高さ=2.5,
   ラベル高さ=0.6,
+  タイトル横幅=,
   ヘッダ左={テーマ別\quad 読解演習},
   ヘッダ右={\zap{至高の英語長文\large Lumina}},
   .unknown/.code={%
@@ -331,17 +338,17 @@
   \ifx&#2&\else
     \draw[draw=#1,fill=#2]
       ([xshift=0cm,yshift=#3 cm]current page.north \tsume@anchor)
-      rectangle ([xshift=\tsume@sign*1.2cm,yshift=#4 cm]current page.north \tsume@anchor);
+      rectangle ([xshift=\tsume@sign*\tsume@tabwidth cm,yshift=#4 cm]current page.north \tsume@anchor);
   \fi
   \draw[draw=#1,semithick]
     ([xshift=0cm,yshift=#3 cm]current page.north \tsume@anchor)
-    -- ([xshift=\tsume@sign*1.2cm,yshift=#3 cm]current page.north \tsume@anchor);
-  \draw([xshift=\tsume@sign*0.6cm,yshift=#3 cm]current page.north \tsume@anchor)
+    -- ([xshift=\tsume@sign*\tsume@tabwidth cm,yshift=#3 cm]current page.north \tsume@anchor);
+  \draw([xshift=\tsume@sign*\tsume@halfwidth cm,yshift=#3 cm]current page.north \tsume@anchor)
     node[below]{\textcolor{#1}{\gt{#5}}};
   \draw[draw=#1,semithick]
     ([xshift=0cm,yshift=\yMid cm]current page.north \tsume@anchor)
-    -- ([xshift=\tsume@sign*1.2cm,yshift=\yMid cm]current page.north \tsume@anchor);
-  \draw([xshift=\tsume@sign*0.6cm,yshift=\yText cm]current page.north \tsume@anchor)
+    -- ([xshift=\tsume@sign*\tsume@tabwidth cm,yshift=\yMid cm]current page.north \tsume@anchor);
+  \draw([xshift=\tsume@sign*\tsume@halfwidth cm,yshift=\yText cm]current page.north \tsume@anchor)
     node[below]{\pbox<t>{\textcolor{#1}{\gt{#6}}}};
 }
 
@@ -354,12 +361,35 @@
   \foreach \i in {1,...,\tsume@max}{%
     \@ifundefined{tsume@title@\i}{}{\stepcounter{tsume@total}}%
   }%
+  % 横幅の決定（手動文字数指定があれば優先、なければ全ラベルの最大文字幅から自動計算）
+  \ifx\tsume@manualchars\@empty
+    \setlength{\tsume@maxlabelw}{0pt}%
+    \foreach \i in {1,...,\value{tsume@total}}{%
+      \tsume@label{\i}{\tsume@tmptxt}%
+      \settowidth{\tsume@labelw}{{\normalsize\gt{\tsume@tmptxt}}}%
+      \ifdim\tsume@labelw>\tsume@maxlabelw
+        \global\tsume@maxlabelw=\tsume@labelw
+      \fi
+    }%
+    % 最大文字幅(pt)をcmへ換算 + 左右余白0.3cm（最小幅0.95cm）
+    \pgfmathsetmacro{\tsume@calcw}{max(0.95, \tsume@maxlabelw/28.45275 + 0.3)}%
+    \edef\tsume@tabwidth{\tsume@calcw}%
+  \else
+    % 全角1文字の幅を計測し、指定文字数分 + 左右余白0.3cm で横幅を算出
+    \settowidth{\tsume@onecharw}{{\normalsize\gt{漢}}}%
+    \pgfmathsetmacro{\tsume@calcw}{(\tsume@onecharw/28.45275)*\tsume@manualchars + 0.3}%
+    \edef\tsume@tabwidth{\tsume@calcw}%
+  \fi
+  \pgfmathsetmacro{\tsume@halfwidth}{\tsume@tabwidth * 0.5}%
+  \pgfmathsetmacro{\tsume@circlerad}{min(0.4, \tsume@halfwidth * 0.72)}%
+  % タブ横幅に連動した左余白の算出（従来 1.2cm 幅に対して 1.5cm だった比率 +0.3cm を維持）
+  \pgfmathsetmacro{\tsume@leftmargin}{\tsume@tabwidth + 0.3}%
   % \ツメ が呼ばれた時点（序章ページ開始時）の section 値を初期値として記録
   \setcounter{tsume@active}{\value{section}}%
   \余白設定[%
     上余白=.5truecm,%
     下余白=.5truecm,%
-    左余白=1.5truecm,%
+    左余白=\tsume@leftmargin truecm,%
     左右差=-.5truecm,%
     段間隔=.5truecm,%
     段組の仕切り線の太さ=.5truept,%
@@ -378,63 +408,66 @@
   \fancyhead[OR]{\１５文字[r]{\tsume@headleft}}%
   \fancyhead[EL]{\１５文字[l]{\tsume@headright}}%
   \AtBeginShipout{%
-    \AtBeginShipoutAddToBox{%
-      \begin{tikzpicture}[remember picture,overlay]%
-        \ifthenelse{\isodd{\value{page}}}{%
-          \def\tsume@anchor{east}\def\tsume@sign{-1}%
-        }{%
-          \def\tsume@anchor{west}\def\tsume@sign{1}%
-        }%
-        % 外枠・飾線
-        \draw[draw=\tsume@color,fill=\tsume@color]
-          ([xshift=\tsume@sign*1.2cm,yshift=0cm]current page.south \tsume@anchor)
-          rectangle (current page.north \tsume@anchor);
-        \draw[draw=\tsume@color,thick]
-          ([xshift=0cm,yshift=-1cm]current page.north \tsume@anchor)
-          -- ([xshift=\tsume@sign*7cm,yshift=-1cm]current page.north \tsume@anchor);
-        \draw[draw=\tsume@color,fill=\tsume@color]
-          ([xshift=\tsume@sign*7cm,yshift=-1cm]current page.north \tsume@anchor) circle[radius=.1cm];
-        \draw[draw=\tsume@color,fill=\tsume@color]
-          (current page.south east) rectangle ([xshift=0cm,yshift=.6cm]current page.south west);
-        % 全タブ
-        \foreach \i in {1,...,\tsume@max}{%
-          \pgfmathsetmacro{\yTop}{-1 - \tsume@tabheight*(\i - 1)}%
-          \pgfmathsetmacro{\yBot}{\yTop - \tsume@tabheight}%
-          \@ifundefined{tsume@title@\i}{%
-            \edef\tab@c{\tsume@color}\def\tab@t{}%
+    \iftsume@hide
+      \global\tsume@hidefalse
+    \else
+      \AtBeginShipoutAddToBox{%
+        {\normalsize\begin{tikzpicture}[remember picture,overlay]%
+          \ifthenelse{\isodd{\value{page}}}{%
+            \def\tsume@anchor{east}\def\tsume@sign{-1}%
           }{%
-            \def\tab@c{white}%
-            \expandafter\let\expandafter\tab@t\csname tsume@title@\i\endcsname
+            \def\tsume@anchor{west}\def\tsume@sign{1}%
           }%
-          \tsume@label{\i}{\tab@l}%
-          \tsume@draw{\tab@c}{}{\yTop}{\yBot}{\tab@l}{\tab@t}%
-        }%
-        % 最終タブ下端線
-        \pgfmathsetmacro{\yLastBot}{-1 - \tsume@tabheight*\value{tsume@total}}%
-        \draw[draw=white,semithick]
-          ([xshift=0cm,yshift=\yLastBot cm]current page.north \tsume@anchor)
-          -- ([xshift=\tsume@sign*1.2cm,yshift=\yLastBot cm]current page.north \tsume@anchor);
-        % 現在章（このページ開始時に確定していた tsume@active を使用）
-        \setcounter{tsume@chap}{\value{tsume@active}}%
-        \ifthenelse{\NOT \equal{\tsume@first}{}}{%
-          \stepcounter{tsume@chap}%
-        }{}%
-        \ifthenelse{\value{tsume@chap}>0}{%
-          \edef\tsume@cur{\arabic{tsume@chap}}%
-          \pgfmathsetmacro{\yTop}{-1 - \tsume@tabheight*(\tsume@cur - 1)}%
-          \pgfmathsetmacro{\yBot}{\yTop - \tsume@tabheight}%
-          \tsume@label{\tsume@cur}{\act@l}%
-          \expandafter\let\expandafter\act@t\csname tsume@title@\tsume@cur\endcsname
-          \tsume@draw{white}{\tsume@activecolor}{\yTop}{\yBot}{\act@l}{\act@t}%
-        }{}%
-        % ノンブル
-        \draw[draw=white,fill=white]
-          ([xshift=\tsume@sign*0.6cm,yshift=.6cm]current page.south \tsume@anchor)
-          circle(.4cm) node{\bgt{\arabic{page}}};
-      \end{tikzpicture}%
-    }%
+          % 外枠・飾線
+          \draw[draw=\tsume@color,fill=\tsume@color]
+            ([xshift=\tsume@sign*\tsume@tabwidth cm,yshift=0cm]current page.south \tsume@anchor)
+            rectangle (current page.north \tsume@anchor);
+          \draw[draw=\tsume@color,thick]
+            ([xshift=0cm,yshift=-1cm]current page.north \tsume@anchor)
+            -- ([xshift=\tsume@sign*7cm,yshift=-1cm]current page.north \tsume@anchor);
+          \draw[draw=\tsume@color,fill=\tsume@color]
+            ([xshift=\tsume@sign*7cm,yshift=-1cm]current page.north \tsume@anchor) circle[radius=.1cm];
+          \draw[draw=\tsume@color,fill=\tsume@color]
+            (current page.south east) rectangle ([xshift=0cm,yshift=\tsume@halfwidth cm]current page.south west);
+          % 全タブ
+          \foreach \i in {1,...,\tsume@max}{%
+            \pgfmathsetmacro{\yTop}{-1 - \tsume@tabheight*(\i - 1)}%
+            \pgfmathsetmacro{\yBot}{\yTop - \tsume@tabheight}%
+            \@ifundefined{tsume@title@\i}{%
+              \edef\tab@c{\tsume@color}\def\tab@t{}%
+            }{%
+              \def\tab@c{white}%
+              \expandafter\let\expandafter\tab@t\csname tsume@title@\i\endcsname
+            }%
+            \tsume@label{\i}{\tab@l}%
+            \tsume@draw{\tab@c}{}{\yTop}{\yBot}{\tab@l}{\tab@t}%
+          }%
+          % 最終タブ下端線
+          \pgfmathsetmacro{\yLastBot}{-1 - \tsume@tabheight*\value{tsume@total}}%
+          \draw[draw=white,semithick]
+            ([xshift=0cm,yshift=\yLastBot cm]current page.north \tsume@anchor)
+            -- ([xshift=\tsume@sign*\tsume@tabwidth cm,yshift=\yLastBot cm]current page.north \tsume@anchor);
+          % 現在章（このページ開始時に確定していた tsume@active を使用）
+          \setcounter{tsume@chap}{\value{tsume@active}}%
+          \ifthenelse{\NOT \equal{\tsume@first}{}}{%
+            \stepcounter{tsume@chap}%
+          }{}%
+          \ifthenelse{\value{tsume@chap}>0}{%
+            \edef\tsume@cur{\arabic{tsume@chap}}%
+            \pgfmathsetmacro{\yTop}{-1 - \tsume@tabheight*(\tsume@cur - 1)}%
+            \pgfmathsetmacro{\yBot}{\yTop - \tsume@tabheight}%
+            \tsume@label{\tsume@cur}{\act@l}%
+            \expandafter\let\expandafter\act@t\csname tsume@title@\tsume@cur\endcsname
+            \tsume@draw{white}{\tsume@activecolor}{\yTop}{\yBot}{\act@l}{\act@t}%
+          }{}%
+          % ノンブル（下端・横端ともに \tsume@halfwidth cm の等距離に配置）
+          \draw[draw=white,fill=white]
+            ([xshift=\tsume@sign*\tsume@halfwidth cm,yshift=\tsume@halfwidth cm]current page.south \tsume@anchor)
+            circle(\tsume@circlerad cm) node{\bgt{\arabic{page}}};
+        \end{tikzpicture}}%
+      }%
+    \fi
     % このページの描画がすべて終わったあと、次のページ用に現在の section 値を保存する
     \global\setcounter{tsume@active}{\value{section}}%
   }%
 }
-\makeatother

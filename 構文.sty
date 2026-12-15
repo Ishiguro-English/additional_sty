@@ -472,3 +472,60 @@
 }
 
 \newenvironment{コラム}[1][\!\!\!]{\begin{jquotation}(-1zw)(-1zw)\begin{columnbox}{\!\!#1\,}}{\end{columnbox}\end{jquotation}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% 話し手の台詞 tstyle (talking style) %%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% 2010.5.26 までの tstyle
+%
+%\newcommand{\tstyle}[3]{%
+%\begin{jquotation}(#1zw)(0zw)\parindent=0zw
+%\hspace{-#1zw}\makebox[#1zw][l]{#2}\inhibitglue#3
+%\end{jquotation}
+%}
+
+% 2010.5.26 tstyle を大幅増強！
+
+\newcommand{\tstyle}{\@ifstar{\@tstyle}{\@@tstyle}} % * をつけると : を出力
+
+\newcommand{\@tstyle}[4][0]{%
+\settowidth{\dimen9}{#3}%
+\ifthenelse{\lengthtest{\dimen9>#2zw}}%
+{\begin{jquotation}(#2zw)(0zw)\parindent=#1zw%
+\hspace{-#2zw}\hspace{-#1zw}\makebox[\dimen9+0.7zw][l]{#3}\llap{:~}\inhibitglue#4%
+\end{jquotation}%
+}% 話し手が 2 行目以降の左余白より長い場合
+{\begin{jquotation}(#2zw)(0zw)\parindent=#1zw
+\hspace{-#2zw}\hspace{-#1zw}\makebox[#2zw][l]{#3}\llap{:~}\hspace{#1zw}\inhibitglue#4%
+\end{jquotation}%
+}% 話し手が 2 行目以降の左余白より短い場合
+}
+
+
+\newcommand{\@@tstyle}[4][0]{%
+\settowidth{\dimen9}{#3}%
+\ifthenelse{\lengthtest{\dimen9>#2zw}}%
+{\begin{jquotation}(#2zw)(0zw)\parindent=#1zw%
+\hspace{-#2zw}\hspace{-#1zw}\makebox[\dimen9+0.7zw][l]{#3}\inhibitglue#4%
+\end{jquotation}%
+}% 話し手が 2 行目以降の左余白より長い場合
+{\begin{jquotation}(#2zw)(0zw)\parindent=#1zw
+\hspace{-#2zw}\hspace{-#1zw}\makebox[#2zw][l]{#3}\hspace{#1zw}\inhibitglue#4%
+\end{jquotation}%
+}% 話し手が 2 行目以降の左余白より短い場合
+}
+
+% b をつけると前に空行幅をとる。
+
+\newcommand{\tstyleb}{\@ifstar{\@tstyleb}{\@@tstyleb}} % * をつけると : を出力
+
+\newcommand{\@tstyleb}[4][0]{%
+\空行幅
+\tstyle*[#1]{#2}{#3}{#4}%
+}
+
+\newcommand{\@@tstyleb}[4][0]{%
+\空行幅
+\tstyle[#1]{#2}{#3}{#4}%
+}
