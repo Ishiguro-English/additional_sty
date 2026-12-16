@@ -1,21 +1,24 @@
 \NeedsTeXFormat{pLaTeX2e}%
 \ProvidesPackage{講評1}[2026/09/05, ver.1.0.0]%
 
+\usepackage{絵文字}
+
 \cfoot{\footnotesize −\arabic{page}−}%
 
-\newcommand{\ank}[2]%
-  {%
-    \ifthenelse{\equal{#2}{}}%
-      {%
-        \ifthenelse{\equal{#1}{}}%
-          {}%
-          {\見出しぶら下げ*{\▲}{\mcfamily#1}}%
-      }%
-      {%
-        \見出しぶら下げ*{\▲}{\mcfamily#1}%
-        \見出しぶら下げ*{\mushin{→}}{\fuijifamily#2}\br{.2}%
-      }%
-  }%
+\newcommand{\ank}[2]{%
+  \def\ank@argA{#1}%
+  \def\ank@argB{#2}%
+  \ifx\ank@argB\empty
+    \ifx\ank@argA\empty
+    \else
+      \見出しぶら下げ*{\▲}{\mcfamily#1}%
+    \fi
+  \else
+    \見出しぶら下げ*{\▲}{\mcfamily#1}%
+    \見出しぶら下げ*{\mushin{→}}{\fuijifamily#2}\br{.2}%
+  \fi
+}
+
 \newcounter{見出し番号}%
 \def\見出し#1{\stepcounter{見出し番号}\一行カラーボックス{\gt{\the見出し番号}}{\gt{#1}}\br{.6}}%
 \def\小見出し#1{\ascboxD[B]{#1}}%
