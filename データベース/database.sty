@@ -1,7 +1,6 @@
 \NeedsTeXFormat{pLaTeX2e}
 \ProvidesPackage{database}[2026/12/18, ver.1.0.0]
 
-% 単語==============================================================
 \newcounter{単語@一問一答@番号}
 \newcount\tango@pool@cnt
 \newcount\tango@loop@w
@@ -9,14 +8,15 @@
 \newcount\tango@swap@i
 \newcount\tango@swap@j
 
+% on/true/あり と off/false/なし を同義として判定
 \newcommand{\tango@set@bool}[2]{%
   \def\tango@boolval{#2}%
   \ifdefstring{\tango@boolval}{on}{\csname #1true\endcsname}{%
   \ifdefstring{\tango@boolval}{true}{\csname #1true\endcsname}{%
+  \ifdefstring{\tango@boolval}{あり}{\csname #1true\endcsname}{%
     \csname #1false\endcsname
-  }}%
+  }}}%
 }
-
 
 % \単語登録(*){学年}{期}{週}{出典}{英語}{意味}
 \NewDocumentCommand{\単語登録}{ s m m m m m m }{%
@@ -56,10 +56,12 @@
   \end{minipage}\br{.3}\stepcounter{単語@一問一答@番号}%
 }
 
-% \単語出力[mode=, 解答表示=, 問題言語=, dir=]{学年}{期}{週}{番号}
+% \単語出力[ans=/解答表示=, 問題言語=]{学年}{期}{週}{番号}
 \newif\iftango@showans
 \newif\iftango@qisja
 
+\define@key{tangoout}{ans}[on]{\tango@set@bool{tango@showans}{#1}}
+\define@key{tangoout}{解答表示}[on]{\tango@set@bool{tango@showans}{#1}}
 \define@key{tangoout}{mode}{%
   \def\tango@modeval{#1}%
   \ifdefstring{\tango@modeval}{A}{\tango@showanstrue}{%
@@ -68,7 +70,6 @@
     \tango@showansfalse
   }}}%
 }
-\define@key{tangoout}{解答表示}{\tango@set@bool{tango@showans}{#1}}
 \define@key{tangoout}{dir}{%
   \def\tango@dirval{#1}%
   \ifdefstring{\tango@dirval}{ja2en}{\tango@qisjatrue}{\tango@qisjafalse}%
@@ -81,7 +82,7 @@
     \tango@qisjafalse
   }}}%
 }
-\presetkeys{tangoout}{mode=Q, dir=en2ja}{}
+\presetkeys{tangoout}{ans=off, 問題言語=en}{}
 
 \newcommand{\単語出力}[5][]{%
   \setkeys{tangoout}{#1}%
@@ -103,7 +104,7 @@
   }%
 }
 
-% \単語セット作成{name=, grade=, term=, from=, to=, week=/週=, count=, seed=, source=/出典=, required=/必須のみ=, shuffle=/シャッフル=}
+% \単語セット作成{name=, grade=, term=, from=, to=, week=/週=, count=/問題数=, seed=, source=/出典=, required=/必須のみ=, shuffle=/シャッフル=}
 \newif\iftango@onlyreq
 \newif\iftango@shuffle
 
@@ -129,7 +130,7 @@
 \define@key{tangoset}{必須のみ}[on]{\tango@set@bool{tango@onlyreq}{#1}}
 \define@key{tangoset}{shuffle}[on]{\tango@set@bool{tango@shuffle}{#1}}
 \define@key{tangoset}{シャッフル}[on]{\tango@set@bool{tango@shuffle}{#1}}
-\presetkeys{tangoset}{name=default, grade=中1, term=前, from=1, to=20, count=20, seed=0, source=, required=off, shuffle=on}{}
+\presetkeys{tangoset}{name=default, grade=中1, term=前, from=1, to=20, count=0, seed=0, source=, required=off, shuffle=off}{}
 
 \newcommand{\tango@add@week@to@pool}[1]{%
   \ifcsname tango@cnt@\tango@setgrade @\tango@setterm @#1\endcsname
@@ -205,14 +206,17 @@
   \fi
 }
 
-% \単語セット出力[mode=, 解答表示=, 問題言語=, dir=, start=, gap=]{セット名}
+% \単語セット出力[ans=/解答表示=, 問題言語=, start=, gap=]{セット名}
 \define@key{tangosetout}{mode}{\def\tango@outmode{#1}}
-\define@key{tangosetout}{解答表示}{\def\tango@outans{#1}}
+\define@key{tangosetout}{ans}[on]{\def\tango@outans{#1}}
+\define@key{tangosetout}{解答表示}[on]{\def\tango@outans{#1}}
 \define@key{tangosetout}{dir}{\def\tango@outdir{#1}}
+\define@key{tangosetout}{Q}{\def\tango@outlang{#1}}
 \define@key{tangosetout}{問題言語}{\def\tango@outlang{#1}}
 \define@key{tangosetout}{start}{\def\tango@outstart{#1}}
 \define@key{tangosetout}{gap}{\def\tango@outgap{#1}}
-\presetkeys{tangosetout}{mode=Q, 解答表示=, dir=en2ja, 問題言語=, start=1, gap=0pt}{}
+\define@key{tangosetout}{縦余白}{\def\tango@outgap{#1}}
+\presetkeys{tangosetout}{mode=Q, ans=on, dir=en2ja, 問題言語=ja, start=1, gap=0pt}{}
 
 \newcommand{\単語セット出力}[2][]{%
   \setkeys{tangosetout}{#1}%
@@ -243,7 +247,7 @@
     \fi
   }{%
     \textbf{［エラー：単語セット「#2」は作成されていません。］}%
-  }%
+  }%\ifjuyou@list
 }
 
 \input{output.tex}
@@ -314,50 +318,17 @@
 
 % 出典
 \newcommand{\juyou@format@source}[5]{%
-  \def\juyou@srcval{#1}%
+  \edef\juyou@srcval{#1}%
   \ifdefstring{\juyou@srcval}{none}{}{%
-    \ifdefstring{\juyou@srcval}{なし}{}{%
-      \ifdefstring{\juyou@srcval}{term}{\ralign{\small〔#3w#4重例\kakko{#5}〕}}{%
-      \ifdefstring{\juyou@srcval}{期}{\ralign{\small〔#3w#4重例\kakko{#5}〕}}{%
-        \ifdefstring{\juyou@srcval}{week}{\ralign{\small〔w#4\kakko{#5}〕}}{%
-        \ifdefstring{\juyou@srcval}{週}{\ralign{\small〔w#4\kakko{#5}〕}}{%
-          \ifdefstring{\juyou@srcval}{full}{\ralign{\small〔#2\csuse{juyou@termfull@#2@#3@#4@#5}w#4 重要例文\kakko{#5}〕}}{%
-          \ifdefstring{\juyou@srcval}{全}{\ralign{\small〔#2\csuse{juyou@termfull@#2@#3@#4@#5}w#4 重要例文\kakko{#5}〕}}{%
-            \ralign{\small〔#2#3w#4\kakko{#5}〕}%
-          }}%
-        }}%
-      }}%
-    }%
-  }%
-}
-
-% \重要例文出力[mode=, source=/出典=]{学年}{期}{週}{番号}
-\define@key{juyouout}{mode}{\def\juyou@mode{#1}}
-\define@key{juyouout}{source}{\def\juyou@source{#1}}
-\define@key{juyouout}{出典}{\def\juyou@source{#1}}
-\presetkeys{juyouout}{mode=both, source=none}{}
-
-\newcommand{\重要例文出力}[5][]{%
-  \setkeys{juyouout}{#1}%
-  \ifcsdef{juyou@en@#2@#3@#4@#5}{%
-    \ifdefstring{\juyou@mode}{en}{%
-      \csuse{juyou@en@#2@#3@#4@#5}%
-      \juyou@format@source{\juyou@source}{#2}{#3}{#4}{#5}%
-    }{%
-      \ifdefstring{\juyou@mode}{ja}{\def\juyou@isja{1}}{\def\juyou@isja{0}}%
-      \ifdefstring{\juyou@mode}{jp}{\def\juyou@isja{1}}{}%
-      \ifnum\juyou@isja=1\relax
-        \csuse{juyou@ja@#2@#3@#4@#5}%
-        \juyou@format@source{\juyou@source}{#2}{#3}{#4}{#5}%
-      \else
-        \csuse{juyou@en@#2@#3@#4@#5}\par
-        \csuse{juyou@ja@#2@#3@#4@#5}%
-        \juyou@format@source{\juyou@source}{#2}{#3}{#4}{#5}%
-      \fi
-    }%
-  }{%
-    \textbf{［エラー：#2#3 第#4週 (#5) は未登録です。］}%
-  }%
+  \ifdefstring{\juyou@srcval}{なし}{}{%
+  \ifdefstring{\juyou@srcval}{term}{\ralign{\small〔#3w#4重例\kakko{#5}〕}}{%
+  \ifdefstring{\juyou@srcval}{期}{\ralign{\small〔#3w#4重例\kakko{#5}〕}}{%
+  \ifdefstring{\juyou@srcval}{week}{\ralign{\small〔w#4\kakko{#5}〕}}{%
+  \ifdefstring{\juyou@srcval}{週}{\ralign{\small〔w#4\kakko{#5}〕}}{%
+  \ifdefstring{\juyou@srcval}{full}{\ralign{\small〔#2\csuse{juyou@termfull@#2@#3@#4@#5}w#4 重要例文\kakko{#5}〕}}{%
+  \ifdefstring{\juyou@srcval}{全}{\ralign{\small〔#2\csuse{juyou@termfull@#2@#3@#4@#5}w#4 重要例文\kakko{#5}〕}}{%
+    \ralign{\small〔#2#3w#4\kakko{#5}〕}%
+  }}}}}}}}%
 }
 
 % \重要例文セット作成{name=, grade=, term=, from=, to=, week=/週=, count=, seed=}
@@ -380,6 +351,7 @@
 \define@key{juyouset}{week}{\def\juyou@setfrom{#1}\def\juyou@setto{#1}}
 \define@key{juyouset}{週}{\def\juyou@setfrom{#1}\def\juyou@setto{#1}}
 \define@key{juyouset}{count}{\def\juyou@setcount{#1}}
+\define@key{juyouset}{問題数}{\def\juyou@setcount{#1}}
 \define@key{juyouset}{seed}{\def\juyou@setseed{#1}}
 \define@key{juyouset}{ランダム}{\def\juyou@setseed{#1}}
 \presetkeys{juyouset}{name=default, grade=中2, term=後, from=1, to=20, count=10, seed=0}{}
@@ -445,12 +417,41 @@
 % \重要例文セット出力[mode=, source=/出典=, list=/箇条書き=, gap=]{セット名}
 \newif\ifjuyou@list
 \define@key{juyousetout}{mode}{\def\juyou@outmode{#1}}
+\define@key{juyousetout}{言語}{\def\juyou@outmode{#1}}
 \define@key{juyousetout}{source}{\def\juyou@outsource{#1}}
 \define@key{juyousetout}{出典}{\def\juyou@outsource{#1}}
 \define@key{juyousetout}{gap}{\def\juyou@outgap{#1}}
+\define@key{juyousetout}{縦余白}{\def\juyou@outgap{#1}}
 \define@key{juyousetout}{list}[on]{\tango@set@bool{juyou@list}{#1}}
 \define@key{juyousetout}{箇条書き}[on]{\tango@set@bool{juyou@list}{#1}}
-\presetkeys{juyousetout}{mode=both, source=none, list=on, gap=0pt}{}
+\presetkeys{juyousetout}{mode=both, source=grade, list=on, gap=0pt}{}
+
+\newcommand{\juyou@output@core}[4]{%
+  \ifcsdef{juyou@en@#1@#2@#3@#4}{%
+    \def\juyou@isen{0}%
+    \ifdefstring{\juyou@mode}{en}{\def\juyou@isen{1}}{}%
+    \ifdefstring{\juyou@mode}{英語}{\def\juyou@isen{1}}{}%
+    \ifnum\juyou@isen=1\relax
+      \csuse{juyou@en@#1@#2@#3@#4}%
+      \juyou@format@source{\juyou@source}{#1}{#2}{#3}{#4}%
+    \else
+      \def\juyou@isja{0}%
+      \ifdefstring{\juyou@mode}{ja}{\def\juyou@isja{1}}{}%
+      \ifdefstring{\juyou@mode}{jp}{\def\juyou@isja{1}}{}%
+      \ifdefstring{\juyou@mode}{日本語}{\def\juyou@isja{1}}{}%
+      \ifnum\juyou@isja=1\relax
+        \csuse{juyou@ja@#1@#2@#3@#4}%
+        \juyou@format@source{\juyou@source}{#1}{#2}{#3}{#4}%
+      \else
+        \csuse{juyou@en@#1@#2@#3@#4}\par
+        \csuse{juyou@ja@#1@#2@#3@#4}%
+        \juyou@format@source{\juyou@source}{#1}{#2}{#3}{#4}%
+      \fi
+    \fi
+  }{%
+    \textbf{［エラー：#1#2 第#3週 (#4) は未登録です。］}%
+  }%
+}
 
 \newcommand{\重要例文セット出力}[2][]{%
   \setkeys{juyousetout}{#1}%
@@ -461,11 +462,19 @@
         \letcs\juyou@current@item{juyou@setitem@#2@\the\juyou@loop@n}%
         \ifjuyou@list
           \見出しぶら下げ*{\maru{\the\juyou@loop@n}}{%
-            \edef\juyou@call{\noexpand\重要例文出力[mode=\juyou@outmode, source=\juyou@outsource]\juyou@current@item}%
+            \edef\juyou@call{%
+              \noexpand\def\noexpand\juyou@mode{\juyou@outmode}%
+              \noexpand\def\noexpand\juyou@source{\juyou@outsource}%
+              \noexpand\juyou@output@core\juyou@current@item
+            }%
             \juyou@call
           }\par
         \else
-          \edef\juyou@call{\noexpand\重要例文出力[mode=\juyou@outmode, source=\juyou@outsource]\juyou@current@item}%
+          \edef\juyou@call{%
+            \noexpand\def\noexpand\juyou@mode{\juyou@outmode}%
+            \noexpand\def\noexpand\juyou@source{\juyou@outsource}%
+            \noexpand\juyou@output@core\juyou@current@item
+          }%
           \juyou@call\par
         \fi
         \ifnum\juyou@loop@n<\csuse{juyou@setcnt@#2}\relax
@@ -477,6 +486,64 @@
     \fi
   }{%
     \textbf{［エラー：セット「#2」は作成されていません。］}%
+  }%
+}
+
+% \重要例文出力[mode=, source=/出典=, list=/箇条書き=, gap=]{grade=/学年=, term=/学期=, week=/週=, num=/番号=}
+\newif\ifjuyou@out@list
+\define@key{juyouout}{mode}{\def\juyou@mode{#1}}
+\define@key{juyouout}{言語}{\def\juyou@mode{#1}}
+\define@key{juyouout}{source}{\def\juyou@source{#1}}
+\define@key{juyouout}{出典}{\def\juyou@source{#1}}
+\define@key{juyouout}{list}[on]{\tango@set@bool{juyou@out@list}{#1}}
+\define@key{juyouout}{箇条書き}[on]{\tango@set@bool{juyou@out@list}{#1}}
+\define@key{juyouout}{gap}{\def\juyou@single@gap{#1}}
+\define@key{juyouout}{縦余白}{\def\juyou@single@gap{#1}}
+\presetkeys{juyouout}{mode=both, source=grade, list=off, gap=0pt}{}
+
+\define@key{juyouitem}{grade}{\def\juyou@item@grade{#1}}
+\define@key{juyouitem}{学年}{\def\juyou@item@grade{#1}}
+\define@key{juyouitem}{term}{\def\juyou@item@term{#1}}
+\define@key{juyouitem}{学期}{\def\juyou@item@term{#1}}
+\define@key{juyouitem}{week}{\def\juyou@item@week{#1}}
+\define@key{juyouitem}{週}{\def\juyou@item@week{#1}}
+\define@key{juyouitem}{num}{\def\juyou@item@num{#1}}
+\define@key{juyouitem}{番号}{\def\juyou@item@num{#1}}
+\presetkeys{juyouitem}{grade=中2, term=後, week=1, num=}{}
+
+\newcommand{\重要例文出力}[2][]{%
+  \setkeys{juyouout}{#1}%
+  \setkeys{juyouitem}{#2}%
+  \ifdefempty{\juyou@item@num}{%
+    % num 未指定：その週の全件を登録順に連続出力
+    \ifcsname juyou@cnt@\juyou@item@grade @\juyou@item@term @\juyou@item@week\endcsname
+      \juyou@loop@n=1\relax
+      \loop
+        \ifjuyou@out@list
+          \見出しぶら下げ*{\maru{\the\juyou@loop@n}}{%
+            \juyou@output@core{\juyou@item@grade}{\juyou@item@term}{\juyou@item@week}{\the\juyou@loop@n}%
+          }\par
+        \else
+          \juyou@output@core{\juyou@item@grade}{\juyou@item@term}{\juyou@item@week}{\the\juyou@loop@n}\par
+        \fi
+        \ifnum\juyou@loop@n<\csname juyou@cnt@\juyou@item@grade @\juyou@item@term @\juyou@item@week\endcsname\relax
+          \vspace{\juyou@single@gap}%
+        \fi
+        \advance\juyou@loop@n 1\relax
+      \ifnum\juyou@loop@n>\csname juyou@cnt@\juyou@item@grade @\juyou@item@term @\juyou@item@week\endcsname\else
+      \repeat
+    \else
+      \textbf{［エラー：\juyou@item@grade\juyou@item@term 第\juyou@item@week 週 は未登録です。］}%
+    \fi
+  }{%
+    % num 指定あり：その番号のみ出力
+    \ifjuyou@out@list
+      \見出しぶら下げ*{\maru{\juyou@item@num}}{%
+        \juyou@output@core{\juyou@item@grade}{\juyou@item@term}{\juyou@item@week}{\juyou@item@num}%
+      }\par
+    \else
+      \juyou@output@core{\juyou@item@grade}{\juyou@item@term}{\juyou@item@week}{\juyou@item@num}\par
+    \fi
   }%
 }
 
