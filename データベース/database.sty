@@ -1,0 +1,703 @@
+\NeedsTeXFormat{pLaTeX2e}
+\ProvidesPackage{database}[2026/12/18, ver.1.0.0]
+
+% 単語==============================================================
+\newcounter{単語@一問一答@番号}
+\newcount\tango@pool@cnt
+\newcount\tango@loop@w
+\newcount\tango@loop@n
+\newcount\tango@swap@i
+\newcount\tango@swap@j
+
+\newcommand{\tango@set@bool}[2]{%
+  \def\tango@boolval{#2}%
+  \ifdefstring{\tango@boolval}{on}{\csname #1true\endcsname}{%
+  \ifdefstring{\tango@boolval}{true}{\csname #1true\endcsname}{%
+    \csname #1false\endcsname
+  }}%
+}
+
+
+% \単語登録(*){学年}{期}{週}{出典}{英語}{意味}
+\NewDocumentCommand{\単語登録}{ s m m m m m m }{%
+  \ifcsname tango@cnt@#2@#3@#4\endcsname
+    \expandafter\advance\csname tango@cnt@#2@#3@#4\endcsname 1\relax
+  \else
+    \expandafter\newcount\csname tango@cnt@#2@#3@#4\endcsname
+    \csname tango@cnt@#2@#3@#4\endcsname=1\relax
+  \fi
+  \edef\tango@currentnum{\the\csname tango@cnt@#2@#3@#4\endcsname}%
+  \csdef{tango@src@#2@#3@#4@\tango@currentnum}{#5}%
+  \csdef{tango@en@#2@#3@#4@\tango@currentnum}{#6}%
+  \csdef{tango@ja@#2@#3@#4@\tango@currentnum}{#7}%
+  \IfBooleanTF{#1}{%
+    \csdef{tango@req@#2@#3@#4@\tango@currentnum}{1}%
+  }{%
+    \csdef{tango@req@#2@#3@#4@\tango@currentnum}{0}%
+  }%
+}
+
+% 一問一答レイアウト
+\newcommand{\単語@一問一答@問題}[2]{%
+  \begin{minipage}[t]{.5\linewidth-.5zw}%
+    \段落下げ\見出しぶら下げ*{\shikakukakko{\arabic{単語@一問一答@番号}}}{#1}%
+  \end{minipage}\quad
+  \begin{minipage}[t]{.5\linewidth-.5zw}%
+    \段落下げ\見出しぶら下げ*{\kakko{\arabic{単語@一問一答@番号}}}{\点線{\makebox[\linewidth-3zw][c]{\vphantom{\LARGE あ}}}}%
+  \end{minipage}\br{.3}\stepcounter{単語@一問一答@番号}%
+}
+
+\newcommand{\単語@一問一答@解答}[2]{%
+  \begin{minipage}[t]{.5\linewidth-.5zw}%
+    \段落下げ\見出しぶら下げ*{\shikakukakko{\arabic{単語@一問一答@番号}}}{#1}%
+  \end{minipage}\quad
+  \begin{minipage}[t]{.5\linewidth-.5zw}%
+    \段落下げ\見出しぶら下げ*{\kakko{\arabic{単語@一問一答@番号}}}{\点線{\makebox[\linewidth-3zw][c]{\vphantom{\LARGE あ}\scalebox{1.1}{#2}}}}%
+  \end{minipage}\br{.3}\stepcounter{単語@一問一答@番号}%
+}
+
+% \単語出力[mode=, 解答表示=, 問題言語=, dir=]{学年}{期}{週}{番号}
+\newif\iftango@showans
+\newif\iftango@qisja
+
+\define@key{tangoout}{mode}{%
+  \def\tango@modeval{#1}%
+  \ifdefstring{\tango@modeval}{A}{\tango@showanstrue}{%
+  \ifdefstring{\tango@modeval}{a}{\tango@showanstrue}{%
+  \ifdefstring{\tango@modeval}{解答}{\tango@showanstrue}{%
+    \tango@showansfalse
+  }}}%
+}
+\define@key{tangoout}{解答表示}{\tango@set@bool{tango@showans}{#1}}
+\define@key{tangoout}{dir}{%
+  \def\tango@dirval{#1}%
+  \ifdefstring{\tango@dirval}{ja2en}{\tango@qisjatrue}{\tango@qisjafalse}%
+}
+\define@key{tangoout}{問題言語}{%
+  \def\tango@langval{#1}%
+  \ifdefstring{\tango@langval}{ja}{\tango@qisjatrue}{%
+  \ifdefstring{\tango@langval}{jp}{\tango@qisjatrue}{%
+  \ifdefstring{\tango@langval}{日本語}{\tango@qisjatrue}{%
+    \tango@qisjafalse
+  }}}%
+}
+\presetkeys{tangoout}{mode=Q, dir=en2ja}{}
+
+\newcommand{\単語出力}[5][]{%
+  \setkeys{tangoout}{#1}%
+  \ifcsdef{tango@en@#2@#3@#4@#5}{%
+    \iftango@qisja
+      \letcs\tango@qtext{tango@ja@#2@#3@#4@#5}%
+      \letcs\tango@atext{tango@en@#2@#3@#4@#5}%
+    \else
+      \letcs\tango@qtext{tango@en@#2@#3@#4@#5}%
+      \letcs\tango@atext{tango@ja@#2@#3@#4@#5}%
+    \fi
+    \iftango@showans
+      \単語@一問一答@解答{\tango@qtext}{\tango@atext}%
+    \else
+      \単語@一問一答@問題{\tango@qtext}{\tango@atext}%
+    \fi
+  }{%
+    \textbf{［エラー：#2#3 第#4週 (#5) は未登録です。］}%
+  }%
+}
+
+% \単語セット作成{name=, grade=, term=, from=, to=, week=/週=, count=, seed=, source=/出典=, required=/必須のみ=, shuffle=/シャッフル=}
+\newif\iftango@onlyreq
+\newif\iftango@shuffle
+
+\define@key{tangoset}{name}{\def\tango@setname{#1}}
+\define@key{tangoset}{セット名}{\def\tango@setname{#1}}
+\define@key{tangoset}{grade}{\def\tango@setgrade{#1}}
+\define@key{tangoset}{学年}{\def\tango@setgrade{#1}}
+\define@key{tangoset}{term}{\def\tango@setterm{#1}}
+\define@key{tangoset}{学期}{\def\tango@setterm{#1}}
+\define@key{tangoset}{from}{\def\tango@setfrom{#1}}
+\define@key{tangoset}{開始}{\def\tango@setfrom{#1}}
+\define@key{tangoset}{to}{\def\tango@setto{#1}}
+\define@key{tangoset}{終了}{\def\tango@setto{#1}}
+\define@key{tangoset}{week}{\def\tango@setfrom{#1}\def\tango@setto{#1}}
+\define@key{tangoset}{週}{\def\tango@setfrom{#1}\def\tango@setto{#1}}
+\define@key{tangoset}{count}{\def\tango@setcount{#1}}
+\define@key{tangoset}{問題数}{\def\tango@setcount{#1}}
+\define@key{tangoset}{seed}{\def\tango@setseed{#1}}
+\define@key{tangoset}{ランダム}{\def\tango@setseed{#1}}
+\define@key{tangoset}{source}{\def\tango@setsource{#1}}
+\define@key{tangoset}{出典}{\def\tango@setsource{#1}}
+\define@key{tangoset}{required}[on]{\tango@set@bool{tango@onlyreq}{#1}}
+\define@key{tangoset}{必須のみ}[on]{\tango@set@bool{tango@onlyreq}{#1}}
+\define@key{tangoset}{shuffle}[on]{\tango@set@bool{tango@shuffle}{#1}}
+\define@key{tangoset}{シャッフル}[on]{\tango@set@bool{tango@shuffle}{#1}}
+\presetkeys{tangoset}{name=default, grade=中1, term=前, from=1, to=20, count=20, seed=0, source=, required=off, shuffle=on}{}
+
+\newcommand{\tango@add@week@to@pool}[1]{%
+  \ifcsname tango@cnt@\tango@setgrade @\tango@setterm @#1\endcsname
+    \tango@loop@n=1\relax
+    \loop
+      \def\tango@ok{1}%
+      \iftango@onlyreq
+        \ifcsstring{tango@req@\tango@setgrade @\tango@setterm @#1@\the\tango@loop@n}{1}{}{\def\tango@ok{0}}%
+      \fi
+      \ifdefempty{\tango@setsource}{}{%
+        \edef\tango@cursrc{\csuse{tango@src@\tango@setgrade @\tango@setterm @#1@\the\tango@loop@n}}%
+        \ifdefequal{\tango@cursrc}{\tango@setsource}{}{\def\tango@ok{0}}%
+      }%
+      \ifnum\tango@ok=1\relax
+        \advance\tango@pool@cnt 1\relax
+        \csedef{tango@pool@\the\tango@pool@cnt}{{\tango@setgrade}{\tango@setterm}{#1}{\the\tango@loop@n}}%
+      \fi
+      \advance\tango@loop@n 1\relax
+    \ifnum\tango@loop@n>\csname tango@cnt@\tango@setgrade @\tango@setterm @#1\endcsname\else
+    \repeat
+  \fi
+}
+
+\newcommand{\tango@collect@weeks}{%
+  \ifnum\tango@loop@w>\tango@setto\else
+    \expandafter\tango@add@week@to@pool\expandafter{\the\tango@loop@w}%
+    \advance\tango@loop@w 1\relax
+    \expandafter\tango@collect@weeks
+  \fi
+}
+
+\newcommand{\単語セット作成}[1]{%
+  \setkeys{tangoset}{#1}%
+  \ifnum\tango@setseed=0\relax\else
+    \juyou@rng@state=\tango@setseed\relax
+  \fi
+  \tango@pool@cnt=0\relax
+  \tango@loop@w=\tango@setfrom\relax
+  \tango@collect@weeks
+  \iftango@shuffle
+    \tango@swap@i=\tango@pool@cnt
+    \ifnum\tango@swap@i>1\relax
+      \loop
+        \juyou@rand{\the\tango@swap@i}{\tango@rand@res}%
+        \tango@swap@j=\tango@rand@res\relax
+        \edef\tango@tmp@a{\csuse{tango@pool@\the\tango@swap@i}}%
+        \edef\tango@tmp@b{\csuse{tango@pool@\the\tango@swap@j}}%
+        \cslet{tango@pool@\the\tango@swap@i}\tango@tmp@b
+        \cslet{tango@pool@\the\tango@swap@j}\tango@tmp@a
+        \advance\tango@swap@i -1\relax
+      \ifnum\tango@swap@i>1\relax
+      \repeat
+    \fi
+  \fi
+  \ifnum\tango@setcount=0\relax
+    \edef\tango@finalcount{\the\tango@pool@cnt}%
+  \else
+    \ifnum\tango@setcount>\tango@pool@cnt
+      \edef\tango@finalcount{\the\tango@pool@cnt}%
+    \else
+      \edef\tango@finalcount{\tango@setcount}%
+    \fi
+  \fi
+  \csedef{tango@setcnt@\tango@setname}{\tango@finalcount}%
+  \ifnum\tango@finalcount>0\relax
+    \tango@loop@n=1\relax
+    \loop
+      \letcs\tango@picked{tango@pool@\the\tango@loop@n}%
+      \cslet{tango@setitem@\tango@setname @\the\tango@loop@n}\tango@picked
+      \advance\tango@loop@n 1\relax
+    \ifnum\tango@loop@n>\tango@finalcount\else
+    \repeat
+  \fi
+}
+
+% \単語セット出力[mode=, 解答表示=, 問題言語=, dir=, start=, gap=]{セット名}
+\define@key{tangosetout}{mode}{\def\tango@outmode{#1}}
+\define@key{tangosetout}{解答表示}{\def\tango@outans{#1}}
+\define@key{tangosetout}{dir}{\def\tango@outdir{#1}}
+\define@key{tangosetout}{問題言語}{\def\tango@outlang{#1}}
+\define@key{tangosetout}{start}{\def\tango@outstart{#1}}
+\define@key{tangosetout}{gap}{\def\tango@outgap{#1}}
+\presetkeys{tangosetout}{mode=Q, 解答表示=, dir=en2ja, 問題言語=, start=1, gap=0pt}{}
+
+\newcommand{\単語セット出力}[2][]{%
+  \setkeys{tangosetout}{#1}%
+  \setcounter{単語@一問一答@番号}{\tango@outstart}%
+  \ifcsdef{tango@setcnt@#2}{%
+    \ifnum\csuse{tango@setcnt@#2}>0\relax
+      \tango@loop@n=1\relax
+      \loop
+        \letcs\tango@current@item{tango@setitem@#2@\the\tango@loop@n}%
+        \ifdefempty{\tango@outans}{%
+          \def\tango@arg@ans{mode=\tango@outmode}%
+        }{%
+          \def\tango@arg@ans{解答表示=\tango@outans}%
+        }%
+        \ifdefempty{\tango@outlang}{%
+          \def\tango@arg@lang{dir=\tango@outdir}%
+        }{%
+          \def\tango@arg@lang{問題言語=\tango@outlang}%
+        }%
+        \edef\tango@call{\noexpand\単語出力[\tango@arg@ans, \tango@arg@lang]\tango@current@item}%
+        \tango@call
+        \ifnum\tango@loop@n<\csuse{tango@setcnt@#2}\relax
+          \vspace{\tango@outgap}%
+        \fi
+        \advance\tango@loop@n 1\relax
+      \ifnum\tango@loop@n>\csuse{tango@setcnt@#2}\else
+      \repeat
+    \fi
+  }{%
+    \textbf{［エラー：単語セット「#2」は作成されていません。］}%
+  }%
+}
+
+\input{output.tex}
+
+% 重要例文==========================================================
+% 乱数・自動シード管理
+\newcount\juyou@autoseed
+\juyou@autoseed=\number\numexpr\time*100+\day+\month*31+\year\relax
+
+\newcount\juyou@rng@state
+\newcount\juyou@rng@tmp
+
+\AtBeginDocument{%
+  \ifdefined\juyouSavedSeed
+    \juyou@rng@state=\juyouSavedSeed\relax
+  \else
+    \juyou@rng@state=\number\numexpr\time*37+\day*13+\month*97+\year\relax
+  \fi
+  \advance\juyou@rng@state 7919\relax
+  \multiply\juyou@rng@state 1103\relax
+  \advance\juyou@rng@state 12345\relax
+  \ifnum\juyou@rng@state<0 \juyou@rng@state=-\juyou@rng@state\fi
+  \juyou@rng@tmp=\juyou@rng@state
+  \divide\juyou@rng@tmp 32768\relax
+  \multiply\juyou@rng@tmp 32768\relax
+  \advance\juyou@rng@state -\juyou@rng@tmp
+  \ifnum\juyou@rng@state=0 \juyou@rng@state=17293\fi
+  \immediate\write\@auxout{%
+    \string\gdef\string\juyouSavedSeed{\the\juyou@rng@state}%
+  }%
+  \pgfmathsetseed{\the\juyou@rng@state}%
+}
+
+% 1〜#1 の整数乱数を #2 に代入（LCG）
+\newcommand{\juyou@rand}[2]{%
+  \juyou@rng@tmp=\juyou@rng@state
+  \multiply\juyou@rng@tmp 1103\relax
+  \advance\juyou@rng@tmp 12345\relax
+  \ifnum\juyou@rng@tmp<0 \juyou@rng@tmp=-\juyou@rng@tmp\fi
+  \juyou@rng@state=\juyou@rng@tmp
+  \divide\juyou@rng@tmp 32768\relax
+  \multiply\juyou@rng@tmp 32768\relax
+  \advance\juyou@rng@state -\juyou@rng@tmp
+  \juyou@rng@tmp=\juyou@rng@state
+  \divide\juyou@rng@tmp #1\relax
+  \multiply\juyou@rng@tmp #1\relax
+  \edef#2{\number\numexpr\juyou@rng@state-\juyou@rng@tmp+1\relax}%
+}
+
+% \重要例文登録{学年}{期}{週}{英語文}{日本語文}
+\newcommand{\重要例文登録}[5]{%
+  \ifcsname juyou@cnt@#1@#2@#3\endcsname
+    \expandafter\advance\csname juyou@cnt@#1@#2@#3\endcsname 1\relax
+  \else
+    \expandafter\newcount\csname juyou@cnt@#1@#2@#3\endcsname
+    \csname juyou@cnt@#1@#2@#3\endcsname=1\relax
+  \fi
+  \edef\juyou@currentnum{\the\csname juyou@cnt@#1@#2@#3\endcsname}%
+  \csdef{juyou@en@#1@#2@#3@\juyou@currentnum}{#4}%
+  \csdef{juyou@ja@#1@#2@#3@\juyou@currentnum}{#5}%
+  \def\juyou@termshort{#2}%
+  \def\juyou@termfull{#2}%
+  \ifdefstring{\juyou@termshort}{後}{\def\juyou@termfull{後期}}{}%
+  \ifdefstring{\juyou@termshort}{前}{\def\juyou@termfull{前期}}{}%
+  \csedef{juyou@termshort@#1@#2@#3@\juyou@currentnum}{#2}%
+  \csedef{juyou@termfull@#1@#2@#3@\juyou@currentnum}{\juyou@termfull}%
+}
+
+% 出典
+\newcommand{\juyou@format@source}[5]{%
+  \def\juyou@srcval{#1}%
+  \ifdefstring{\juyou@srcval}{none}{}{%
+    \ifdefstring{\juyou@srcval}{なし}{}{%
+      \ifdefstring{\juyou@srcval}{term}{\ralign{\small〔#3w#4重例\kakko{#5}〕}}{%
+      \ifdefstring{\juyou@srcval}{期}{\ralign{\small〔#3w#4重例\kakko{#5}〕}}{%
+        \ifdefstring{\juyou@srcval}{week}{\ralign{\small〔w#4\kakko{#5}〕}}{%
+        \ifdefstring{\juyou@srcval}{週}{\ralign{\small〔w#4\kakko{#5}〕}}{%
+          \ifdefstring{\juyou@srcval}{full}{\ralign{\small〔#2\csuse{juyou@termfull@#2@#3@#4@#5}w#4 重要例文\kakko{#5}〕}}{%
+          \ifdefstring{\juyou@srcval}{全}{\ralign{\small〔#2\csuse{juyou@termfull@#2@#3@#4@#5}w#4 重要例文\kakko{#5}〕}}{%
+            \ralign{\small〔#2#3w#4\kakko{#5}〕}%
+          }}%
+        }}%
+      }}%
+    }%
+  }%
+}
+
+% \重要例文出力[mode=, source=/出典=]{学年}{期}{週}{番号}
+\define@key{juyouout}{mode}{\def\juyou@mode{#1}}
+\define@key{juyouout}{source}{\def\juyou@source{#1}}
+\define@key{juyouout}{出典}{\def\juyou@source{#1}}
+\presetkeys{juyouout}{mode=both, source=none}{}
+
+\newcommand{\重要例文出力}[5][]{%
+  \setkeys{juyouout}{#1}%
+  \ifcsdef{juyou@en@#2@#3@#4@#5}{%
+    \ifdefstring{\juyou@mode}{en}{%
+      \csuse{juyou@en@#2@#3@#4@#5}%
+      \juyou@format@source{\juyou@source}{#2}{#3}{#4}{#5}%
+    }{%
+      \ifdefstring{\juyou@mode}{ja}{\def\juyou@isja{1}}{\def\juyou@isja{0}}%
+      \ifdefstring{\juyou@mode}{jp}{\def\juyou@isja{1}}{}%
+      \ifnum\juyou@isja=1\relax
+        \csuse{juyou@ja@#2@#3@#4@#5}%
+        \juyou@format@source{\juyou@source}{#2}{#3}{#4}{#5}%
+      \else
+        \csuse{juyou@en@#2@#3@#4@#5}\par
+        \csuse{juyou@ja@#2@#3@#4@#5}%
+        \juyou@format@source{\juyou@source}{#2}{#3}{#4}{#5}%
+      \fi
+    }%
+  }{%
+    \textbf{［エラー：#2#3 第#4週 (#5) は未登録です。］}%
+  }%
+}
+
+% \重要例文セット作成{name=, grade=, term=, from=, to=, week=/週=, count=, seed=}
+\newcount\juyou@pool@cnt
+\newcount\juyou@loop@w
+\newcount\juyou@loop@n
+\newcount\juyou@swap@i
+\newcount\juyou@swap@j
+
+\define@key{juyouset}{name}{\def\juyou@setname{#1}}
+\define@key{juyouset}{セット名}{\def\juyou@setname{#1}}
+\define@key{juyouset}{grade}{\def\juyou@setgrade{#1}}
+\define@key{juyouset}{学年}{\def\juyou@setgrade{#1}}
+\define@key{juyouset}{term}{\def\juyou@setterm{#1}}
+\define@key{juyouset}{学期}{\def\juyou@setterm{#1}}
+\define@key{juyouset}{from}{\def\juyou@setfrom{#1}}
+\define@key{juyouset}{開始}{\def\juyou@setfrom{#1}}
+\define@key{juyouset}{to}{\def\juyou@setto{#1}}
+\define@key{juyouset}{終了}{\def\juyou@setto{#1}}
+\define@key{juyouset}{week}{\def\juyou@setfrom{#1}\def\juyou@setto{#1}}
+\define@key{juyouset}{週}{\def\juyou@setfrom{#1}\def\juyou@setto{#1}}
+\define@key{juyouset}{count}{\def\juyou@setcount{#1}}
+\define@key{juyouset}{seed}{\def\juyou@setseed{#1}}
+\define@key{juyouset}{ランダム}{\def\juyou@setseed{#1}}
+\presetkeys{juyouset}{name=default, grade=中2, term=後, from=1, to=20, count=10, seed=0}{}
+
+\newcommand{\juyou@add@week@to@pool}[1]{%
+  \ifcsname juyou@cnt@\juyou@setgrade @\juyou@setterm @#1\endcsname
+    \juyou@loop@n=1\relax
+    \loop
+      \advance\juyou@pool@cnt 1\relax
+      \csedef{juyou@pool@\the\juyou@pool@cnt}{{\juyou@setgrade}{\juyou@setterm}{#1}{\the\juyou@loop@n}}%
+      \advance\juyou@loop@n 1\relax
+    \ifnum\juyou@loop@n>\csname juyou@cnt@\juyou@setgrade @\juyou@setterm @#1\endcsname\else
+    \repeat
+  \fi
+}
+
+\newcommand{\juyou@collect@weeks}{%
+  \ifnum\juyou@loop@w>\juyou@setto\else
+    \expandafter\juyou@add@week@to@pool\expandafter{\the\juyou@loop@w}%
+    \advance\juyou@loop@w 1\relax
+    \expandafter\juyou@collect@weeks
+  \fi
+}
+
+\newcommand{\重要例文セット作成}[1]{%
+  \setkeys{juyouset}{#1}%
+  \ifnum\juyou@setseed=0\relax\else
+    \pgfmathsetseed{\juyou@setseed}%
+  \fi
+  \juyou@pool@cnt=0\relax
+  \juyou@loop@w=\juyou@setfrom\relax
+  \juyou@collect@weeks
+  \juyou@swap@i=\juyou@pool@cnt
+  \ifnum\juyou@swap@i>1\relax
+    \loop
+      \juyou@rand{\the\juyou@swap@i}{\juyou@rand@res}%
+      \juyou@swap@j=\juyou@rand@res\relax
+      \edef\juyou@tmp@a{\csuse{juyou@pool@\the\juyou@swap@i}}%
+      \edef\juyou@tmp@b{\csuse{juyou@pool@\the\juyou@swap@j}}%
+      \cslet{juyou@pool@\the\juyou@swap@i}\juyou@tmp@b
+      \cslet{juyou@pool@\the\juyou@swap@j}\juyou@tmp@a
+      \advance\juyou@swap@i -1\relax
+    \ifnum\juyou@swap@i>1\relax
+    \repeat
+  \fi
+  \ifnum\juyou@setcount>\juyou@pool@cnt
+    \edef\juyou@finalcount{\the\juyou@pool@cnt}%
+  \else
+    \edef\juyou@finalcount{\juyou@setcount}%
+  \fi
+  \csedef{juyou@setcnt@\juyou@setname}{\juyou@finalcount}%
+  \ifnum\juyou@finalcount>0\relax
+    \juyou@loop@n=1\relax
+    \loop
+      \letcs\juyou@picked{juyou@pool@\the\juyou@loop@n}%
+      \cslet{juyou@setitem@\juyou@setname @\the\juyou@loop@n}\juyou@picked
+      \advance\juyou@loop@n 1\relax
+    \ifnum\juyou@loop@n>\juyou@finalcount\else
+    \repeat
+  \fi
+}
+
+% \重要例文セット出力[mode=, source=/出典=, list=/箇条書き=, gap=]{セット名}
+\newif\ifjuyou@list
+\define@key{juyousetout}{mode}{\def\juyou@outmode{#1}}
+\define@key{juyousetout}{source}{\def\juyou@outsource{#1}}
+\define@key{juyousetout}{出典}{\def\juyou@outsource{#1}}
+\define@key{juyousetout}{gap}{\def\juyou@outgap{#1}}
+\define@key{juyousetout}{list}[on]{\tango@set@bool{juyou@list}{#1}}
+\define@key{juyousetout}{箇条書き}[on]{\tango@set@bool{juyou@list}{#1}}
+\presetkeys{juyousetout}{mode=both, source=none, list=on, gap=0pt}{}
+
+\newcommand{\重要例文セット出力}[2][]{%
+  \setkeys{juyousetout}{#1}%
+  \ifcsdef{juyou@setcnt@#2}{%
+    \ifnum\csuse{juyou@setcnt@#2}>0\relax
+      \juyou@loop@n=1\relax
+      \loop
+        \letcs\juyou@current@item{juyou@setitem@#2@\the\juyou@loop@n}%
+        \ifjuyou@list
+          \見出しぶら下げ*{\maru{\the\juyou@loop@n}}{%
+            \edef\juyou@call{\noexpand\重要例文出力[mode=\juyou@outmode, source=\juyou@outsource]\juyou@current@item}%
+            \juyou@call
+          }\par
+        \else
+          \edef\juyou@call{\noexpand\重要例文出力[mode=\juyou@outmode, source=\juyou@outsource]\juyou@current@item}%
+          \juyou@call\par
+        \fi
+        \ifnum\juyou@loop@n<\csuse{juyou@setcnt@#2}\relax
+          \vspace{\juyou@outgap}%
+        \fi
+        \advance\juyou@loop@n 1\relax
+      \ifnum\juyou@loop@n>\csuse{juyou@setcnt@#2}\else
+      \repeat
+    \fi
+  }{%
+    \textbf{［エラー：セット「#2」は作成されていません。］}%
+  }%
+}
+
+%中2-前期-----------------------------------------------------------
+% 第1週
+\重要例文登録{中2}{後}{1}{The excited audience didn't stop applauding.}{興奮した観客は拍手を止めなかった。}
+\重要例文登録{中2}{後}{1}{He sat watching TV all morning.}{彼は午前中ずっと座ってテレビを見ていた。}
+\重要例文登録{中2}{後}{1}{What seems to be the problem?}{どこが悪いのですか（何が問題だと思われますか）。}
+\重要例文登録{中2}{後}{1}{The doctor advised me to lose weight.}{医者は私に減量するよう勧めた。}
+\重要例文登録{中2}{後}{1}{The robber was seen to drive off in a black van.}{強盗は黒いワゴン車に乗って走り去るのが見られた。}
+\重要例文登録{中2}{後}{1}{We had our baggage taken to the room by the porter.}{私たちはポーターに荷物を部屋まで運んでもらった。}
+\重要例文登録{中2}{後}{1}{The hospital staff was very helpful during my stay.}{私の入院中，病院の職員たちにはとても助けられました。}
+\重要例文登録{中2}{後}{1}{Make sure you have all the equipment you need for camping.}{キャンプに必要な全ての装備があるか確認しなさい。}
+\重要例文登録{中2}{後}{1}{The population of Japan is larger than that of Mexico.}{日本の人口はメキシコの人口よりも多い。}
+\重要例文登録{中2}{後}{1}{Most cars on the road use gasoline.}{道路を走っている車の大半はガソリンを使っている。}
+% 第2週
+\重要例文登録{中2}{後}{2}{I don't have an eraser. I have to buy one.}{消しゴムを持っていません。買わなくちゃ。}
+\重要例文登録{中2}{後}{2}{You have your shoes on the wrong feet, Tom. Take them off.}{トム，靴を左右逆に履いているわよ。脱ぎなさい。}
+\重要例文登録{中2}{後}{2}{How far is it from here to the nearest station?}{ここから一番近い駅までどのくらいの距離ですか。}
+\重要例文登録{中2}{後}{2}{It took him two hours to repair the bike.}{彼は自転車を修理するのに2時間かかった。}
+\重要例文登録{中2}{後}{2}{It cost us about 300,000 yen to travel around Kyushu.}{私たちが九州を旅行するのに約30万円かかりました。}
+\重要例文登録{中2}{後}{2}{You never know what will happen tomorrow.}{明日何が起こるかは決して分からない。}
+\重要例文登録{中2}{後}{2}{One has to express one's thoughts clearly.}{人は自分の考えをはっきりと言わなくてはならない。}
+\重要例文登録{中2}{後}{2}{Help yourself to the food on the table.}{テーブルの上の食べ物は自由にとって食べて下さい。}
+\重要例文登録{中2}{後}{2}{I couldn't make myself understood in English.}{私は英語では通じなかった。}
+\重要例文登録{中2}{後}{2}{The restaurant itself was not bad.}{そのレストランそのものは悪くなかった。}
+% 第3週
+\重要例文登録{中2}{後}{3}{Both of my parents are from Osaka.}{私の両親はどちらも大阪出身です。}
+\重要例文登録{中2}{後}{3}{I have two big brothers. Neither of them is married.}{私には2人の兄がいます。どちらも結婚していません。}
+\重要例文登録{中2}{後}{3}{My father doesn't smoke. He doesn't drink, either.}{父は煙草を吸いません。酒も飲みません。}
+\重要例文登録{中2}{後}{3}{Each of us has a different opinion.}{私たち一人一人が違った考えを持っている。}
+\重要例文登録{中2}{後}{3}{None of these computers work.}{これらのコンピュータはどれも動かない。}
+\重要例文登録{中2}{後}{3}{I remember putting my keys somewhere in the room, but I can't find them anywhere.}{部屋のどこかに鍵を置いたのを覚えているのだが，どこにも見つからない。}
+\重要例文登録{中2}{後}{3}{Is there anything else I can do for you?}{他にご用はありますか。}
+\重要例文登録{中2}{後}{3}{They have three children. One is a boy, and the others are girls.}{彼らには3人子供が居ます。一人は男の子で，あとの二人は女の子です。}
+\重要例文登録{中2}{後}{3}{He ran to the other side of the street.}{彼は通りの反対側まで走った。}
+\重要例文登録{中2}{後}{3}{They talked to each other over the Internet.}{彼らはインターネットを通じてお互いに話し合った。}
+% 第4週
+\重要例文登録{中2}{後}{4}{It's noisy here, isn't it? Let's go somewhere quieter.}{ここはうるさいね。どこかもっと静かな場所に行こう。}
+\重要例文登録{中2}{後}{4}{I visit the park more often than you do.}{私はあなたよりもよくその公園に行きます。}
+\重要例文登録{中2}{後}{4}{He plays the guitar as well as a professional.}{彼はプロと同じくらいギターを弾くのが上手い。}
+\重要例文登録{中2}{後}{4}{She isn't as old as she looks.}{彼女は見た目ほど年をとっていない。}
+\重要例文登録{中2}{後}{4}{You are not as good a singer as you think.}{君は自分で思っているほど歌が上手いわけではない。}
+\重要例文登録{中2}{後}{4}{I ran as fast as I could.}{私は全速力で走った。}
+\重要例文登録{中2}{後}{4}{I'm not as strong as I used to be.}{私は以前ほど強くない。}
+\重要例文登録{中2}{後}{4}{He is more famous in the States than in his own country.}{彼は母国よりもアメリカでの方が有名だ。}
+\重要例文登録{中2}{後}{4}{The test results were worse than I had expected.}{試験の結果は私が思っていたよりも悪かった。}
+\重要例文登録{中2}{後}{4}{The beach is more crowded than usual this summer.}{この夏はビーチはいつもより混んでいる。}
+% 第5週
+\重要例文登録{中2}{後}{5}{Tom is very good at math, but Greg is much better.}{トムは数学がとても得意ですが，グレッグの方がずっと得意です。}
+\重要例文登録{中2}{後}{5}{This car is far more expensive than that one.}{この車はあの車よりもはるかに高いです。}
+\重要例文登録{中2}{後}{5}{Can you speak a little more slowly?}{もう少しゆっくりと話してくれますか。}
+\重要例文登録{中2}{後}{5}{My brother earns twice as much money as I do.}{兄は私の2倍のお金を稼いでいる。}
+\重要例文登録{中2}{後}{5}{You are not half as smart as you think you are.}{君は自分で考えている半分も賢くないよ。}
+\重要例文登録{中2}{後}{5}{Australia is twenty times the size of Japan.}{オーストラリアは日本の20倍の大きさだ。}
+\重要例文登録{中2}{後}{5}{She married a man twice her age.}{彼女は自分の2倍の年齢の男と結婚した。}
+\重要例文登録{中2}{後}{5}{The beach is less crowded than usual.}{ビーチはいつもほど混雑していない。}
+\重要例文登録{中2}{後}{5}{The princess became more and more beautiful as she grew up.}{王女は大きくなるにつれてますます美しくなった。}
+\重要例文登録{中2}{後}{5}{More and more people are buying books online.}{ネットで本を買う人の数が増えてきている。}
+% 第6週
+\重要例文登録{中2}{後}{6}{The Shinano is the longest river in Japan.}{信濃川は日本で一番長い川です。}
+\重要例文登録{中2}{後}{6}{Who does the best in your class?}{あなたのクラスで一番成績がいいのは誰ですか。}
+\重要例文登録{中2}{後}{6}{February is the coldest month of the year.}{2月は1年で一番寒い月です。}
+\重要例文登録{中2}{後}{6}{The Internet was one of the greatest inventions of the 20th century.}{インターネットは20世紀最大の発明の1つだった。}
+\重要例文登録{中2}{後}{6}{What's the most embarrassing experience you have ever had?}{あなたがこれまでにしたなかで最も恥ずかしい経験は何ですか。}
+\重要例文登録{中2}{後}{6}{Tom is by far the best student in the class.}{トムはクラスで抜群に成績がよい生徒です。}
+\重要例文登録{中2}{後}{6}{I'm going to show you the very best way to avoid jet lag.}{時差ぼけを避けるまさに最適の方法をお教えしましょう。}
+\重要例文登録{中2}{後}{6}{Osaka is the second largest city in Japan.}{大阪は日本で2番目に大きな都市です。}
+\重要例文登録{中2}{後}{6}{No other mountain in the world is as high as Mt. Everest.}{世界の他のどんな山もエベレストほど高くない。}
+\重要例文登録{中2}{後}{6}{Time is more precious than anything else.}{時間は他の何よりも大切だ。}
+% 第7週
+\重要例文登録{中2}{後}{7}{It took him two hours to repair the bike.}{彼は自転車を修理するのに2時間かかった。}
+\重要例文登録{中2}{後}{7}{I couldn't make myself understood in English.}{私は英語では通じなかった。}
+\重要例文登録{中2}{後}{7}{I remember putting my keys somewhere in the room, but I can't find them anywhere.}{部屋のどこかに鍵を置いたのを覚えているのだが，どこにも見つからない。}
+\重要例文登録{中2}{後}{7}{They have three children. One is a boy, and the others are girls.}{彼らには3人子供が居ます。一人は男の子で，あとの二人は女の子です。}
+\重要例文登録{中2}{後}{7}{You are not as good a singer as you think.}{君は自分で思っているほど歌が上手いわけではない。}
+\重要例文登録{中2}{後}{7}{The test results were worse than I had expected.}{試験の結果は私が思っていたよりも悪かった。}
+\重要例文登録{中2}{後}{7}{My brother earns twice as much money as I do.}{兄は私の2倍のお金を稼いでいる。}
+\重要例文登録{中2}{後}{7}{More and more people are buying books online.}{ネットで本を買う人の数が増えてきている。}
+\重要例文登録{中2}{後}{7}{What's the most embarrassing experience you have ever had?}{あなたがこれまでにしたなかで最も恥ずかしい経験は何ですか。}
+\重要例文登録{中2}{後}{7}{No other mountain in the world is as high as Mt. Everest.}{世界の他のどんな山もエベレストほど高くない。}
+% 第8週
+\重要例文登録{中2}{後}{8}{She never listens to me.}{彼女は決して私の言うことを聞かない。}
+\重要例文登録{中2}{後}{8}{I have no close friends here.}{ここには親しい友達はいません。}
+\重要例文登録{中2}{後}{8}{No students are allowed to use the bathroom on the first floor.}{生徒は1階のトイレを使うことは許されない。}
+\重要例文登録{中2}{後}{8}{I knew nothing at all about what was going on.}{何が起こっているのか全く知らなかった。}
+\重要例文登録{中2}{後}{8}{Not all the students in the class understood what the teacher said.}{クラスの全員が先生の言うことを理解したわけではなかった。}
+\重要例文登録{中2}{後}{8}{You can choose either Susan or me, but you can't choose both.}{あなたはスーザンか私のどちらかを選んでいいわ。でもどっちも選ぶというわけにはいかないの。}
+\重要例文登録{中2}{後}{8}{Good lawyers are not always easy to find.}{よい弁護士を見つけるのは必ずしも簡単ではない。}
+\重要例文登録{中2}{後}{8}{I've read most of Shakespeare's works, but not \textit{The Tempest}.}{私はシェイクスピアの作品の大半を読んだことがあるが，『テンペスト』は読んでいない。}
+\重要例文登録{中2}{後}{8}{“Are you ready to go?” “I'm afraid not.”}{「行く準備はできた？」「できていません」}
+\重要例文登録{中2}{後}{8}{Tony's is a great restaurant, but not if you are a vegetarian.}{「トニーの店」は素晴らしいレストランだよ。君がベジタリアンでなければの話だけどね。}
+% 第9週
+\重要例文登録{中2}{後}{9}{It was so dark that I could hardly see her face.}{とても暗かったので，彼女の顔がほとんど見えなかった。}
+\重要例文登録{中2}{後}{9}{She hardly knows anything about baseball.}{彼女は野球についてはほとんど何も知らない。}
+\重要例文登録{中2}{後}{9}{My father is so busy with his work that he is rarely at home.}{父は仕事でとても忙しいのでめったに家にいない。}
+\重要例文登録{中2}{後}{9}{Mike seldom talks about his private life.}{マイクは私生活のことについてはめったに話さない。}
+\重要例文登録{中2}{後}{9}{There are few people who know about his past.}{彼の過去について知っている人はほとんどいません。}
+\重要例文登録{中2}{後}{9}{I have few friends here since I came just a month ago.}{1ヶ月前に来たばかりなので，ここには友だちはほとんどいません。}
+\重要例文登録{中2}{後}{9}{We have little time to talk about it.}{私たちはそれについて話す時間はほとんどありません。}
+\重要例文登録{中2}{後}{9}{He doesn't work here any longer.}{彼はもうここでは働いていません。}
+\重要例文登録{中2}{後}{9}{In the near future, space travel will no longer be just a dream for everyone.}{近い将来，宇宙旅行は誰にとってももはや単なる夢ではなくなるだろう。}
+\重要例文登録{中2}{後}{9}{If I were a billionaire, I wouldn't have to work any more.}{もし私が億万長者だったら，もう働く必要はないだろう。}
+% 第10週
+\重要例文登録{中2}{後}{10}{The girl I talked to yesterday had long hair.}{私が昨日話した少女は長い髪をしていた。}
+\重要例文登録{中2}{後}{10}{The oranges I bought at the shop were all bad.}{私がその店で買ったオレンジは全部腐っていた。}
+\重要例文登録{中2}{後}{10}{What's the name of the restaurant we went to last night?}{私たちが昨晩行ったレストランの名前は何ですか。}
+\重要例文登録{中2}{後}{10}{This is the book I have long wanted to read.}{これが私がずっと読みたかった本です。}
+\重要例文登録{中2}{後}{10}{Winning isn't the only thing that matters.}{勝つことだけが重要なのではありません。}
+\重要例文登録{中2}{後}{10}{Show me everything that is in your pocket.}{君のポケットに入っているものを全て見せなさい。}
+\重要例文登録{中2}{後}{10}{We learned about the people and the history that have shaped the island.}{私たちはその島を作ってきた人々と歴史について学んだ。}
+\重要例文登録{中2}{後}{10}{The house whose door is painted yellow is ours.}{ドアが黄色く塗られている家が私たちのです。}
+\重要例文登録{中2}{後}{10}{Didn't you see the cat whose eyes are green?}{目が緑色の猫を見ませんでしたか。}
+\重要例文登録{中2}{後}{10}{There are a few words whose meanings I don't know.}{意味の分からない単語が少しあります。}
+% 第11週
+\重要例文登録{中2}{後}{11}{Jane is the girl with whom I go to school.}{ジェーンは私が一緒に通学している女の子です。}
+\重要例文登録{中2}{後}{11}{The people for whom I work are very nice.}{私の上司たちはとても親切です。}
+\重要例文登録{中2}{後}{11}{The small park in which I used to play as a child no longer exists.}{私が子供のころよく遊んだ小さな公園はもう存在しません。}
+\重要例文登録{中2}{後}{11}{There are very few information sources to which students can refer.}{学生が参考にできる情報源が非常に少ない。}
+\重要例文登録{中2}{後}{11}{Is that what you mean?}{それがあなたの言いたいことですか。}
+\重要例文登録{中2}{後}{11}{I deeply regret what I did to you.}{私はあなたに対してしたことを深く後悔しています。}
+\重要例文登録{中2}{後}{11}{What bothers me is that my wife is always changing her mind.}{私が困っているのは，妻の気がコロコロ変わることだ。}
+\重要例文登録{中2}{後}{11}{What makes Jane so special is her amazing talent in music.}{ジェーンを特別なものにしているのは，素晴らしい音楽の才能だ。}
+\重要例文登録{中2}{後}{11}{That was all I could do for her.}{私が彼女にしてやれるのはそれだけだった。}
+\重要例文登録{中2}{後}{11}{After all the parts are cut out, all you have to do is put them together.}{すべての部品を切り抜いた後は，それを組み立てるだけでいいのです。}
+% 第12週
+\重要例文登録{中2}{後}{12}{Mr. Jones, who lives next door, is very nice.}{ジョーンズ氏は隣に住んでいますが，とても親切です。}
+\重要例文登録{中2}{後}{12}{This cake is made from rice, which is the main food source for Japanese.}{このお菓子は米から作られているが，米は日本人の主な食料源である。}
+\重要例文登録{中2}{後}{12}{My English teacher, whose name I forget, is very handsome.}{私の英語の先生は，名前が思い出せないのですが，とてもハンサムです。}
+\重要例文登録{中2}{後}{12}{He bought a new pair of glasses, which he lost the next day.}{彼は新しいメガネを買ったが，それを翌日になくしてしまった。}
+\重要例文登録{中2}{後}{12}{He gave a long speech, in which he thanked his friends and colleagues for their support.}{彼は長いスピーチをし，その中で友だちや同僚の支援を感謝した。}
+\重要例文登録{中2}{後}{12}{Don't forget to take a compass with you, without which you would be lost.}{コンパスを持っていくのを忘れないように。それがないと道に迷ってしまいますよ。}
+\重要例文登録{中2}{後}{12}{She tried on six pairs of shoes, none of which she liked.}{彼女は6足の靴を試着したが，どれも気に入らなかった。}
+\重要例文登録{中2}{後}{12}{I sent her two emails, neither of which she has replied to.}{私は彼女に2通のメールを送ったが，彼女はどちらにも返事をよこしていない。}
+\重要例文登録{中2}{後}{12}{John told everyone he wasn't married, which was a lie.}{ジョンは皆に自分は結婚していないと言っていたが，それはうそだった。}
+\重要例文登録{中2}{後}{12}{I'm turning 20 tomorrow, which I can hardly believe.}{私は明日で20歳になりますが，それがとても信じられません。}
+% 第13週
+\重要例文登録{中2}{後}{13}{This is the town where I grew up.}{これは私が育った町です。}
+\重要例文登録{中2}{後}{13}{I clearly remember the day when I first met my wife.}{私は初めて妻に会った日をはっきりと覚えています。}
+\重要例文登録{中2}{後}{13}{Is there a shop near here where I can buy diapers?}{この辺にオムツを買える店はありますか。}
+\重要例文登録{中2}{後}{13}{Wednesday is the only weekday when there is no school in the afternoon.}{水曜日は平日で午後に学校がない唯一の日です。}
+\重要例文登録{中2}{後}{13}{There are times when I really hate myself.}{自分が本当に嫌いになるときがあります。}
+\重要例文登録{中2}{後}{13}{She didn't like the way her husband treated her.}{彼女は夫の自分に対する扱い方が気に入らなかった。}
+\重要例文登録{中2}{後}{13}{There was nothing unusual in the way he spoke.}{彼の話し方にはいつもと違うところはなかった。}
+\重要例文登録{中2}{後}{13}{He went to Hong Kong, where he worked as a journalist for two years.}{彼は香港に行き，そこで2年間ジャーナリストとして働いた。}
+\重要例文登録{中2}{後}{13}{The last time I saw you was fourteen years ago, when we were still high school students.}{君に最後に会ったのは14年前，私たちがまだ高校生のときでした。}
+\重要例文登録{中2}{後}{13}{In Tokyo, where land prices are extremely high, it's not easy to find a good place to live.}{東京は地価がとても高く，住むのに良い場所を探すのは楽ではありません。}
+% 第14週
+\重要例文登録{中2}{後}{14}{No students are allowed to use the bathroom on the first floor.}{生徒は1階のトイレを使うことは許されない。}
+\重要例文登録{中2}{後}{14}{Tony's is a great restaurant, but not if you are a vegetarian.}{「トニーの店」は素晴らしいレストランだよ。君がベジタリアンでなければの話だけどね。}
+\重要例文登録{中2}{後}{14}{It was so dark that I could hardly see her face.}{とても暗かったので，彼女の顔がほとんど見えなかった。}
+\重要例文登録{中2}{後}{14}{What's the name of the restaurant we went to last night?}{私たちが昨晩行ったレストランの名前は何ですか。}
+\重要例文登録{中2}{後}{14}{The small park in which I used to play as a child no longer exists.}{私が子供のころよく遊んだ小さな公園はもう存在しません。}
+\重要例文登録{中2}{後}{14}{That was all I could do for her.}{私が彼女にしてやれるのはそれだけだった。}
+\重要例文登録{中2}{後}{14}{He gave a long speech, in which he thanked his friends and colleagues for their support.}{彼は長いスピーチをし，その中で友だちや同僚の支援を感謝した。}
+\重要例文登録{中2}{後}{14}{I'm turning 20 tomorrow, which I can hardly believe.}{私は明日で20歳になりますが，それがとても信じられません。}
+\重要例文登録{中2}{後}{14}{There are times when I really hate myself.}{自分が本当に嫌いになるときがあります。}
+\重要例文登録{中2}{後}{14}{In Tokyo, where land prices are extremely high, it's not easy to find a good place to live.}{東京は地価がとても高く，住むのに良い場所を探すのは楽ではありません。}
+% 第15週
+\重要例文登録{中2}{後}{15}{Run, or the bees will sting you.}{走れ，さもないとハチに刺されるぞ。}
+\重要例文登録{中2}{後}{15}{The soup wasn't hot or cold, but just right.}{スープは熱くも冷たくもなく，ちょうどよかった。}
+\重要例文登録{中2}{後}{15}{The question is not how you do it, but whether you do it or not.}{問題なのはそれをどうやるかではなく，それをやるかどうかだ。}
+\重要例文登録{中2}{後}{15}{I can't say for sure what the shop is like, for I have never been there myself.}{その店がどんな風なのかははっきり分かりません。私自身が行ったことがないですから。}
+\重要例文登録{中2}{後}{15}{I doubt that Tom likes Mary.}{トムはメアリーのことが好きではないと思う。}
+\重要例文登録{中2}{後}{15}{Make sure you come back before dinner is ready.}{夕食の支度ができる前に必ず帰ってらっしゃい。}
+\重要例文登録{中2}{後}{15}{The trouble is that my little brother goes into my room and messes it up.}{やっかいなのは，弟が僕の部屋に入って散らかすことです。}
+\重要例文登録{中2}{後}{15}{It is reported that 120 people were killed in the terrorist attack.}{そのテロ攻撃で120人が死亡したと報じられている。}
+\重要例文登録{中2}{後}{15}{I'm not sure what I want to do after I graduate.}{私は卒業した後で何をしたいのかよく分かりません。}
+\重要例文登録{中2}{後}{15}{I'm wondering whether or not I should go there.}{私はそこに行くべきかどうか迷っています。}
+% 第16週
+\重要例文登録{中2}{後}{16}{She watched television while she did her homework.}{彼女は宿題をやりながらテレビを観た。}
+\重要例文登録{中2}{後}{16}{Think twice before you decide to buy it.}{それを買うのを決める前によく考えなさい。}
+\重要例文登録{中2}{後}{16}{As soon as Sarah saw the puppy, she wanted to buy it.}{サラはその子犬を見た途端にそれを買いたくなった。}
+\重要例文登録{中2}{後}{16}{Since it was windy, the kite string broke.}{風が強かったので，凧の糸が切れた。}
+\重要例文登録{中2}{後}{16}{It was such a boring speech that half the audience fell asleep.}{とても退屈なスピーチだったので，聴衆の半分は眠ってしまった。}
+\重要例文登録{中2}{後}{16}{As it was getting late, we all went back home.}{遅くなってきたので，私たちは皆家に帰った。}
+\重要例文登録{中2}{後}{16}{Leave the table as it is.}{テーブルはそのままにしておいてください。}
+\重要例文登録{中2}{後}{16}{I did just as I was told to do.}{私は言われた通りにした。}
+\重要例文登録{中2}{後}{16}{You can't learn to ride a bike unless you practice.}{練習しなければ自転車に乗れるようにはなりません。}
+\重要例文登録{中2}{後}{16}{You can stay here as long as you keep quiet.}{静かにしてさえいればここにいていいですよ。}
+% 第17週
+\重要例文登録{中2}{後}{17}{Swimming in the ocean, he discovered a world of fish.}{海を泳いでいて，彼は魚の世界を発見した。}
+\重要例文登録{中2}{後}{17}{She just stood there staring into space.}{彼女はぼんやり宙を見つめながらそこに立っていた。}
+\重要例文登録{中2}{後}{17}{Feeling excited about the school trip, he couldn't sleep until midnight.}{遠足のことで興奮していたので，彼は深夜まで眠れなかった。}
+\重要例文登録{中2}{後}{17}{He went to the library, wanting to get more information about Japan.}{彼は日本についての情報がもっと欲しくて図書館に行った。}
+\重要例文登録{中2}{後}{17}{Raising her hand, Sue stood up and asked a question.}{手を上げると，スーは立ち上がって質問をした。}
+\重要例文登録{中2}{後}{17}{Falling quickly asleep, she slept until noon.}{彼女はすぐに眠りにつくと，昼まで寝ていた。}
+\重要例文登録{中2}{後}{17}{Blown into the air, the balloon flew away.}{風船は空中に吹き飛ばされて飛んでいった。}
+\重要例文登録{中2}{後}{17}{Her first novel, written in her own style, became an immediate bestseller.}{彼女の一つめの小説は，彼女独自の文体で書かれ，すぐにベストセラーになった。}
+\重要例文登録{中2}{後}{17}{Not having a car, she found it difficult to get around.}{車を持っていないので，彼女は動き回るのが不自由だと感じた。}
+\重要例文登録{中2}{後}{17}{I ran to school, not wanting to be late.}{遅刻したくなかったので，私は走って学校に行った。}
+% 第18週
+\重要例文登録{中2}{後}{18}{Having completed high school, the students went on to college.}{学生たちは高校を修了し，大学に進学した。}
+\重要例文登録{中2}{後}{18}{The man went homeless, having lost all his money gambling.}{その男は金を全てギャンブルで失い，ホームレスになった。}
+\重要例文登録{中2}{後}{18}{I couldn't recognize my uncle, not having seen him for a long time.}{長いこと会っていなかったので，叔父が誰だか分からなかった。}
+\重要例文登録{中2}{後}{18}{The bookshelves were full, the books waiting to be read.}{本棚は一杯で，本は読まれるのを待っていた。}
+\重要例文登録{中2}{後}{18}{It being Sunday, all the shops were closed.}{日曜だったので，店は全て閉まっていた。}
+\重要例文登録{中2}{後}{18}{The sun having set, we all started for home.}{日が沈んだので，私たちは皆家路についた。}
+\重要例文登録{中2}{後}{18}{My brother pulled the bow back with the arrow pointing at the target.}{私の兄は的に矢の照準を合わせて弓を引いた。}
+\重要例文登録{中2}{後}{18}{The teacher posed for the picture with his arms folded.}{その先生は腕を組んで写真のポーズをとった。}
+\重要例文登録{中2}{後}{18}{Speaking of John, here he comes now.}{ジョンと言えば，ほら本人が来ましたよ。}
+\重要例文登録{中2}{後}{18}{Frankly speaking, she did not do her best on the test.}{率直に言って，彼女は試験で頑張ったとは言いがたい。}
+% 第19週
+\重要例文登録{中2}{後}{19}{My father worked at the museum on Elm Street.}{父はエルム街の美術館で働いていた。}
+\重要例文登録{中2}{後}{19}{The horse jumped over the gate. I ducked under the fence and ran after it.}{馬はゲートを飛び越えた。私はフェンスをくぐって馬を追いかけた。}
+\重要例文登録{中2}{後}{19}{In early April, cherry trees come into full bloom all around Japan.}{四月初旬には日本中で桜の木が満開になります。}
+\重要例文登録{中2}{後}{19}{She was born at 8:30 a.m. on June 3, 2005.}{彼女は2005年の6月3日，午前8時30分に生まれた。}
+\重要例文登録{中2}{後}{19}{By nine o'clock, I was awake.}{私は9時には目が覚めていた。}
+\重要例文登録{中2}{後}{19}{I finished my homework in 30 minutes.}{私は30分で宿題を終えた。}
+\重要例文登録{中2}{後}{19}{She talked with tears in her eyes.}{彼女は目に涙をためて話した。}
+\重要例文登録{中2}{後}{19}{The sales increased by 10 percent this year.}{今年は売り上げが10％増えた。}
+\重要例文登録{中2}{後}{19}{Never judge a book by its cover.}{本を表紙で判断するな（外見で人や物を判断するな）。}
+\重要例文登録{中2}{後}{19}{It's hard to figure out which twin is which.}{双子のどっちがどっちなのか分かりづらい。}
+% 第20週
+\重要例文登録{中2}{後}{20}{My piano teacher told me the lesson was over.}{レッスンは終わりですよ，とピアノの先生は私に言った。}
+\重要例文登録{中2}{後}{20}{The president told the people that he would do his best.}{私にできる限りのことはしよう，と大統領は国民に言った。}
+\重要例文登録{中2}{後}{20}{She told the guests that they must be hungry after the long walk.}{長く歩いてきて，きっとおなかがすいているでしょう，と彼女はお客さんたちに言った。}
+\重要例文登録{中2}{後}{20}{He said that a baby had been born to them two weeks earlier.}{2週間前私たちに赤ちゃんが生まれました，と彼は言っていた。}
+\重要例文登録{中2}{後}{20}{He told me that he had gone bowling the previous Saturday.}{先週の土曜日にボーリングに行きました，と彼は私に言った。}
+\重要例文登録{中2}{後}{20}{They asked him if he didn't want to go shopping with them.}{私たちと一緒に買い物に行きたくないですか，と彼らは彼に聞いた。}
+\重要例文登録{中2}{後}{20}{I asked my little sister why she was crying.}{どうして泣いているの，と私は妹に聞いた。}
+\重要例文登録{中2}{後}{20}{The waiter asked us what we would like for dessert.}{デザートには何がよろしいですか，とウェイターは私たちに聞いた。}
+\重要例文登録{中2}{後}{20}{The teacher asked the class to keep quiet.}{静かにしてください，と先生はクラスの人たちに言った。}
+\重要例文登録{中2}{後}{20}{The coach told the team not to give up but to keep on trying.}{諦めるな，挑戦し続けろ，と監督はチームの人たちに言った。}
