@@ -1,6 +1,40 @@
 \NeedsTeXFormat{pLaTeX2e}
 \ProvidesPackage{database}[2026/12/18, ver.1.0.0]
 
+% 定義=============================================================
+% 単元-------------------------------------------------------------
+\newcommand{\tangen@norm@term}[2]{%
+  \edef#2{#1}%
+  \ifdefstring{#2}{前期}{\def#2{前}}{}%
+  \ifdefstring{#2}{後期}{\def#2{後}}{}%
+}
+
+% \単元登録{学年}{期}{週}{単元名}
+\newcommand{\単元登録}[4]{%
+  \tangen@norm@term{#2}{\tangen@tmp@term}%
+  \csedef{tangen@#1@\tangen@tmp@term @#3}{\unexpanded{#4}}%
+}
+
+% \単元出力{grade=/学年=, term=/学期=, week=/週=}
+\define@key{tangenout}{grade}{\def\tangen@grade{#1}}
+\define@key{tangenout}{学年}{\def\tangen@grade{#1}}
+\define@key{tangenout}{term}{\def\tangen@term{#1}}
+\define@key{tangenout}{学期}{\def\tangen@term{#1}}
+\define@key{tangenout}{week}{\def\tangen@week{#1}}
+\define@key{tangenout}{週}{\def\tangen@week{#1}}
+\presetkeys{tangenout}{grade=中2, term=前, week=1}{}
+
+\newcommand{\単元出力}[1]{%
+  \setkeys{tangenout}{#1}%
+  \tangen@norm@term{\tangen@term}{\tangen@tmp@term}%
+  \ifcsdef{tangen@\tangen@grade @\tangen@tmp@term @\tangen@week}{%
+    \csuse{tangen@\tangen@grade @\tangen@tmp@term @\tangen@week}%
+  }{%
+    \textbf{［エラー：\tangen@grade\tangen@tmp@term 第\tangen@week 週 の単元名は未登録です。］}%
+  }%
+}
+
+% 単語-------------------------------------------------------------
 \newcounter{単語@一問一答@番号}
 \newcount\tango@pool@cnt
 \newcount\tango@loop@w
@@ -8,7 +42,6 @@
 \newcount\tango@swap@i
 \newcount\tango@swap@j
 
-% on/true/あり と off/false/なし を同義として判定
 \newcommand{\tango@set@bool}[2]{%
   \def\tango@boolval{#2}%
   \ifdefstring{\tango@boolval}{on}{\csname #1true\endcsname}{%
@@ -250,9 +283,7 @@
   }%\ifjuyou@list
 }
 
-\input{output.tex}
-
-% 重要例文==========================================================
+% 重要例文---------------------------------------------------------
 % 乱数・自動シード管理
 \newcount\juyou@autoseed
 \juyou@autoseed=\number\numexpr\time*100+\day+\month*31+\year\relax
@@ -547,8 +578,918 @@
   }%
 }
 
-%中2-前期-----------------------------------------------------------
+% 登録=============================================================
+% 単元-------------------------------------------------------------
+%中1-前期
+\単元登録{中1}{前}{1}{be動詞\ajRoman1}
+\単元登録{中1}{前}{2}{be動詞\ajRoman2}
+\単元登録{中1}{前}{3}{be動詞\ajRoman3}
+\単元登録{中1}{前}{4}{前期第1〜3週のまとめ}
+\単元登録{中1}{前}{5}{be動詞\ajRoman4}
+\単元登録{中1}{前}{6}{be動詞\ajRoman5}
+\単元登録{中1}{前}{7}{一般動詞\ajRoman1}
+\単元登録{中1}{前}{8}{前期第5〜7週のまとめ}
+\単元登録{中1}{前}{9}{一般動詞\ajRoman2}
+\単元登録{中1}{前}{10}{比較\ajRoman1}
+\単元登録{中1}{前}{11}{比較\ajRoman2}
+\単元登録{中1}{前}{12}{前期第9〜11週のまとめ}
+\単元登録{中1}{前}{13}{現在進行形}
+\単元登録{中1}{前}{14}{過去}
+\単元登録{中1}{前}{15}{未来}
+\単元登録{中1}{前}{16}{前期第13〜15週のまとめ}
+\単元登録{中1}{前}{17}{助動詞\ajRoman1}
+\単元登録{中1}{前}{18}{助動詞\ajRoman2}
+\単元登録{中1}{前}{19}{名詞節・副詞節\ajRoman1}
+\単元登録{中1}{前}{20}{前期第17〜19週のまとめ}
+\単元登録{中1}{前}{21}{There isの構文}
+\単元登録{中1}{前}{22}{不定詞\ajRoman1}
+%中1-後期
+\単元登録{中1}{後}{1}{不定詞\ajRoman2}
+\単元登録{中1}{後}{2}{前期第21〜後期1週のまとめ}
+\単元登録{中1}{後}{3}{動名詞}
+\単元登録{中1}{後}{4}{5文型\ajRoman1}
+\単元登録{中1}{後}{5}{5文型\ajRoman2}
+\単元登録{中1}{後}{6}{後期第3〜5週のまとめ}
+\単元登録{中1}{後}{7}{使役動詞・知覚動詞}
+\単元登録{中1}{後}{8}{受動態}
+\単元登録{中1}{後}{9}{分詞・感嘆文}
+\単元登録{中1}{後}{10}{後期第7〜9週のまとめ}
+\単元登録{中1}{後}{11}{現在完了\ajRoman1}
+\単元登録{中1}{後}{12}{現在完了\ajRoman2}
+\単元登録{中1}{後}{13}{副詞節\ajRoman2}
+\単元登録{中1}{後}{14}{後期第11〜13週のまとめ}
+\単元登録{中1}{後}{15}{助動詞\ajRoman3}
+\単元登録{中1}{後}{16}{so that / too toの構文}
+\単元登録{中1}{後}{17}{間接疑問}
+\単元登録{中1}{後}{18}{後期第15〜17週のまとめ}
+\単元登録{中1}{後}{19}{関係代名詞\ajRoman1}
+\単元登録{中1}{後}{20}{関係代名詞\ajRoman2}
+\単元登録{中1}{後}{21}{関係代名詞\ajRoman3}
+%中2-前期
+\単元登録{中2}{前}{1}{文の種類}
+\単元登録{中2}{前}{2}{時制\ajRoman1}
+\単元登録{中2}{前}{3}{時制\ajRoman2}
+\単元登録{中2}{前}{4}{時制\ajRoman3}
+\単元登録{中2}{前}{5}{前期第1〜4週のまとめ}
+\単元登録{中2}{前}{6}{助動詞\ajRoman1}
+\単元登録{中2}{前}{7}{助動詞\ajRoman2}
+\単元登録{中2}{前}{8}{仮定法}
+\単元登録{中2}{前}{9}{受動態\ajRoman1}
+\単元登録{中2}{前}{10}{受動態\ajRoman2}
+\単元登録{中2}{前}{11}{前期第6〜10週のまとめ}
+\単元登録{中2}{前}{12}{不定詞\ajRoman1}
+\単元登録{中2}{前}{13}{不定詞\ajRoman2}
+\単元登録{中2}{前}{14}{不定詞\ajRoman3}
+\単元登録{中2}{前}{15}{動名詞\ajRoman1}
+\単元登録{中2}{前}{16}{動名詞\ajRoman2}
+\単元登録{中2}{前}{17}{前期第12〜16週のまとめ}
+\単元登録{中2}{前}{18}{分詞}
+\単元登録{中2}{前}{19}{文型\ajRoman1}
+\単元登録{中2}{前}{20}{文型\ajRoman2}
+\単元登録{中2}{前}{21}{名詞・冠詞\ajRoman1}
+\単元登録{中2}{前}{22}{名詞・冠詞\ajRoman2}
+%中2-後期
+\単元登録{中2}{後}{1}{前期第18〜22週のまとめ}
+\単元登録{中2}{後}{2}{代名詞\ajRoman1}
+\単元登録{中2}{後}{3}{代名詞\ajRoman2}
+\単元登録{中2}{後}{4}{比較\ajRoman1}
+\単元登録{中2}{後}{5}{比較\ajRoman2}
+\単元登録{中2}{後}{6}{比較\ajRoman3}
+\単元登録{中2}{後}{7}{後期第2〜6週のまとめ}
+\単元登録{中2}{後}{8}{否定\ajRoman1}
+\単元登録{中2}{後}{9}{否定\ajRoman2}
+\単元登録{中2}{後}{10}{関係代名詞\ajRoman1}
+\単元登録{中2}{後}{11}{関係代名詞\ajRoman2}
+\単元登録{中2}{後}{12}{関係代名詞\ajRoman3}
+\単元登録{中2}{後}{13}{関係副詞}
+\単元登録{中2}{後}{14}{後期第8〜13週のまとめ}
+\単元登録{中2}{後}{15}{接続詞\ajRoman1}
+\単元登録{中2}{後}{16}{接続詞\ajRoman2}
+\単元登録{中2}{後}{17}{分詞構文\ajRoman1}
+\単元登録{中2}{後}{18}{分詞構文\ajRoman2}
+\単元登録{中2}{後}{19}{前置詞・副詞}
+\単元登録{中2}{後}{20}{話法}
+\単元登録{中2}{後}{21}{後期第15〜20週のまとめ}
+%中3-前期
+\単元登録{中3}{前}{1}{時制}
+\単元登録{中3}{前}{2}{文の種類}
+\単元登録{中3}{前}{3}{文型}
+\単元登録{中3}{前}{4}{不定詞\ajRoman1}
+\単元登録{中3}{前}{5}{不定詞\ajRoman2}
+\単元登録{中3}{前}{6}{不定詞\ajRoman3}
+\単元登録{中3}{前}{7}{不定詞\ajRoman4}
+\単元登録{中3}{前}{8}{動名詞\ajRoman1}
+\単元登録{中3}{前}{9}{動名詞\ajRoman2}
+\単元登録{中3}{前}{10}{分詞\ajRoman1}
+\単元登録{中3}{前}{11}{分詞\ajRoman2}
+\単元登録{中3}{前}{12}{仮定法\ajRoman1}
+\単元登録{中3}{前}{13}{仮定法\ajRoman2}
+\単元登録{中3}{前}{14}{仮定法\ajRoman3}
+\単元登録{中3}{前}{15}{仮定法\ajRoman4}
+\単元登録{中3}{前}{16}{助動詞\ajRoman1}
+\単元登録{中3}{前}{17}{助動詞\ajRoman2}
+\単元登録{中3}{前}{18}{助動詞\ajRoman3}
+\単元登録{中3}{前}{19}{受動態\ajRoman1}
+\単元登録{中3}{前}{20}{受動態\ajRoman2}
+\単元登録{中3}{前}{21}{名詞・冠詞\ajRoman1}
+\単元登録{中3}{前}{22}{名詞・冠詞\ajRoman2}
+%中3-後期
+\単元登録{中3}{後}{1}{代名詞\ajRoman1}
+\単元登録{中3}{後}{2}{代名詞\ajRoman2}
+\単元登録{中3}{後}{3}{代名詞\ajRoman3}
+\単元登録{中3}{後}{4}{形容詞}
+\単元登録{中3}{後}{5}{副詞}
+\単元登録{中3}{後}{6}{比較\ajRoman1}
+\単元登録{中3}{後}{7}{比較\ajRoman2}
+\単元登録{中3}{後}{8}{比較\ajRoman3}
+\単元登録{中3}{後}{9}{否定}
+\単元登録{中3}{後}{10}{関係詞\ajRoman1}
+\単元登録{中3}{後}{11}{関係詞\ajRoman2}
+\単元登録{中3}{後}{12}{関係詞\ajRoman3}
+\単元登録{中3}{後}{13}{関係詞\ajRoman4}
+\単元登録{中3}{後}{14}{関係詞\ajRoman5}
+\単元登録{中3}{後}{15}{話法}
+\単元登録{中3}{後}{16}{接続詞\ajRoman1}
+\単元登録{中3}{後}{17}{接続詞\ajRoman2}
+\単元登録{中3}{後}{18}{前置詞\ajRoman1}
+\単元登録{中3}{後}{19}{前置詞\ajRoman2}
+\単元登録{中3}{後}{20}{倒置・挿入}
+\単元登録{中3}{後}{21}{強調・省略}
+%高1-前期
+\単元登録{高1}{前}{1}{Introductory Test}
+\単元登録{高1}{前}{2}{文型\kakko1}
+\単元登録{高1}{前}{3}{文型\kakko2}
+\単元登録{高1}{前}{4}{文型\kakko3}
+\単元登録{高1}{前}{5}{itの用法\kakko1}
+\単元登録{高1}{前}{6}{itの用法\kakko2}
+\単元登録{高1}{前}{7}{itの用法\kakko3}
+\単元登録{高1}{前}{8}{話法}
+\単元登録{高1}{前}{9}{無生物主語構文\kakko1}
+\単元登録{高1}{前}{10}{無生物主語構文\kakko2}
+\単元登録{高1}{前}{11}{不定詞\kakko1}
+\単元登録{高1}{前}{12}{不定詞\kakko2}
+\単元登録{高1}{前}{13}{不定詞\kakko3}
+\単元登録{高1}{前}{14}{動名詞\kakko1}
+\単元登録{高1}{前}{15}{動名詞\kakko2}
+\単元登録{高1}{前}{16}{動名詞\kakko3}
+\単元登録{高1}{前}{17}{分詞\kakko1}
+\単元登録{高1}{前}{18}{分詞\kakko2}
+\単元登録{高1}{前}{19}{否定\kakko1}
+\単元登録{高1}{前}{20}{否定\kakko2}
+\単元登録{高1}{前}{21}{名詞構文\kakko1}
+\単元登録{高1}{前}{22}{名詞構文\kakko2}
+%高1-後期
+\単元登録{高1}{後}{1}{名詞構文\kakko3}
+\単元登録{高1}{後}{2}{仮定法\kakko1}
+\単元登録{高1}{後}{3}{仮定法\kakko2}
+\単元登録{高1}{後}{4}{仮定法\kakko3}
+\単元登録{高1}{後}{5}{助動詞\kakko1}
+\単元登録{高1}{後}{6}{助動詞\kakko2}
+\単元登録{高1}{後}{7}{助動詞\kakko3}
+\単元登録{高1}{後}{8}{比較\kakko1}
+\単元登録{高1}{後}{9}{比較\kakko2}
+\単元登録{高1}{後}{10}{比較\kakko3}
+\単元登録{高1}{後}{11}{関係詞\kakko1}
+\単元登録{高1}{後}{12}{関係詞\kakko2}
+\単元登録{高1}{後}{13}{関係詞\kakko3}
+\単元登録{高1}{後}{14}{名詞節}
+\単元登録{高1}{後}{15}{相関構文・指示代名詞・不定代名詞\kakko1}
+\単元登録{高1}{後}{16}{相関構文・指示代名詞・不定代名詞\kakko2}
+\単元登録{高1}{後}{17}{相関構文・指示代名詞・不定代名詞\kakko3}
+\単元登録{高1}{後}{18}{さまざまな語順・強調}
+\単元登録{高1}{後}{19}{省略・共通}
+\単元登録{高1}{後}{20}{挿入・同格}
+\単元登録{高1}{後}{21}{接続詞}
+%高2-前期
+\単元登録{高2}{前}{1}{Introductory Test}
+\単元登録{高2}{前}{2}{文}
+\単元登録{高2}{前}{3}{itの用法\kakko1}
+\単元登録{高2}{前}{4}{itの用法\kakko2}
+\単元登録{高2}{前}{5}{無生物主語}
+\単元登録{高2}{前}{6}{名詞構文・名詞中心の表現\kakko1}
+\単元登録{高2}{前}{7}{名詞構文・名詞中心の表現\kakko2}
+% 単語-------------------------------------------------------------
+\input{output.tex}
+% 中1-前期---------------------------------------------------------
+%第1週
+\重要例文登録{中1}{前}{1}{I'm a student.}{私は学生です。}
+\重要例文登録{中1}{前}{1}{You are a good boy.}{お前はお利口な男の子だね。}
+\重要例文登録{中1}{前}{1}{She is Mary.}{彼女はメアリーです。}
+\重要例文登録{中1}{前}{1}{Tom is a pianist.}{トムはピアニストです。}
+\重要例文登録{中1}{前}{1}{This is my sister. She is a high school student.}{これは私の姉です。彼女は高校生です。}
+\重要例文登録{中1}{前}{1}{This is my father. He is a doctor.}{これは私の父です。彼は医者です。}
+\重要例文登録{中1}{前}{1}{This is our school.}{これは私たちの学校です。}
+\重要例文登録{中1}{前}{1}{My name is Emiko. I'm from Tokyo, Japan.}{私の名前はエミコです。私は日本の東京出身です。}
+\重要例文登録{中1}{前}{1}{I'm a student at ABC High School.}{私はABC高校の学生です。}
+\重要例文登録{中1}{前}{1}{Sniffy is my dog and my best friend.}{スニッフィは私の犬で，私の一番の友だちです。}
+%第2週
+\重要例文登録{中1}{前}{2}{I'm not a student.}{私は学生ではありません。}
+\重要例文登録{中1}{前}{2}{Tom isn't a good student.}{トムは優秀な生徒ではありません。}
+\重要例文登録{中1}{前}{2}{Are you Chinese?}{あなたは中国人ですか。}
+\重要例文登録{中1}{前}{2}{``Am I late?'' ``No, you aren't. You are on time.''}{「私は遅刻ですか」「いいえ。時間通りです」}
+\重要例文登録{中1}{前}{2}{Is your father a good doctor?}{あなたのお父さんは優秀な医者ですか。}
+\重要例文登録{中1}{前}{2}{``Is your sister a student here?'' ``No, she isn't.''}{「あなたのお姉さんはここの生徒ですか」「いいえ，ちがいます」}
+\重要例文登録{中1}{前}{2}{``Is that your car?'' ``Yes, it is.''}{「あれはあなたの車ですか」「はい，そうです」}
+\重要例文登録{中1}{前}{2}{Is this your notebook?}{これはあなたのノートですか。}
+\重要例文登録{中1}{前}{2}{``What's your name?'' ``My name is Jimmy Suzuki.''}{「あなたの名前は何ですか」「ジミー・鈴木です」}
+\重要例文登録{中1}{前}{2}{``What's that?'' ``It's a banjo.''}{「あれは何ですか」「バンジョーです」}
+%第3週
+\重要例文登録{中1}{前}{3}{We are students.}{私たちは学生です。}
+\重要例文登録{中1}{前}{3}{They are my parents.}{彼らは私の両親です。}
+\重要例文登録{中1}{前}{3}{These are my notebooks.}{これらは私のノートです。}
+\重要例文登録{中1}{前}{3}{Tom and I are good friends.}{トムと私は親友です。}
+\重要例文登録{中1}{前}{3}{These aren't your keys.}{これらはあなたの鍵ではありません。}
+\重要例文登録{中1}{前}{3}{This is my daughter. Her name is Yumi.}{これは私の娘です。彼女の名前はユミです。}
+\重要例文登録{中1}{前}{3}{``Are those your bags?'' ``Yes, they are.''}{「あれらはあなたのカバンですか」「はい，そうです」}
+\重要例文登録{中1}{前}{3}{Those are all my father's cars.}{あれらはすべて私の父の車です。}
+\重要例文登録{中1}{前}{3}{This umbrella isn't yours. It's mine.}{この傘はあなたのではありません。私のです。}
+\重要例文登録{中1}{前}{3}{Are these pens yours?}{これらのペンはあなたのですか。}
+%第4週
+\重要例文登録{中1}{前}{4}{You are a good boy.}{お前はお利口な男の子だね。}
+\重要例文登録{中1}{前}{4}{This is my sister. She is a high school student.}{これは私の姉です。彼女は高校生です。}
+\重要例文登録{中1}{前}{4}{My name is Emiko. I'm from Tokyo, Japan.}{私の名前はエミコです。私は日本の東京出身です。}
+\重要例文登録{中1}{前}{4}{Are you Chinese?}{あなたは中国人ですか。}
+\重要例文登録{中1}{前}{4}{``Is your sister a student here?'' ``No, she isn't.''}{「あなたのお姉さんはここの生徒ですか」「いいえ，ちがいます」}
+\重要例文登録{中1}{前}{4}{``Is that your car?'' ``Yes, it is.''}{「あれはあなたの車ですか」「はい，そうです」}
+\重要例文登録{中1}{前}{4}{``What's your name?'' ``My name is Jimmy Suzuki.''}{「あなたの名前は何ですか」「ジミー・鈴木です」}
+\重要例文登録{中1}{前}{4}{These are my notebooks.}{これらは私のノートです。}
+\重要例文登録{中1}{前}{4}{Tom and I are good friends.}{トムと私は親友です。}
+\重要例文登録{中1}{前}{4}{Are these pens yours?}{これらのペンはあなたのですか。}
+%第5週
+\重要例文登録{中1}{前}{5}{This is a difficult question.}{これは難しい質問です。}
+\重要例文登録{中1}{前}{5}{They are my new friends.}{彼らは私の新しい友だちです。}
+\重要例文登録{中1}{前}{5}{The tall man in this picture is my father.}{この写真の中の背の高い男の人が私の父です。}
+\重要例文登録{中1}{前}{5}{It's an interesting story.}{それは面白い話です。}
+\重要例文登録{中1}{前}{5}{That old gentleman is our English teacher.}{あの年をとった紳士は私たちの英語の先生です。}
+\重要例文登録{中1}{前}{5}{Tom and Jim are very kind.}{トムとジムはとても親切です。}
+\重要例文登録{中1}{前}{5}{I'm fourteen years old.}{私は14歳です。}
+\重要例文登録{中1}{前}{5}{Is that question important?}{その質問は重要ですか。}
+\重要例文登録{中1}{前}{5}{Music is fun.}{音楽は楽しい。}
+\重要例文登録{中1}{前}{5}{That's good news.}{それはいい知らせです。}
+%第6週
+\重要例文登録{中1}{前}{6}{``Who is that girl?'' ``It's my sister.''}{「あの少女は誰ですか」「私の妹です」}
+\重要例文登録{中1}{前}{6}{Who are those boys?}{あの少年たちは誰ですか。}
+\重要例文登録{中1}{前}{6}{``What's your name?'' ``My name is Ken.''}{「あなたの名前は何ですか」「私の名前はケンです」}
+\重要例文登録{中1}{前}{6}{What is your favorite sport?}{あなたの好きなスポーツは何ですか。}
+\重要例文登録{中1}{前}{6}{``What country are you from?'' ``I'm from Mexico.''}{「あなたはどこの国出身ですか」「メキシコ出身です」}
+\重要例文登録{中1}{前}{6}{``What time is it?'' ``It's eight o'clock.''}{「いま何時ですか」「8時です」}
+\重要例文登録{中1}{前}{6}{``Which is your car, this or that?'' ``That one is mine.''}{「これとあれとでは，どちらがあなたの車ですか」「あれが私のです」}
+\重要例文登録{中1}{前}{6}{``What color are his eyes?'' ``They are blue.''}{「彼の目は何色ですか」「青です」}
+\重要例文登録{中1}{前}{6}{Whose book is this?}{これは誰の本ですか。}
+\重要例文登録{中1}{前}{6}{``Whose are these?'' ``They are my father's.''}{「これらは誰のですか」「私の父のです」}
+%第7週
+\重要例文登録{中1}{前}{7}{I have a car.}{私は車を持っています。}
+\重要例文登録{中1}{前}{7}{She has blue eyes and blond hair.}{彼女は青い目とブロンドの髪をしています。}
+\重要例文登録{中1}{前}{7}{My father speaks Japanese.}{私の父は日本語を話します。}
+\重要例文登録{中1}{前}{7}{I don't like vegetables.}{私は野菜が嫌いです。}
+\重要例文登録{中1}{前}{7}{She doesn't like him.}{彼女は彼のことが嫌いです。}
+\重要例文登録{中1}{前}{7}{I know Mary, but I don't like her.}{私はメアリーと知り合いですが，彼女のことは好きではありません。}
+\重要例文登録{中1}{前}{7}{Tom plays the guitar, but he doesn't play the piano.}{トムはギターを弾きますが，ピアノは弾きません。}
+\重要例文登録{中1}{前}{7}{``Do you have kids?'' ``Yes, I do. I have a son and a daughter.''}{「お子さんはいますか」「はい，います。息子が一人と娘が一人います」}
+\重要例文登録{中1}{前}{7}{Do you speak Japanese at home?}{あなたは家で日本語を話しますか。}
+\重要例文登録{中1}{前}{7}{``Does your father speak Spanish?'' ``No, he doesn't. He speaks English only.''}{「あなたのお父さんはスペイン語を話しますか」「いいえ，話しません。彼は英語しか話しません」}
+%第8週
+\重要例文登録{中1}{前}{8}{The tall man in this picture is my father.}{この写真の中の背の高い男の人が私の父です。}
+\重要例文登録{中1}{前}{8}{It's an interesting story.}{それは面白い話です。}
+\重要例文登録{中1}{前}{8}{I'm fourteen years old.}{私は14歳です。}
+\重要例文登録{中1}{前}{8}{That's good news.}{それはいい知らせです。}
+\重要例文登録{中1}{前}{8}{``Who is that girl?'' ``It's my sister.''}{「あの少女は誰ですか」「私の妹です」}
+\重要例文登録{中1}{前}{8}{What is your favorite sport?}{あなたの好きなスポーツは何ですか。}
+\重要例文登録{中1}{前}{8}{Whose book is this?}{これは誰の本ですか。}
+\重要例文登録{中1}{前}{8}{My father speaks Japanese.}{私の父は日本語を話します。}
+\重要例文登録{中1}{前}{8}{She doesn't like him.}{彼女は彼のことが嫌いです。}
+\重要例文登録{中1}{前}{8}{Do you speak Japanese at home?}{あなたは家で日本語を話しますか。}
+%第9週
+\重要例文登録{中1}{前}{9}{``What does your brother do?'' ``He is a doctor.''}{「あなたのお兄さんは何をしている人ですか」「医者です」}
+\重要例文登録{中1}{前}{9}{What sport do you play?}{あなたはどんなスポーツをしますか。}
+\重要例文登録{中1}{前}{9}{``What kind of music do they play?'' ``They play jazz.''}{「彼らはどんな種類の音楽を演奏しますか」「ジャズを演奏します」}
+\重要例文登録{中1}{前}{9}{``Who lives here?'' ``Mr. and Mrs. Fox do.''}{「誰がここに住んでいますか」「フォックス夫妻です」}
+\重要例文登録{中1}{前}{9}{``Who knows the answer?'' ``I do.''}{「答えが分かる人は?」「私が分かります」}
+\重要例文登録{中1}{前}{9}{How do you say ``itadakimasu'' in English?}{英語で「いただきます」は何と言いますか。}
+\重要例文登録{中1}{前}{9}{``What time do you usually go to bed?'' ``I go to bed at 11 o'clock.''}{「あなたはいつもは何時に寝ますか」「11時に寝ます」}
+\重要例文登録{中1}{前}{9}{Where do your parents live?}{あなたの両親はどこに住んでいますか。}
+\重要例文登録{中1}{前}{9}{Where do you usually spend your winter vacation?}{あなたはいつもはどこで冬休みを過ごしますか。}
+\重要例文登録{中1}{前}{9}{When is your birthday?}{あなたの誕生日はいつですか。}
+%第10週
+\重要例文登録{中1}{前}{10}{He speaks English well.}{彼は英語を上手に話します。}
+\重要例文登録{中1}{前}{10}{I like baseball very much.}{私は野球が大好きです。}
+\重要例文登録{中1}{前}{10}{I want a larger house.}{私はもっと大きい家がほしい。}
+\重要例文登録{中1}{前}{10}{She is younger than I am.}{彼女は私よりも若い。}
+\重要例文登録{中1}{前}{10}{Physics is more difficult than mathematics.}{物理は数学よりも難しい。}
+\重要例文登録{中1}{前}{10}{Which is more popular in Japan, baseball or soccer?}{日本では野球とサッカーのどちらの方が人気がありますか。}
+\重要例文登録{中1}{前}{10}{You speak English better than I do.}{あなたは私よりも上手に英語を話します。}
+\重要例文登録{中1}{前}{10}{``Which do you like better, summer or winter?'' ``I like winter better.''}{「夏と冬とではどちらの方が好きですか」「冬の方が好きです」}
+\重要例文登録{中1}{前}{10}{Tom is the smartest student in the class.}{トムはクラスで一番頭のいい生徒です。}
+\重要例文登録{中1}{前}{10}{Ken speaks English (the) best of us.}{ケンは私たちの中で一番上手に英語を話します。}
+%第11週
+\重要例文登録{中1}{前}{11}{She is as old as I am.}{彼女は私と同い年だ。}
+\重要例文登録{中1}{前}{11}{Her teeth are as white as snow.}{彼女の歯は雪のように白い。}
+\重要例文登録{中1}{前}{11}{He plays basketball as well as a high school player.}{彼は高校の選手と同じくらい上手にバスケをプレーする。}
+\重要例文登録{中1}{前}{11}{I'm not as tall as my brother.}{私は兄ほど背が高くない。}
+\重要例文登録{中1}{前}{11}{My wife doesn't drive as fast as I do.}{私の妻は私ほど速く運転しない。}
+\重要例文登録{中1}{前}{11}{She doesn't speak English as fluently as her sister.}{彼女は姉ほど流ちょうに英語を話さない。}
+\重要例文登録{中1}{前}{11}{I don't have as much money as you do.}{私はあなたほど沢山お金を持っていない。}
+\重要例文登録{中1}{前}{11}{In Japan, soccer isn't as popular as baseball.}{日本ではサッカーは野球ほど人気がない。}
+\重要例文登録{中1}{前}{11}{The actor is as popular in Japan as (he is) in Korea.}{その俳優は韓国でと同じくらい日本で人気がある。}
+\重要例文登録{中1}{前}{11}{I'm busier on Thursdays than on Wednesdays.}{私は水曜日よりも木曜日の方が忙しい。}
+%第12週
+\重要例文登録{中1}{前}{12}{``What kind of music do they play?'' ``They play jazz.''}{「彼らはどんな種類の音楽を演奏しますか」「ジャズを演奏します」}
+\重要例文登録{中1}{前}{12}{How do you say ``itadakimasu'' in English?}{英語で「いただきます」は何と言いますか。}
+\重要例文登録{中1}{前}{12}{Where do your parents live?}{あなたの両親はどこに住んでいますか。}
+\重要例文登録{中1}{前}{12}{Which is more popular in Japan, baseball or soccer?}{日本では野球とサッカーのどちらの方が人気がありますか。}
+\重要例文登録{中1}{前}{12}{You speak English better than I do.}{あなたは私よりも上手に英語を話しますね。}
+\重要例文登録{中1}{前}{12}{Tom is the smartest student in the class.}{トムはクラスで一番頭のいい生徒です。}
+\重要例文登録{中1}{前}{12}{He plays basketball as well as a high school player.}{彼は高校の選手と同じくらい上手にバスケをプレーする。}
+\重要例文登録{中1}{前}{12}{I'm not as tall as my brother.}{私は兄ほど背が高くない。}
+\重要例文登録{中1}{前}{12}{She doesn't speak English as fluently as her sister.}{彼女は姉ほど流ちょうに英語を話さない。}
+\重要例文登録{中1}{前}{12}{The actor is as popular in Japan as (he is) in Korea.}{その俳優は韓国でと同じくらい日本で人気がある。}
+%第13週
+\重要例文登録{中1}{前}{13}{I'm doing my homework.}{私は宿題をしています。}
+\重要例文登録{中1}{前}{13}{Billy is playing a video game.}{ビリーはテレビゲームをしています。}
+\重要例文登録{中1}{前}{13}{It's raining very hard.}{とても激しく雨が降っています。}
+\重要例文登録{中1}{前}{13}{She is not studying very hard.}{彼女はあまり熱心に勉強をしていません。}
+\重要例文登録{中1}{前}{13}{They aren't playing. They are studying.}{彼らは遊んではいません。勉強をしています。}
+\重要例文登録{中1}{前}{13}{``Is it still raining?'' ``Yes, it is.''}{「まだ雨が降っていますか」「はい，降っています」}
+\重要例文登録{中1}{前}{13}{``What are you doing right now?'' ``I'm watching TV.''}{「あなたはちょうど今何をしているのですか」「テレビを見ています」}
+\重要例文登録{中1}{前}{13}{``What is your mother doing?'' ``She is listening to music in her room.''}{「あなたのお母さんは何をしていますか」「自分の部屋で音楽を聞いています」}
+\重要例文登録{中1}{前}{13}{``Where are you going?'' ``I'm going home.''}{「あなたはどこに行くところですか」「家に帰るところです」}
+\重要例文登録{中1}{前}{13}{Who is running over there?}{あそこで走っているのは誰ですか。}
+%第14週
+\重要例文登録{中1}{前}{14}{I was very tired last night.}{私は昨晩とても疲れていました。}
+\重要例文登録{中1}{前}{14}{They weren't here yesterday.}{彼らは昨日ここにはいませんでした。}
+\重要例文登録{中1}{前}{14}{``Was she angry?'' ``No, she wasn't.''}{「彼女は怒っていましたか」「いいえ，怒っていませんでした」}
+\重要例文登録{中1}{前}{14}{``How was the test?'' ``It was difficult.''}{「テストはどうでしたか」「難しかったです」}
+\重要例文登録{中1}{前}{14}{Tom played tennis with Bill after school.}{トムは放課後ビルとテニスをしました。}
+\重要例文登録{中1}{前}{14}{She bought a newspaper and read it on the train.}{彼女は新聞を買って電車で読みました。}
+\重要例文登録{中1}{前}{14}{He didn't go to school today.}{彼は今日学校に行きませんでした。}
+\重要例文登録{中1}{前}{14}{``Did you enjoy the trip?'' ``Yes, I did.''}{「旅行は楽しかったですか」「はい，楽しかったです」}
+\重要例文登録{中1}{前}{14}{Where did you live ten years ago?}{あなたは10年前どこに住んでいましたか。}
+\重要例文登録{中1}{前}{14}{``What were you doing at eleven o'clock?'' ``I was doing my homework.''}{「あなたは11時に何をしていましたか」「宿題をしていました」}
+%第15週
+\重要例文登録{中1}{前}{15}{We are having a party this weekend.}{私たちは今週末パーティを開く予定です。}
+\重要例文登録{中1}{前}{15}{I'm going to leave for New York tomorrow.}{私は明日ニューヨークに発つつもりです。}
+\重要例文登録{中1}{前}{15}{We are not going to eat out today.}{私たちは今日は外食するつもりはありません。}
+\重要例文登録{中1}{前}{15}{What are you going to do tomorrow?}{あなたは明日何をするつもりですか。}
+\重要例文登録{中1}{前}{15}{It's going to rain.}{雨が降りそうです。}
+\重要例文登録{中1}{前}{15}{She will be home soon.}{彼女はもうすぐ帰ってくるでしょう。}
+\重要例文登録{中1}{前}{15}{I'll be back in ten minutes.}{私は10分後に戻ってきます。}
+\重要例文登録{中1}{前}{15}{OK. I'll talk to my father.}{わかりました。父に話してみましょう。}
+\重要例文登録{中1}{前}{15}{She won't pass the test.}{彼女は試験に合格しないでしょう。}
+\重要例文登録{中1}{前}{15}{``Will you be at home tonight?'' ``No, I won't.''}{「あなたは今夜家にいますか」「いいえ，いません」}
+%第16週
+\重要例文登録{中1}{前}{16}{She is not studying very hard.}{彼女はあまり熱心に勉強をしていません。}
+\重要例文登録{中1}{前}{16}{``Is it still raining?'' ``Yes, it is.''}{「まだ雨が降っていますか」「はい，降っています」}
+\重要例文登録{中1}{前}{16}{``What are you doing right now?'' ``I'm watching TV.''}{「あなたはちょうど今何をしているのですか」「テレビを見ています」}
+\重要例文登録{中1}{前}{16}{``How was the test?'' ``It was difficult.''}{「テストはどうでしたか」「難しかったです」}
+\重要例文登録{中1}{前}{16}{She bought a newspaper and read it on the train.}{彼女は新聞を買って電車で読みました。}
+\重要例文登録{中1}{前}{16}{Where did you live ten years ago?}{あなたは10年前どこに住んでいましたか。}
+\重要例文登録{中1}{前}{16}{We are having a party this weekend.}{私たちは今週末パーティを開く予定です。}
+\重要例文登録{中1}{前}{16}{What are you going to do tomorrow?}{あなたは明日何をするつもりですか。}
+\重要例文登録{中1}{前}{16}{I'll be back in ten minutes.}{私は10分後に戻ってきます。}
+\重要例文登録{中1}{前}{16}{``Will you be at home tonight?'' ``No, I won't.''}{「あなたは今夜家にいますか」「いいえ，いません」}
+%第17週
+\重要例文登録{中1}{前}{17}{I can play the guitar.}{私はギターを弾くことができます。}
+\重要例文登録{中1}{前}{17}{Bob can speak three languages.}{ボブは3カ国語を話すことができます。}
+\重要例文登録{中1}{前}{17}{I can't believe it!}{信じられない！}
+\重要例文登録{中1}{前}{17}{My daughter can't ride a bike.}{私の娘は自転車に乗れません。}
+\重要例文登録{中1}{前}{17}{``Can you swim?'' ``No, I can't.''}{「あなたは泳げますか」「いいえ，泳げません」}
+\重要例文登録{中1}{前}{17}{``Can I sit here?'' ``Sure.''}{「ここに座っていいですか」「どうぞ」}
+\重要例文登録{中1}{前}{17}{You can't park your car here.}{ここに車を停めてはいけません。}
+\重要例文登録{中1}{前}{17}{That may not be true.}{それは本当ではないかもしれません。}
+\重要例文登録{中1}{前}{17}{It might rain tomorrow.}{明日は雨が降るかもしれません。}
+\重要例文登録{中1}{前}{17}{``May I ask a question?'' ``Sure.''}{「質問をしてもよろしいですか」「どうぞ」}
+%第18週
+\重要例文登録{中1}{前}{18}{You must work harder.}{あなたはもっと一生懸命働かなくてはいけません。}
+\重要例文登録{中1}{前}{18}{You mustn't forget this.}{あなたはこれを忘れてはいけません。}
+\重要例文登録{中1}{前}{18}{I have to get up early tomorrow.}{私は明日早く起きなくてはなりません。}
+\重要例文登録{中1}{前}{18}{She has to go to bed at nine.}{彼女は9時に寝なくてはなりません。}
+\重要例文登録{中1}{前}{18}{He doesn't have to know this.}{彼はこれを知る必要はありません。}
+\重要例文登録{中1}{前}{18}{``Do I have to answer all these questions?'' ``No, you don't have to.''}{「私はこれらの質問全部に答えなくてはならないのですか」「いいえ，その必要はありません」}
+\重要例文登録{中1}{前}{18}{``Does your father have to attend the meeting?'' ``Yes, he does.''}{「あなたのお父さんはその会議に出席しなくてはならないのですか」「はい，そうです」}
+\重要例文登録{中1}{前}{18}{I had to walk home last night.}{私は昨晩歩いて家に帰らなくてはなりませんでした。}
+\重要例文登録{中1}{前}{18}{Did you have to take the exam?}{あなたはその試験を受けなくてはならなかったのですか。}
+\重要例文登録{中1}{前}{18}{``Do I have to go now?'' ``No, you don't need to.''}{「私はもう行かなくてはなりませんか」「いいえ，その必要はありません」}
+%第19週
+\重要例文登録{中1}{前}{19}{I know that you like her.}{私はあなたが彼女を好きだということを知っています。}
+\重要例文登録{中1}{前}{19}{I think she will be here soon.}{彼女はすぐにここに来ると思います。}
+\重要例文登録{中1}{前}{19}{Do you think he will win the game?}{彼はその試合に勝つと思いますか。}
+\重要例文登録{中1}{前}{19}{I'm afraid that it might rain tomorrow.}{明日は雨が降るかも知れないと思います。}
+\重要例文登録{中1}{前}{19}{She said that she could speak three languages.}{彼女は3ヵ国語を話せると言っていました。}
+\重要例文登録{中1}{前}{19}{I was afraid that she might not come.}{彼女が来ないかもしれないと思いました。}
+\重要例文登録{中1}{前}{19}{It was raining when I left home.}{私が家を出たときには雨が降っていました。}
+\重要例文登録{中1}{前}{19}{When I was ten, I believed in Santa Claus.}{私は10歳のときにサンタクロースを信じていました。}
+\重要例文登録{中1}{前}{19}{She went to bed early because she was tired.}{彼女は疲れていたので早く寝ました。}
+\重要例文登録{中1}{前}{19}{``Why are you leaving?'' ``Because I'm not feeling well.''}{「どうして出て行こうとしているのですか」「気分が良くないからです」}
+%第20週
+\重要例文登録{中1}{前}{20}{Bob can speak three languages.}{ボブは3カ国語を話すことができます。}
+\重要例文登録{中1}{前}{20}{You can't park your car here.}{ここに車を止めてはいけません。}
+\重要例文登録{中1}{前}{20}{That may not be true.}{それは本当ではないかもしれません。}
+\重要例文登録{中1}{前}{20}{You mustn't forget this.}{あなたはこれを忘れてはいけません。}
+\重要例文登録{中1}{前}{20}{``Do I have to answer all these questions?'' ``No, you don't have to.''}{「私はこれらの質問全部に答えなくてはならないのですか」「いいえ，その必要はありません」}
+\重要例文登録{中1}{前}{20}{I had to walk home last night.}{私は昨晩歩いて家に帰らなくてはなりませんでした。}
+\重要例文登録{中1}{前}{20}{``Do I have to go now?'' ``No, you don't need to.''}{「私はもう行かなくてはなりませんか」「いいえ，その必要はありません」}
+\重要例文登録{中1}{前}{20}{Do you think he will win the game?}{彼はその試合に勝つと思いますか。}
+\重要例文登録{中1}{前}{20}{It was raining when I left home.}{私が家を出たときには雨が降っていました。}
+\重要例文登録{中1}{前}{20}{She went to bed early because she was tired.}{彼女は疲れていたので早く寝ました。}
+%第21週
+\重要例文登録{中1}{前}{21}{I bought some books, but I didn't buy any magazines.}{私は(何冊かの)本を買いましたが，雑誌は(一冊も)買いませんでした。}
+\重要例文登録{中1}{前}{21}{I need some advice.}{私は(いくらかの)アドバイスが必要です。}
+\重要例文登録{中1}{前}{21}{Do you have any brothers or sisters?}{あなたには兄弟か姉妹がいますか。}
+\重要例文登録{中1}{前}{21}{We don't have much time.}{私たちにはあまり時間がありません。}
+\重要例文登録{中1}{前}{21}{There is a stationery shop near our school.}{私たちの学校のそばに文房具屋があります。}
+\重要例文登録{中1}{前}{21}{There was an accident here on Saturday.}{土曜日にここで事故がありました。}
+\重要例文登録{中1}{前}{21}{There aren't any doctors in this town.}{この町には医者がいません。}
+\重要例文登録{中1}{前}{21}{Is there any useful information in this book?}{この本には役に立つ情報が載っていますか。}
+\重要例文登録{中1}{前}{21}{``Are there any classes on Saturday?'' ``No, there aren't.''}{「土曜日に授業はありますか」「いいえ，ありません」}
+\重要例文登録{中1}{前}{21}{How many students are there in your class?}{あなたのクラスには何人の生徒がいますか。}
+%第22週
+\重要例文登録{中1}{前}{22}{Tom likes to play baseball.}{トムは野球をするのが好きです。}
+\重要例文登録{中1}{前}{22}{When I was a boy, I wanted to be a soccer player.}{私は少年の頃，サッカー選手になりたかった。}
+\重要例文登録{中1}{前}{22}{I'm going to karaoke. Do you want to come with me?}{私はカラオケに行くところです。一緒に行きたいですか。}
+\重要例文登録{中1}{前}{22}{We ran into the house because it started to rain.}{雨が降り始めたので，私たちは家に駆け込みました。}
+\重要例文登録{中1}{前}{22}{Did you forget to bring your textbook again?}{あなたはまた教科書を持ってくるのを忘れたのですか。}
+\重要例文登録{中1}{前}{22}{To play music is fun.}{音楽を演奏するのは楽しい。}
+\重要例文登録{中1}{前}{22}{My dream is to be a doctor.}{私の夢は医者になることです。}
+\重要例文登録{中1}{前}{22}{It's hard to answer this question.}{この質問に答えるのは難しい。}
+\重要例文登録{中1}{前}{22}{It's not easy to wake up early in the morning.}{朝早起きするのは簡単ではありません。}
+\重要例文登録{中1}{前}{22}{Is it difficult to speak Japanese?}{日本語を話すのは難しいですか。}
+% 中1-後期---------------------------------------------------------
 % 第1週
+\重要例文登録{中1}{後}{1}{Something is wrong with my car.}{私の車はどこか調子が悪い。}
+\重要例文登録{中1}{後}{1}{Did you buy anything at the store?}{あなたはその店で何かを買いましたか。}
+\重要例文登録{中1}{後}{1}{No one knows the truth.}{誰も真実を知りません。}
+\重要例文登録{中1}{後}{1}{I want to say something important.}{私は大事なことを言いたい。}
+\重要例文登録{中1}{後}{1}{I'm here to say something important.}{私は大事なことを言うためにここに来ています。}
+\重要例文登録{中1}{後}{1}{They went out to play soccer.}{彼らはサッカーをするために出て行きました。}
+\重要例文登録{中1}{後}{1}{I had a lot of homework to do.}{私はするべき宿題がたくさんありました。}
+\重要例文登録{中1}{後}{1}{Can I have something cold to drink?}{何か冷たい飲み物をいただけますか。}
+\重要例文登録{中1}{後}{1}{I have nothing to do today.}{私は今日は何もすることがありません。}
+\重要例文登録{中1}{後}{1}{It's time to go to bed now.}{もう寝る時間です。}
+%第2週
+\重要例文登録{中1}{後}{2}{I bought some books, but I didn't buy any magazines.}{私は(何冊かの)本を買いましたが，雑誌は(一冊も)買いませんでした。}
+\重要例文登録{中1}{後}{2}{We don't have much time.}{私たちにはあまり時間がありません。}
+\重要例文登録{中1}{後}{2}{There was an accident here on Saturday.}{土曜日にここで事故がありました。}
+\重要例文登録{中1}{後}{2}{How many students are there in your class?}{あなたのクラスには何人の生徒がいますか。}
+\重要例文登録{中1}{後}{2}{When I was a boy, I wanted to be a soccer player.}{私は少年の頃，サッカー選手になりたかった。}
+\重要例文登録{中1}{後}{2}{My dream is to be a doctor.}{私の夢は医者になることです。}
+\重要例文登録{中1}{後}{2}{It's not easy to wake up early in the morning.}{朝早起きするのは簡単ではありません。}
+\重要例文登録{中1}{後}{2}{Something is wrong with my car.}{私の車はどこか調子が悪い。}
+\重要例文登録{中1}{後}{2}{I'm here to say something important.}{私は大事なことを言うためにここに来ています。}
+\重要例文登録{中1}{後}{2}{Can I have something cold to drink?}{何か冷たい飲み物をいただけますか。}
+%第3週
+\重要例文登録{中1}{後}{3}{Driving in the fog is quite dangerous.}{霧の中を運転するのは非常に危険です。}
+\重要例文登録{中1}{後}{3}{Playing video games is a waste of time.}{テレビゲームをするのは時間の無駄です。}
+\重要例文登録{中1}{後}{3}{Learning English takes a lot of time, but I enjoy trying.}{英語を学ぶのは多くの時間がかかりますが，頑張るのは楽しいです。}
+\重要例文登録{中1}{後}{3}{She kept asking the same question over and over again.}{彼女は何度も繰り返し同じ質問をし続けた。}
+\重要例文登録{中1}{後}{3}{When did you finish writing your report?}{あなたはいつレポートを書き終えたのですか。}
+\重要例文登録{中1}{後}{3}{``Do you mind helping me?'' ``Of course not.''}{「私を手伝ってくれませんか」「もちろんいいですよ」}
+\重要例文登録{中1}{後}{3}{She is good at remembering names.}{彼女は名前を覚えるのが得意です。}
+\重要例文登録{中1}{後}{3}{He left the room without saying anything.}{彼は何も言わずに部屋を出て行った。}
+\重要例文登録{中1}{後}{3}{Thank you for inviting me to the party.}{パーティに招待してくれてありがとう。}
+\重要例文登録{中1}{後}{3}{They went shopping at the department store.}{彼らはデパートに買い物に行きました。}
+%第4週
+\重要例文登録{中1}{後}{4}{She became a mother when she was forty.}{彼女は40歳のときに母親になった。}
+\重要例文登録{中1}{後}{4}{The weather will get better tomorrow.}{明日は天気が回復するでしょう。}
+\重要例文登録{中1}{後}{4}{You look upset. What happened?}{君は動転しているみたいだね。何があったの？}
+\重要例文登録{中1}{後}{4}{It may sound delicious, but it doesn't taste good.}{それは美味しそうな名前だけど，美味しくはない。}
+\重要例文登録{中1}{後}{4}{I feel a little nervous.}{私はすこし緊張しています。}
+\重要例文登録{中1}{後}{4}{This dress is a little tight. Can you show me a larger one?}{このドレスはちょっときついです。もっと大きいのを見せてくれますか。}
+\重要例文登録{中1}{後}{4}{What are you going to give her for her birthday?}{誕生日に彼女に何をあげるつもりですか。}
+\重要例文登録{中1}{後}{4}{I lent him 20 dollars.}{私は彼に20ドル貸しました。}
+\重要例文登録{中1}{後}{4}{He bought her some flowers.}{彼は彼女に花を買ってあげた。}
+\重要例文登録{中1}{後}{4}{Can you get us something to drink?}{私たちに何か飲み物をとってきてくれませんか。}
+%第5週
+\重要例文登録{中1}{後}{5}{My real name is Tomihiro, but everyone calls me Tommy.}{僕の本名はトミヒロですが，皆は僕のことをトミーと呼んでいます。}
+\重要例文登録{中1}{後}{5}{They named their second daughter Susan.}{彼らは次女をスーザンと名付けた。}
+\重要例文登録{中1}{後}{5}{The role in the movie made her famous.}{映画の中のその役が彼女を有名にした。}
+\重要例文登録{中1}{後}{5}{Don't say that. It makes me nervous.}{それを言わないでください。緊張するから。}
+\重要例文登録{中1}{後}{5}{I found the book very interesting.}{その本はとても面白いと分かった。}
+\重要例文登録{中1}{後}{5}{I want you to come with me.}{私はあなたに一緒に来てほしい。}
+\重要例文登録{中1}{後}{5}{What do you want me to do?}{あなたは私に何をしてほしいのですか。}
+\重要例文登録{中1}{後}{5}{I expect you guys to win.}{私は君たちが勝つと思っています。}
+\重要例文登録{中1}{後}{5}{Ms. Fox told us to study harder.}{フォックス先生は私たちにもっと勉強しなさいと言った。}
+\重要例文登録{中1}{後}{5}{I asked her to lend me some money.}{私は彼女にお金を貸してくれと頼みました。}
+%第6週
+\重要例文登録{中1}{後}{6}{Learning English takes a lot of time, but I enjoy trying.}{英語を学ぶのは多くの時間がかかりますが，頑張るのは楽しいです。}
+\重要例文登録{中1}{後}{6}{``Do you mind helping me?'' ``Of course not.''}{「私を手伝ってくれませんか」「もちろんいいですよ」}
+\重要例文登録{中1}{後}{6}{They went shopping at the department store.}{彼らはデパートに買い物に行きました。}
+\重要例文登録{中1}{後}{6}{The weather will get better tomorrow.}{明日は天気が回復するでしょう。}
+\重要例文登録{中1}{後}{6}{It may sound delicious, but it doesn't taste good.}{それは美味しそうな名前だけど，美味しくはない。}
+\重要例文登録{中1}{後}{6}{This dress is a little tight. Can you show me a larger one?}{このドレスはちょっときついです。もっと大きいのを見せてくれますか。}
+\重要例文登録{中1}{後}{6}{Can you get us something to drink?}{私たちに何か飲み物をとってきてくれませんか。}
+\重要例文登録{中1}{後}{6}{My real name is Tomihiro, but everyone calls me Tommy.}{僕の本名はトミヒロですが，皆は僕のことをトミーと呼んでいます。}
+\重要例文登録{中1}{後}{6}{Don't say that. It makes me nervous.}{それを言わないでください。緊張するから。}
+\重要例文登録{中1}{後}{6}{What do you want me to do?}{あなたは私に何をしてほしいのですか。}
+%第7週
+\重要例文登録{中1}{後}{7}{My father let me use his car.}{父は私に車を使わせてくれた。}
+\重要例文登録{中1}{後}{7}{Let me ask you something. What's going on here?}{ちょっとお尋ねします。ここで何が起こっているのですか。}
+\重要例文登録{中1}{後}{7}{If you need help, please let me know.}{もし助けが必要なら，教えてください。}
+\重要例文登録{中1}{後}{7}{She made him wait outside.}{彼女は彼に外で待たせた。}
+\重要例文登録{中1}{後}{7}{This song makes me think of my childhood.}{この曲は私に子供時代を思い出させる(この曲を聞くと子供時代を思い出す)。}
+\重要例文登録{中1}{後}{7}{This dress makes you look younger.}{このドレスはあなたをより若く見せる(このドレスを着ると若く見える)。}
+\重要例文登録{中1}{後}{7}{I had my daughter clean up her room.}{私は娘に部屋の掃除をさせた。}
+\重要例文登録{中1}{後}{7}{I didn't hear you come in.}{君が入ってくるのが聞こえませんでした。}
+\重要例文登録{中1}{後}{7}{I saw him put the money into his pocket.}{私は彼がその金をポケットに入れるのを見た。}
+\重要例文登録{中1}{後}{7}{I think I heard someone knock on the door.}{誰かがドアをノックするのが聞こえたような気がする。}
+%第8週
+\重要例文登録{中1}{後}{8}{English is spoken around the world.}{英語は世界中で話されている。}
+\重要例文登録{中1}{後}{8}{This washing machine is made in Japan.}{この洗濯機は日本製です。}
+\重要例文登録{中1}{後}{8}{These magazines aren't sold at that shop.}{これらの雑誌はあの店では売られていない。}
+\重要例文登録{中1}{後}{8}{``When was the telephone invented?'' ``It was invented in 1876.''}{「電話はいつ発明されたのですか」「1876年に発明されました」}
+\重要例文登録{中1}{後}{8}{I was born in Tokyo.}{私は東京で生まれました。}
+\重要例文登録{中1}{後}{8}{How many languages are spoken in Canada?}{カナダでは何ヵ国語が話されていますか。}
+\重要例文登録{中1}{後}{8}{A lot of stars can be seen in the sky tonight.}{今晩は空に沢山の星が見られます。}
+\重要例文登録{中1}{後}{8}{This accident must not be forgotten.}{この事故は忘れられてはならない。}
+\重要例文登録{中1}{後}{8}{``Where will the meeting be held?'' ``It will be held in room 112.''}{「会議はどこで開かれますか」「112号室で開かれます」}
+\重要例文登録{中1}{後}{8}{Basketball was invented by a Canadian.}{バスケットボールはカナダ人によって発明された。}
+%第9週
+\重要例文登録{中1}{後}{9}{There was a crying baby on my left.}{私の左には泣いている赤ん坊がいた。}
+\重要例文登録{中1}{後}{9}{You have to fix the broken mirror.}{あなたは壊れた鏡を修理しなくてはならない。}
+\重要例文登録{中1}{後}{9}{The police found the stolen car.}{警察は盗まれた車を見つけた。}
+\重要例文登録{中1}{後}{9}{The woman talking to your brother is Ms. Fox.}{あなたのお兄さんと話している女性がフォックス先生です。}
+\重要例文登録{中1}{後}{9}{This is a book written by a famous scientist.}{これは有名な科学者によって書かれた本です。}
+\重要例文登録{中1}{後}{9}{Excited children were running around the school yard.}{興奮した子供たちが校庭を走り回っていた。}
+\重要例文登録{中1}{後}{9}{I have some surprising news for you.}{あなたに驚くべき知らせがあります。}
+\重要例文登録{中1}{後}{9}{It was such an exciting match.}{とても興奮する試合でした。}
+\重要例文登録{中1}{後}{9}{It's raining. What a shame!}{雨が降っている。残念だなあ。}
+\重要例文登録{中1}{後}{9}{A bear riding a bicycle? How funny!}{自転車に乗っている熊だって？面白いね！}
+%第10週
+\重要例文登録{中1}{後}{10}{Let me ask you something. What's going on here?}{ちょっとお尋ねします。ここで何が起こっているのですか。}
+\重要例文登録{中1}{後}{10}{This song makes me think of my childhood.}{この曲は私に子供時代を思い出させる(この曲を聞くと子供時代を思い出す)。}
+\重要例文登録{中1}{後}{10}{I think I heard someone knock on the door.}{誰かがドアをノックするのが聞こえたような気がする。}
+\重要例文登録{中1}{後}{10}{English is spoken around the world.}{英語は世界中で話されている。}
+\重要例文登録{中1}{後}{10}{I was born in Tokyo.}{私は東京で生まれました。}
+\重要例文登録{中1}{後}{10}{How many languages are spoken in Canada?}{カナダでは何ヵ国語が話されていますか。}
+\重要例文登録{中1}{後}{10}{``Where will the meeting be held?'' ``It will be held in room 112.''}{「会議はどこで開かれますか」「112号室で開かれます」}
+\重要例文登録{中1}{後}{10}{You have to fix the broken mirror.}{あなたは壊れた鏡を修理しなくてはならない。}
+\重要例文登録{中1}{後}{10}{The woman talking to your brother is Ms. Fox.}{あなたのお兄さんと話している女性がフォックス先生です。}
+\重要例文登録{中1}{後}{10}{A bear riding a bicycle? How funny!}{自転車に乗っている熊だって？面白いね！}
+%第11週
+\重要例文登録{中1}{後}{11}{I have lived in Tokyo for ten years.}{私は10年前から東京に住んでいます。}
+\重要例文登録{中1}{後}{11}{Tom has been here since Wednesday.}{トムは水曜日からここにいます。}
+\重要例文登録{中1}{後}{11}{My father has had this car for more than eight years.}{私の父はこの車を8年以上前から所有しています。}
+\重要例文登録{中1}{後}{11}{I've known her since we were babies.}{私たちが赤ん坊だったころから私は彼女と知り合いです。}
+\重要例文登録{中1}{後}{11}{I haven't seen you for such a long time.}{あなたに会うのは本当に久しぶりです。}
+\重要例文登録{中1}{後}{11}{He hasn't eaten anything since last night.}{彼は昨夜から何も食べていません。}
+\重要例文登録{中1}{後}{11}{``Where have you been all this while?'' ``I have been at the library.''}{「いままでずっとどこにいたのですか」「図書館にいました」}
+\重要例文登録{中1}{後}{11}{How long have you been married?}{あなた方は結婚してどのくらいになりますか。}
+\重要例文登録{中1}{後}{11}{``How long have you been in Kyoto?'' ``I've been here since Friday.''}{「あなたはいつから京都に来ていますか」「金曜日からここに来ています」}
+\重要例文登録{中1}{後}{11}{``How long have you known each other?'' ``For three years.''}{「あなた方はいつからお互いに知り合いなのですか」「3年前からです」}
+%第12週
+\重要例文登録{中1}{後}{12}{I have read this book before.}{私は以前にこの本を読んだことがあります。}
+\重要例文登録{中1}{後}{12}{She has been to London three times.}{彼女は3回ロンドンに行ったことがあります。}
+\重要例文登録{中1}{後}{12}{Have you ever seen a ghost?}{幽霊を見たことはありますか。}
+\重要例文登録{中1}{後}{12}{I've known John for a long time, but I've never heard him tell a lie.}{ジョンとは昔から知り合いですが，彼が嘘をつくのを聞いたことがありません。}
+\重要例文登録{中1}{後}{12}{``How many times have you been to Kyoto?'' ``This was my fifth trip.''}{「京都には何回行ったことがありますか」「今回が5回目の旅行でした」}
+\重要例文登録{中1}{後}{12}{``Is Hank here?'' ``No, he has just left.''}{「ハンクはここにいますか」「いいえ，たった今出ていったところです」}
+\重要例文登録{中1}{後}{12}{``Has the train arrived yet?'' ``Yes, it has already arrived.''}{「電車はもう到着しましたか」「はい，もう到着しました」}
+\重要例文登録{中1}{後}{12}{He hasn't found a job yet.}{彼はまだ仕事をみつけていません。}
+\重要例文登録{中1}{後}{12}{``Are you hungry?'' ``No, I've already had lunch.''}{「お腹は空いていますか」「いいえ，もう昼食を食べました」}
+\重要例文登録{中1}{後}{12}{I talked to him three days ago, but I haven't seen him since.}{彼とは3日前に話しましたが，それ以来彼には会っていません。}
+%第13週
+\重要例文登録{中1}{後}{13}{If you need money, I can lend you some.}{もし金が必要なら，いくらか貸せますよ。}
+\重要例文登録{中1}{後}{13}{I'm going to the basketball game if I can get the ticket.}{チケットが手に入ればバスケの試合を見に行くつもりです。}
+\重要例文登録{中1}{後}{13}{If it rains tomorrow, we won't go on a picnic.}{明日雨が降ったら，私たちはピクニックには行きません。}
+\重要例文登録{中1}{後}{13}{If you have trouble, please let me know.}{もし困ったら教えてください。}
+\重要例文登録{中1}{後}{13}{We'll leave as soon as you are ready.}{あなたの準備ができたらすぐに私たちは出発します。}
+\重要例文登録{中1}{後}{13}{I'll go to school after I visit the doctor.}{私は医者に行った後で学校に行きます。}
+\重要例文登録{中1}{後}{13}{You must do something about this before it is too late.}{手遅れになる前に君はこれを何とかしなくちゃいけない。}
+\重要例文登録{中1}{後}{13}{The game will not start until the rain stops.}{雨が止むまで試合は開始されません。}
+\重要例文登録{中1}{後}{13}{Although it was hot, she went out with her coat on.}{暑かったけれど，彼女はコートを着て出掛けた。}
+\重要例文登録{中1}{後}{13}{He can't speak Japanese though he has lived in Japan for ten years.}{彼は日本に10年住んでいるけれど日本語が話せません。}
+%第14週
+\重要例文登録{中1}{後}{14}{I've known her since we were babies.}{私たちが赤ん坊だったころから私は彼女と知り合いです。}
+\重要例文登録{中1}{後}{14}{I haven't seen you for such a long time.}{あなたに会うのは本当に久しぶりです。}
+\重要例文登録{中1}{後}{14}{``How long have you known each other?'' ``For three years.''}{「あなた方はいつからお互いに知り合いなのですか」「3年前からです」}
+\重要例文登録{中1}{後}{14}{She has been to London three times.}{彼女は3回ロンドンに行ったことがあります。}
+\重要例文登録{中1}{後}{14}{``How many times have you been to Kyoto?'' ``This was my fifth trip.''}{「京都には何回行ったことがありますか」「今回が5回目の旅行でした」}
+\重要例文登録{中1}{後}{14}{``Has the train arrived yet?'' ``Yes, it has already arrived.''}{「電車はもう到着しましたか」「はい，もう到着しました」}
+\重要例文登録{中1}{後}{14}{I talked to him three days ago, but I haven't seen him since.}{彼とは3日前に話しましたが，それ以来彼には会っていません。}
+\重要例文登録{中1}{後}{14}{If it rains tomorrow, we won't go on a picnic.}{明日雨が降ったら，私たちはピクニックには行きません。}
+\重要例文登録{中1}{後}{14}{The game will not start until the rain stops.}{雨が止むまで試合は開始されません。}
+\重要例文登録{中1}{後}{14}{He can't speak Japanese though he has lived in Japan for ten years.}{彼は日本に10年住んでいるけれど日本語が話せません。}
+%第15週
+\重要例文登録{中1}{後}{15}{You should drive carefully in bad weather.}{悪天候では注意して運転すべきだ。}
+\重要例文登録{中1}{後}{15}{You shouldn't speak to your father like that.}{お父さんにそんな話し方をすべきではない。}
+\重要例文登録{中1}{後}{15}{I think he should spend more time with his family.}{彼は家族ともっと多くの時間を過ごすべきだと思う。}
+\重要例文登録{中1}{後}{15}{What should I wear to the party?}{パーティに何を着ていったらいいでしょうか。}
+\重要例文登録{中1}{後}{15}{``Should I see a doctor?'' ``Yes, I think you should.''}{「医者に診てもらった方がいいでしょうか」「はい，そうした方がいいと思います」}
+\重要例文登録{中1}{後}{15}{Would you mind moving your car?}{車を動かしていただけませんか。}
+\重要例文登録{中1}{後}{15}{``Would you like something to drink?'' ``No, thank you.''}{「何か飲み物はいかがですか」「いいえ，結構です」}
+\重要例文登録{中1}{後}{15}{What would you like to do this weekend?}{今週末は何をしたいですか。}
+\重要例文登録{中1}{後}{15}{It's going to rain. Let's not go out today.}{雨が降りそうです。今日は外出するのはやめましょう。}
+\重要例文登録{中1}{後}{15}{How about doing some shopping today?}{今日は買い物をしませんか。}
+%第16週
+\重要例文登録{中1}{後}{16}{The music was so loud that I couldn't hear my own voice.}{音楽がとてもうるさいので自分の声が聞こえなかった。}
+\重要例文登録{中1}{後}{16}{It was such a difficult question that nobody could answer it.}{それはとても難しい質問だったので誰も答えられなかった。}
+\重要例文登録{中1}{後}{16}{You are speaking so fast that I can't understand you.}{あなたはとても早口なので，あなたの言うことが分かりません。}
+\重要例文登録{中1}{後}{16}{I was too tired to walk any more.}{私は疲れていてそれ以上歩けなかった。}
+\重要例文登録{中1}{後}{16}{He is too young to drive a car.}{彼はまだ車を運転する年齢ではない。}
+\重要例文登録{中1}{後}{16}{He studied hard enough to pass the exam.}{彼は試験に受かるだけ十分に勉強をした。}
+\重要例文登録{中1}{後}{16}{My daughter is not old enough to go to school.}{私の娘はまだ学校に通う年齢ではありません。}
+\重要例文登録{中1}{後}{16}{This is not funny but serious.}{これは笑い事ではなくて真面目なんです。}
+\重要例文登録{中1}{後}{16}{My father speaks not only English but also French.}{私の父は英語だけではなくフランス語も話します。}
+\重要例文登録{中1}{後}{16}{Not only Jane but also Mary got a prize.}{ジェーンだけでなくメアリーも賞を取りました。}
+%第17週
+\重要例文登録{中1}{後}{17}{I don't know what you mean.}{おっしゃる意味が分かりません。}
+\重要例文登録{中1}{後}{17}{Do you know where the library is?}{図書館がどこにあるか分かりますか。}
+\重要例文登録{中1}{後}{17}{Can you tell me where I can find information about kabuki?}{どこで歌舞伎についての情報が見つかるか教えてくれませんか。}
+\重要例文登録{中1}{後}{17}{I don't understand how he became so good at sports.}{彼がどうやってあんなにスポーツが得意になったのか分かりません。}
+\重要例文登録{中1}{後}{17}{Tell me what happened here.}{ここで何が起こったのか教えてください。}
+\重要例文登録{中1}{後}{17}{I can't remember how many times I have visited Rome.}{私は何回ローマに行ったことがあるか思い出せません。}
+\重要例文登録{中1}{後}{17}{I asked him where he lived.}{私は彼にどこに住んでいるのか尋ねた。}
+\重要例文登録{中1}{後}{17}{I don't know if I can do this.}{私にこれができるかどうか分かりません。}
+\重要例文登録{中1}{後}{17}{Do you know if Molly is coming today?}{モリーが今日来る予定か知っていますか。}
+\重要例文登録{中1}{後}{17}{I'm wondering if you have received my email.}{私のメールは届いているでしょうか(私のメールを受け取ったでしょうか)。}
+%第18週
+\重要例文登録{中1}{後}{18}{``Should I see a doctor?'' ``Yes, I think you should.''}{「医者に診てもらった方がいいでしょうか」「はい，そうした方がいいと思います」}
+\重要例文登録{中1}{後}{18}{``Would you like something to drink?'' ``No, thank you.''}{「何か飲み物はいかがですか」「いいえ，結構です」}
+\重要例文登録{中1}{後}{18}{It's going to rain. Let's not go out today.}{雨が降りそうです。今日は外出するのはやめましょう。}
+\重要例文登録{中1}{後}{18}{You are speaking so fast that I can't understand you.}{あなたはとても早口なので，あなたの言うことが分かりません。}
+\重要例文登録{中1}{後}{18}{He is too young to drive a car.}{彼はまだ車を運転する年齢ではない。}
+\重要例文登録{中1}{後}{18}{He studied hard enough to pass the exam.}{彼は試験に受かるだけ十分に勉強をした。}
+\重要例文登録{中1}{後}{18}{My father speaks not only English but also French.}{私の父は英語だけではなくフランス語も話します。}
+\重要例文登録{中1}{後}{18}{I don't understand how he became so good at sports.}{彼がどうやってあんなにスポーツが得意になったのか分かりません。}
+\重要例文登録{中1}{後}{18}{Tell me what happened here.}{ここで何が起こったのか教えてください。}
+\重要例文登録{中1}{後}{18}{Do you know if Molly is coming today?}{モリーが今日来る予定か知っていますか。}
+%第19週
+\重要例文登録{中1}{後}{19}{I know the girl who has long hair.}{私は長い髪をしたその女の子を知っています。}
+\重要例文登録{中1}{後}{19}{A green grocer is a person who sells fruit and vegetables.}{八百屋とは果物や野菜を売る人のことです。}
+\重要例文登録{中1}{後}{19}{Hank is the boy who never forgets my birthday.}{ハンクは私の誕生日を決して忘れない男の子です。}
+\重要例文登録{中1}{後}{19}{The taxi driver who took me to the station was very kind.}{私を駅まで連れて行ってくれたタクシーの運転手はとても親切でした。}
+\重要例文登録{中1}{後}{19}{The people who live next door invited us to the party.}{隣に住んでいる人たちが私たちをパーティに招待してくれました。}
+\重要例文登録{中1}{後}{19}{Soccer is a sport which is popular all over the world.}{サッカーは世界中で人気のあるスポーツです。}
+\重要例文登録{中1}{後}{19}{We stayed at an old hotel which was built 80 years ago.}{私たちは80年前に建てられた古いホテルに泊まりました。}
+\重要例文登録{中1}{後}{19}{The red car which is parked in front of the house is my father's.}{家の前に止めてある赤い車は私の父のです。}
+\重要例文登録{中1}{後}{19}{I have some news that will interest you.}{あなたの興味を引くだろう知らせがあります。}
+\重要例文登録{中1}{後}{19}{I got a new job that starts in three weeks.}{私は3週間後に始まる新しい仕事に就きました。}
+%第20週
+\重要例文登録{中1}{後}{20}{She is the girl whom I met yesterday.}{彼女が私が昨日会った少女です。}
+\重要例文登録{中1}{後}{20}{You are the friend whom I will miss the most.}{あなたは私がもっとも会いたいと思うだろう友だちです。}
+\重要例文登録{中1}{後}{20}{The movie which I saw yesterday was very interesting.}{私が昨日観た映画はとても面白かった。}
+\重要例文登録{中1}{後}{20}{These are the pictures I took in Spain.}{これらは私がスペインで撮った写真です。}
+\重要例文登録{中1}{後}{20}{This is the place I have long wanted to visit.}{ここが私が昔から訪れたかった場所です。}
+\重要例文登録{中1}{後}{20}{The apples I bought at that shop were bad.}{私があの店で買ったリンゴは腐っていた。}
+\重要例文登録{中1}{後}{20}{Have you read the book that I lent you?}{あなたに貸した本を読みましたか。}
+\重要例文登録{中1}{後}{20}{There is something I need to tell you.}{あなたに言わなくてはならないことがあります。}
+\重要例文登録{中1}{後}{20}{Which is the house you live in?}{あなたが住んでいる家はどれですか。}
+\重要例文登録{中1}{後}{20}{Is this the book you were talking about yesterday?}{これが君が昨日話していた本ですか。}
+%第21週
+\重要例文登録{中1}{後}{21}{I know a girl whose father is a famous musician.}{私は父親が有名な音楽家である少女と知り合いです。}
+\重要例文登録{中1}{後}{21}{A widow is a woman whose husband is dead.}{未亡人とは，夫が亡くなっている女性です。}
+\重要例文登録{中1}{後}{21}{The boy whose bike was stolen called the police.}{自転車を盗まれた少年は警察を呼んだ。}
+\重要例文登録{中1}{後}{21}{She has a neighbor whose dog barks at everyone.}{彼女には誰にでも吠えかかる犬を飼っている隣人がいます。}
+\重要例文登録{中1}{後}{21}{I thanked the man whose umbrella I borrowed.}{私は傘を借りた男の人にお礼を言いました。}
+\重要例文登録{中1}{後}{21}{Don't use the word whose meaning you don't know well.}{意味をよく知らない単語を使うな。}
+\重要例文登録{中1}{後}{21}{The people whose house we visited last week were very nice.}{先週私たちが家を訪ねた人たちはとても親切でした。}
+\重要例文登録{中1}{後}{21}{Give me what you have in your hand.}{手に持っているものを私によこしなさい。}
+\重要例文登録{中1}{後}{21}{Is that what you mean?}{それがあなたの言いたいことですか。}
+\重要例文登録{中1}{後}{21}{I think what you just said is wrong.}{君が今言ったことは間違っていると思います。}
+% 中2-前期---------------------------------------------------------
+%第1週
+\重要例文登録{中2}{前}{1}{How often do you go to the gym?}{あなたはどのくらいの頻度でジムに通っていますか。}
+\重要例文登録{中2}{前}{1}{I don't think it's a very good idea.}{それはあまりいい考えではないと思います。}
+\重要例文登録{中2}{前}{1}{I don't think we have met before.}{私たちは以前に会ったことはないと思います。}
+\重要例文登録{中2}{前}{1}{I said that three times. Didn't you hear?}{私はそれを３回言いましたよ。聞こえていなかったのですか。}
+\重要例文登録{中2}{前}{1}{``Didn't you go to the party?'' ``No, I didn't.''}{「パーティーには行かなかったのですか」「ええ，行きませんでした」}
+\重要例文登録{中2}{前}{1}{``Don't you want to know more about him?'' ``Yes, I do.''}{「彼についてもっと知りたくないのですか」「いいえ，知りたいです」}
+\重要例文登録{中2}{前}{1}{``It's a beautiful day, isn't it?'' ``Yes, it is.''}{「いい天気ですね」「ええ，そうですね」}
+\重要例文登録{中2}{前}{1}{``Mary can't speak Spanish, can she?'' ``No, she can't.''}{「メアリーはスペイン語が話せませんよね」「ええ，話せません」}
+\重要例文登録{中2}{前}{1}{``You didn't eat my sandwich, did you?'' ``I did. I'm sorry.''}{「君，僕のサンドイッチを食べていないよね」「食べたよ。ごめん」}
+\重要例文登録{中2}{前}{1}{``I've bought a new car.'' ``Oh, have you?''}{「新しい車を買いましたよ」「へえ，そうなんですか」}
+%第2週
+\重要例文登録{中2}{前}{2}{The shop opens at ten and closes at seven.}{店は毎日10時に開店し，７時に閉店します。}
+\重要例文登録{中2}{前}{2}{Bill works for a bank. He is now working on a big project.}{ビルは銀行で働いています。今は大きなプロジェクトに取り組んでいます。}
+\重要例文登録{中2}{前}{2}{She usually wears contact lenses, but today she is wearing glasses.}{彼女はふだんはコンタクトをつけていますが，今日は眼鏡をかけています。}
+\重要例文登録{中2}{前}{2}{When I was little, I lived in Osaka for ten years.}{私は小さい頃10年間大阪に住んでいた。}
+\重要例文登録{中2}{前}{2}{I was taking a shower when the phone rang.}{私がシャワーを浴びていると電話が鳴りました。}
+\重要例文登録{中2}{前}{2}{The earthquake happened while we were having lunch.}{私たちが昼食をとっている間にその地震が起こりました。}
+\重要例文登録{中2}{前}{2}{The train leaves at ten, so we still have thirty minutes.}{電車は10時に出るので，まだ30分あります。}
+\重要例文登録{中2}{前}{2}{What are you going to do after you graduate?}{卒業した後は何をするつもりですか。}
+\重要例文登録{中2}{前}{2}{Something bad is going to happen.}{何か悪いことが起こりそうだ。}
+\重要例文登録{中2}{前}{2}{``I need your help.'' ``Sure. I'll be right there.''}{「君の助けが必要です」「いいですよ。すぐにそっちに行きますよ」}
+%第3週
+\重要例文登録{中2}{前}{3}{I haven't had a day off for such a long time.}{私はずいぶん長いこと休みをとっていません。}
+\重要例文登録{中2}{前}{3}{How long have you been married?}{あなたは結婚してどのくらいになりますか。}
+\重要例文登録{中2}{前}{3}{Tom has been working for eight hours.}{トムは8時間前から働いています。}
+\重要例文登録{中2}{前}{3}{How long has it been raining?}{いつから雨が降っているのですか。}
+\重要例文登録{中2}{前}{3}{This is the most beautiful painting that I have ever seen.}{これは私が今までに見たなかで最も美しい絵です。}
+\重要例文登録{中2}{前}{3}{Have you ever climbed Mt. Fuji?}{あなたは富士山に登ったことがありますか。}
+\重要例文登録{中2}{前}{3}{How many times have you been to Europe?}{ヨーロッパに行ったことは何回ありますか。}
+\重要例文登録{中2}{前}{3}{You still haven't answered my question, have you?}{君はまだ私の質問に答えていませんよね。}
+\重要例文登録{中2}{前}{3}{Haven't you done your homework yet?}{まだ宿題をやっていないんですか。}
+\重要例文登録{中2}{前}{3}{He left his home country when he was five. He hasn't returned ever since.}{彼は5歳のときに祖国を去りました。それ以来帰ってきていません。}
+%第4週
+\重要例文登録{中2}{前}{4}{I got very nervous because I had never spoken in front of so many people.}{私はそんなに沢山の人の前で話したことがなかったので，とても緊張しました。}
+\重要例文登録{中2}{前}{4}{When I got to the station, the train had already left.}{私が駅に着いたときには，電車はすでに出ていた。}
+\重要例文登録{中2}{前}{4}{I had been waiting for almost an hour until he arrived.}{彼が到着するまで私は1時間近く待っていた。}
+\重要例文登録{中2}{前}{4}{She was very tired because she had been working all day.}{彼女は一日中働いていたのでとても疲れていた。}
+\重要例文登録{中2}{前}{4}{I had never seen such a beautiful beach before I went to Okinawa.}{沖縄に行くまではあんなに美しいビーチを見たことがありませんでした。}
+\重要例文登録{中2}{前}{4}{My bike was not there. Someone had stolen it.}{私の自転車はそこになかった。誰かがそれを盗んだのだ。}
+\重要例文登録{中2}{前}{4}{I lost the gloves which I had bought just two days before.}{私はたった2日前に買ったばかりの手袋をなくした。}
+\重要例文登録{中2}{前}{4}{I had no idea what had happened.}{何が起こったのか分からなかった。}
+\重要例文登録{中2}{前}{4}{I left home at six and arrived at seven, but the shop had already closed.}{私は6時に家を出て7時に到着しましたが，店はもう閉まっていました。}
+\重要例文登録{中2}{前}{4}{When I came home, I found that someone had broken into my house.}{家に帰ってくると，誰かが私の家に押し入ったことに気づいた。}
+%第5週
+\重要例文登録{中2}{前}{5}{I don't think it's a very good idea.}{それはあまりいい考えではないと思います。}
+\重要例文登録{中2}{前}{5}{``You didn't eat my sandwich, did you?'' ``I did. I'm sorry.''}{「君，僕のサンドイッチを食べていないよね」「食べたよ。ごめん」}
+\重要例文登録{中2}{前}{5}{She usually wears contact lenses, but today she is wearing glasses.}{彼女はふだんはコンタクトをつけていますが，今日は眼鏡をかけています。}
+\重要例文登録{中2}{前}{5}{I was taking a shower when the phone rang.}{私がシャワーを浴びていると電話が鳴りました。}
+\重要例文登録{中2}{前}{5}{How long has it been raining?}{いつから雨が降っているのですか。}
+\重要例文登録{中2}{前}{5}{This is the most beautiful painting that I have ever seen.}{これは私が今までに見たなかで最も美しい絵です。}
+\重要例文登録{中2}{前}{5}{You still haven't answered my question, have you?}{君はまだ私の質問に答えていませんよね。}
+\重要例文登録{中2}{前}{5}{I got very nervous because I had never spoken in front of so many people.}{私はそんなに沢山の人の前で話したことがなかったので，とても緊張しました。}
+\重要例文登録{中2}{前}{5}{She was very tired because she had been working all day.}{彼女は一日中働いていたのでとても疲れていた。}
+\重要例文登録{中2}{前}{5}{When I came home, I found that someone had broken into my house.}{家に帰ってくると，誰かが私の家に押し入ったことに気づいた。}
+%第6週
+\重要例文登録{中2}{前}{6}{``What are you going to do on Sunday?'' ``I'm not sure. I might go to the movies.''}{「日曜日は何をするつもりですか」「わかりません。映画に行くかもしれません」}
+\重要例文登録{中2}{前}{6}{That's crazy. It can't be true.}{それは馬鹿げている。本当のはずがない。}
+\重要例文登録{中2}{前}{6}{I can't believe it. How can this happen to me?}{信じられない。一体どうしてこんなことが私に起こるんだ。}
+\重要例文登録{中2}{前}{6}{She is nine months old. She will be able to walk soon.}{彼女は生後9ヶ月です。もうじき歩けるようになるでしょう。}
+\重要例文登録{中2}{前}{6}{I haven't been able to sleep for three days.}{私は3日間も眠れないでいます。}
+\重要例文登録{中2}{前}{6}{Your parents must be proud of you.}{君のご両親は君のことを誇りに思っているでしょうね。}
+\重要例文登録{中2}{前}{6}{She often talks about you, so she must like you.}{彼女はよく君のことを話しているので，君のことが好きなはずです。}
+\重要例文登録{中2}{前}{6}{``Must I answer this question now?'' ``No, you don't have to.''}{「今この質問に答えなくてはなりませんか」「いいえ，その必要はありません」}
+\重要例文登録{中2}{前}{6}{If you don't do that, someone else will have to.}{もし君がそれをしなければ，誰か他の人がしなくてはならないでしょう。}
+\重要例文登録{中2}{前}{6}{I've been pretty busy this week because I've had to study for the exam.}{試験の勉強をしなくてはならなかったので今週はとても忙しいです。}
+%第7週
+\重要例文登録{中2}{前}{7}{I really thought that I must go on a diet.}{私は本当にダイエットしなくてはと思いました。}
+\重要例文登録{中2}{前}{7}{Take a map with you so you won't get lost.}{道に迷わないように地図を持って行きなさい。}
+\重要例文登録{中2}{前}{7}{He whispered to me so that nobody else could hear.}{彼は他の誰にも聞こえないように私にささやいた。}
+\重要例文登録{中2}{前}{7}{I had to get up early so that I could take a morning flight.}{私は午前便に乗るために早起きしなくてはならなかった。}
+\重要例文登録{中2}{前}{7}{He promised that he wouldn't be late again.}{彼は二度と遅刻しないと約束した。}
+\重要例文登録{中2}{前}{7}{I would like you to come with me.}{あなたに一緒に来ていただきたいのですが。}
+\重要例文登録{中2}{前}{7}{When they were children, they would often play together.}{彼らは子どもの頃よく一緒に遊んでいたものでした。}
+\重要例文登録{中2}{前}{7}{They were good friends, though they would sometimes quarrel.}{彼らは仲良しでした。もっとも時には口喧嘩もしましたが。}
+\重要例文登録{中2}{前}{7}{``Should we invite Bill'' ``No, I don't think you should.''}{「ビルを招待した方がいいでしょうか」「いや，しない方がいいと思いますよ」}
+\重要例文登録{中2}{前}{7}{I thought that she should join us too.}{彼女も私たちに参加すべきだと思いました。}
+%第8週
+\重要例文登録{中2}{前}{8}{If it rains tomorrow, we won't go on a picnic.}{もし明日雨が降ったら，私たちはピクニックには行きません。}
+\重要例文登録{中2}{前}{8}{If I had money, I could buy a new dress.}{もし私がお金を持っていたら，新しいドレスが買えるのに。}
+\重要例文登録{中2}{前}{8}{If I were younger, I would travel the world.}{もし私がもっと若ければ，世界旅行をするのに。}
+\重要例文登録{中2}{前}{8}{If you said that to her, she might get angry.}{もし君が彼女にそれを言ったら，怒るかもしれません。}
+\重要例文登録{中2}{前}{8}{It would be more fun if my dog could speak.}{僕の犬が話せたらもっと楽しいだろうに。}
+\重要例文登録{中2}{前}{8}{What would you do if you had a million dollars?}{もし百万ドルを持っていたら何をしますか。}
+\重要例文登録{中2}{前}{8}{I couldn't succeed without your help.}{君の助けがなかったら私は成功できないでしょう。}
+\重要例文登録{中2}{前}{8}{Why are you working for Mr. Smith? He is a terrible boss. I would quit right away.}{どうしてスミス氏のもとで働いているの？彼は最悪の上司だよ。僕ならすぐに辞めるね。}
+\重要例文登録{中2}{前}{8}{It would be nice to have my own car, but I don't have the money to buy one.}{自分の車があったらいいと思うのですが，買うお金がありません。}
+\重要例文登録{中2}{前}{8}{Why are you driving so slowly? You could drive faster.}{どうしてそんなにゆっくり運転しているの？もっと速く運転できるでしょうに。}
+%第9週
+\重要例文登録{中2}{前}{9}{Who was the light bulb invented by?}{電球は誰によって発明されたのですか。}
+\重要例文登録{中2}{前}{9}{The keys haven't been found yet.}{鍵はまだ見つかっていません。}
+\重要例文登録{中2}{前}{9}{I think the money should be used for something else.}{そのお金は何か別のことに使うべきだと思います。}
+\重要例文登録{中2}{前}{9}{I went to the stadium and found that the game had been canceled.}{私は競技場に行って試合が中止になったことを知りました。}
+\重要例文登録{中2}{前}{9}{These books have to be returned to the library.}{これらの本は図書館に返さなくてはなりません。}
+\重要例文登録{中2}{前}{9}{Does the question need to be answered now?}{その質問は今答える必要がありますか。}
+\重要例文登録{中2}{前}{9}{I'm interested in joining the drama club.}{私は演劇部に加入しようかと思っています。}
+\重要例文登録{中2}{前}{9}{What are you guys all excited about?}{何にみんな大はしゃぎしているの？}
+\重要例文登録{中2}{前}{9}{Three people were killed and five were injured in the traffic accident.}{その交通事故で3人が亡くなり，5人が負傷しました。}
+\重要例文登録{中2}{前}{9}{Most houses in Japan are made of wood.}{日本の家の多くは木でできている。}
+%第10週
+\重要例文登録{中2}{前}{10}{If you say that, you will be laughed at by everyone.}{もしそれを言ったら皆から笑われますよ。}
+\重要例文登録{中2}{前}{10}{His songs can be listened to for free on the Internet.}{彼の曲はインターネットで無料で聞くことができる。}
+\重要例文登録{中2}{前}{10}{I was spoken to by a foreigner sitting next to me on the train.}{私は電車で隣に座っている外国人に話しかけられた。}
+\重要例文登録{中2}{前}{10}{He was given the first prize at the speech contest.}{彼は弁論大会で一等賞を与えられた。}
+\重要例文登録{中2}{前}{10}{Nothing will be given to you until you ask for it.}{自分で求めるまでは何もあなたには与えられないでしょう。}
+\重要例文登録{中2}{前}{10}{I wasn't told anything about the meeting.}{私はその会議について何も知らされていませんでした。}
+\重要例文登録{中2}{前}{10}{A special dinner was made for us.}{特別な夕食が私たちのために作られた。}
+\重要例文登録{中2}{前}{10}{``What is this bird called?'' ``It's called a crow.''}{「この鳥は何と呼ばれていますか」「カラスと呼ばれています」}
+\重要例文登録{中2}{前}{10}{Their first son was named Charles after his great-grandfather.}{彼らの長男は，曾祖父にちなんでチャールズと名付けられた。}
+\重要例文登録{中2}{前}{10}{The invention was made possible by his great effort.}{その発明は彼の多大な努力によって可能になった。}
+%第11週
+\重要例文登録{中2}{前}{11}{I haven't been able to sleep for three days.}{私は３日間も眠れないでいます。}
+\重要例文登録{中2}{前}{11}{I've been pretty busy this week because I've had to study for the exam.}{試験の勉強をしなくてはならなかったので今週はとても忙しいです。}
+\重要例文登録{中2}{前}{11}{I had to get up early so that I could take a morning flight.}{私は午前便に乗るために早起きしなくてはならなかった。}
+\重要例文登録{中2}{前}{11}{They were good friends, though they would sometimes quarrel.}{彼らは仲良しでした。もっとも時には口喧嘩もしましたが。}
+\重要例文登録{中2}{前}{11}{If I were younger, I would travel the world.}{もし私がもっと若ければ，世界旅行をするのに。}
+\重要例文登録{中2}{前}{11}{What would you do if you had a million dollars?}{もし百万ドルを持っていたら何をしますか。}
+\重要例文登録{中2}{前}{11}{I went to the stadium and found that the game had been canceled.}{私は競技場に行って試合が中止になったことを知りました。}
+\重要例文登録{中2}{前}{11}{I'm interested in joining the drama club.}{私は演劇部に加入しようかと思っています。}
+\重要例文登録{中2}{前}{11}{His songs can be listened to for free on the Internet.}{彼の曲はインターネットで無料で聞くことができる。}
+\重要例文登録{中2}{前}{11}{The invention was made possible by his great effort.}{その発明は彼の多大な努力によって可能になった。}
+%第12週
+\重要例文登録{中2}{前}{12}{I expect you guys to win.}{私は君たちが勝つと思っています。}
+\重要例文登録{中2}{前}{12}{There are so many choices that it's hard to select one.}{選択肢がとても沢山あるので一つを選ぶのは難しい。}
+\重要例文登録{中2}{前}{12}{Was it hard to get into the school?}{その学校に入るのは難しかったですか。}
+\重要例文登録{中2}{前}{12}{It will be difficult for Tom to finish the job in three days.}{トムがその仕事を3日で仕上げるのは難しいだろう。}
+\重要例文登録{中2}{前}{12}{It's not easy for a Westerner to understand Japanese culture.}{西洋人が日本の文化を理解するのは容易ではない。}
+\重要例文登録{中2}{前}{12}{If you relax, you will find it easier to speak English.}{リラックスすると，英語を話すのがもっと楽になるでしょう。}
+\重要例文登録{中2}{前}{12}{I thought it almost impossible for anyone to reach the goal.}{誰であろうとゴールに到達するのはほぼ不可能だと私は思いました。}
+\重要例文登録{中2}{前}{12}{Learning English makes it possible to communicate with people around the world.}{英語を学習することで，世界中の人とコミュニケーションをとることができる。}
+\重要例文登録{中2}{前}{12}{We all know what to do. The problem is when to start.}{何をすべきかは皆知っています。問題はいつ始めるかです。}
+\重要例文登録{中2}{前}{12}{I'm wondering which book to read next.}{次にどの本を読もうかと迷っています。}
+%第13週
+\重要例文登録{中2}{前}{13}{I have no homework to do tonight.}{今晩はするべき宿題がありません。}
+\重要例文登録{中2}{前}{13}{There was nothing for us to eat or drink in the fridge.}{冷蔵庫には私たちが食べる物も飲む物も入っていませんでした。}
+\重要例文登録{中2}{前}{13}{I have something important to talk to you about.}{あなたと話し合いたい重要なことがあります。}
+\重要例文登録{中2}{前}{13}{I need someone to help me with my essay.}{論文を手伝ってくれる人が必要です。}
+\重要例文登録{中2}{前}{13}{Neil Armstrong was the first person to walk on the moon.}{ニール・アームストロングは初めて月面を歩いた人物だった。}
+\重要例文登録{中2}{前}{13}{That was my first time to see a horror movie.}{私はホラー映画を観るのはそれが初めてでした。}
+\重要例文登録{中2}{前}{13}{I recently had an opportunity to visit an old town in Poland.}{私は最近ポーランドの古い町を訪れる機会がありました。}
+\重要例文登録{中2}{前}{13}{He appears to know nothing about the job.}{彼はその仕事について何も知らないように見える。}
+\重要例文登録{中2}{前}{13}{Do you believe him to be the best person for the job?}{彼がその仕事に最適の人物だと思いますか。}
+\重要例文登録{中2}{前}{13}{She is considered to be one of the greatest artists in Japan.}{彼女は日本で最も優れた芸術家の一人だと考えられている。}
+%第14週
+\重要例文登録{中2}{前}{14}{I set my alarm so as not to be late for the class.}{私は授業に遅れないようにアラームをセットした。}
+\重要例文登録{中2}{前}{14}{I listened hard in order not to miss a single word.}{私は一言も聞き漏らさないように耳を澄まして聞いた。}
+\重要例文登録{中2}{前}{14}{They got back together only to break up after two months.}{彼らはよりを戻したが，結局２ヶ月後に別れた。}
+\重要例文登録{中2}{前}{14}{I was surprised to hear the news.}{私はその知らせを聞いて驚きました。}
+\重要例文登録{中2}{前}{14}{I am disappointed to learn he will quit the company.}{彼が会社を辞めると聞いてがっかりしています。}
+\重要例文登録{中2}{前}{14}{How careless of you to leave your umbrella on the train!}{電車に傘を忘れるとはなんて不注意なの。}
+\重要例文登録{中2}{前}{14}{This machine is easy to use.}{この機械は使いやすい。}
+\重要例文登録{中2}{前}{14}{Some Japanese customs are difficult for foreigners to understand.}{一部の日本の慣習は，外国人には理解しにくい。}
+\重要例文登録{中2}{前}{14}{To tell the truth, I never thought you would succeed.}{実を言うと，あなたが成功するだろうとは全く思っていませんでした。}
+\重要例文登録{中2}{前}{14}{You've chosen the right man to marry. To begin with, he is rich.}{あなたは良い結婚相手を選びましたね。まず彼は金持ちですし。}
+%第15週
+\重要例文登録{中2}{前}{15}{It started raining in the morning.}{午前中に雨が降り始めた。}
+\重要例文登録{中2}{前}{15}{He succeeded by working hard.}{彼は一生懸命働いて成功した。}
+\重要例文登録{中2}{前}{15}{I'm sure of your passing the test next week.}{私はあなたが来週のテストに合格することを確信しています。}
+\重要例文登録{中2}{前}{15}{Do you mind me asking a question?}{質問をしても構いませんか。}
+\重要例文登録{中2}{前}{15}{He is proud of his son playing in the major leagues.}{彼は息子がメジャーリーグでプレーしていることを誇りにしている。}
+\重要例文登録{中2}{前}{15}{I can't stand my room being so small.}{私は自分の部屋がこんなに小さいことに耐えられません。}
+\重要例文登録{中2}{前}{15}{I enjoyed not working during the vacation.}{私は休暇中仕事をしないのを楽しんだ。}
+\重要例文登録{中2}{前}{15}{``Do you mind not smoking while you are in the office?'' he asked his colleague.}{「会社にいる間は煙草を吸わないでもらえますか」と彼は同僚に尋ねた。}
+\重要例文登録{中2}{前}{15}{The girl insisted on being taken to the zoo.}{少女は動物園に連れて行ってもらうと言い張った。}
+\重要例文登録{中2}{前}{15}{I'm not afraid of being laughed at.}{私は笑われることを恐れてはいません。}
+%第16週
+\重要例文登録{中2}{前}{16}{I hope you won't mind me asking a question.}{質問してもよろしいでしょうか。}
+\重要例文登録{中2}{前}{16}{We can't stop eating this cake. It's so delicious.}{このケーキは食べ出すと止まらない。本当に美味しい。}
+\重要例文登録{中2}{前}{16}{I need to avoid making the same errors again and again.}{私は同じ間違いを何度もするのを避ける必要がある。}
+\重要例文登録{中2}{前}{16}{Please remember to take out the trash.}{忘れずにゴミを出してください。}
+\重要例文登録{中2}{前}{16}{I regret to say that I can't help you.}{残念ながらお手伝いできません。}
+\重要例文登録{中2}{前}{16}{Try pushing the button.}{そのボタンを押してごらん。}
+\重要例文登録{中2}{前}{16}{He is used to working until late at night.}{彼は夜遅くまで働くのに慣れている。}
+\重要例文登録{中2}{前}{16}{I'm looking forward to seeing you again.}{またお会いできるのを楽しみにしています。}
+\重要例文登録{中2}{前}{16}{Did you have trouble finding this place?}{この場所を見つけるのに苦労しましたか。}
+\重要例文登録{中2}{前}{16}{I can't help feeling lonely when I am away from home.}{家から離れると寂しくならずにはいられません。}
+%第17週
+\重要例文登録{中2}{前}{17}{It's not easy for a Westerner to understand Japanese culture.}{西洋人が日本の文化を理解するのは容易ではない。}
+\重要例文登録{中2}{前}{17}{Learning English makes it possible to communicate with people around the world.}{英語を学習することで，世界中の人とコミュニケーションをとることができる。}
+\重要例文登録{中2}{前}{17}{I need someone to help me with my essay.}{論文を手伝ってくれる人が必要です。}
+\重要例文登録{中2}{前}{17}{She is considered to be one of the greatest artists in Japan.}{彼女は日本で最も優れた芸術家の一人だと考えられている。}
+\重要例文登録{中2}{前}{17}{I set my alarm so as not to be late for the class.}{私は授業に遅れないようにアラームをセットした。}
+\重要例文登録{中2}{前}{17}{How careless of you to leave your umbrella on the train!}{電車に傘を忘れるとはなんて不注意なの。}
+\重要例文登録{中2}{前}{17}{I can't stand my room being so small.}{私は自分の部屋がこんなに小さいことに耐えられません。}
+\重要例文登録{中2}{前}{17}{I'm not afraid of being laughed at.}{私は笑われることを恐れてはいません。}
+\重要例文登録{中2}{前}{17}{He is used to working until late at night.}{彼は夜遅くまで働くのに慣れている。}
+\重要例文登録{中2}{前}{17}{Did you have trouble finding this place?}{この場所を見つけるのに苦労しましたか。}
+%第18週
+\重要例文登録{中2}{前}{18}{I have some surprising news to tell you.}{お伝えすべき驚くべき知らせがあります。}
+\重要例文登録{中2}{前}{18}{The stolen car has been found by the police.}{盗まれた車は警察によって見つかった。}
+\重要例文登録{中2}{前}{18}{They live in a castle built in the 18th century.}{彼らは18世紀に建てられた城に住んでいる。}
+\重要例文登録{中2}{前}{18}{The excited audience didn't stop applauding.}{興奮した観客は拍手を止めなかった。}
+\重要例文登録{中2}{前}{18}{It was such an exciting match.}{それはとても面白い試合だった。}
+\重要例文登録{中2}{前}{18}{There was an old man called Joseph.}{ジョセフと呼ばれているお爺さんがいました。}
+\重要例文登録{中2}{前}{18}{The doors of the train remained closed after the accident occurred.}{事故が起こった後で電車のドアは閉じられたままだった。}
+\重要例文登録{中2}{前}{18}{She was so frightened that she stood there frozen for a few minutes.}{彼女はあまりに怖かったので数分間そこに立ちすくんだ。}
+\重要例文登録{中2}{前}{18}{He sat watching TV all morning.}{彼は午前中ずっと座ってテレビを見ていた。}
+\重要例文登録{中2}{前}{18}{The treasure lay hidden under the ground for 100 years.}{宝物は100年間地中に隠されてあった。}
+%第19週
+\重要例文登録{中2}{前}{19}{Please remain seated during takeoff.}{離陸の間は席についたままでいてください。}
+\重要例文登録{中2}{前}{19}{He appears to be in his twenties.}{彼は20歳代に見える。}
+\重要例文登録{中2}{前}{19}{What seems to be the problem?}{どこが悪いのですか（何が問題だと思われますか）。}
+\重要例文登録{中2}{前}{19}{I offered him a job but he turned it down.}{私は彼に仕事をオファーしたが，彼は断った。}
+\重要例文登録{中2}{前}{19}{Can you get me some water?}{私に水を持ってきてくれませんか。}
+\重要例文登録{中2}{前}{19}{Your mistake has made it almost impossible for us to succeed.}{君のミスは私たちが成功するのをほぼ不可能にした。}
+\重要例文登録{中2}{前}{19}{I'm sorry I have kept you waiting.}{お待たせして済みません。}
+\重要例文登録{中2}{前}{19}{The doctor advised me to lose weight.}{医者は私に減量するよう勧めた。}
+\重要例文登録{中2}{前}{19}{Can you help me take out the garbage?}{ゴミ出しを手伝ってもらえますか。}
+\重要例文登録{中2}{前}{19}{The students are not allowed to bring their cellphones into the school building.}{学生たちは携帯電話を校舎内に持ち込むことを許されていない。}
+%第20週
+\重要例文登録{中2}{前}{20}{I saw him steal the car.}{私は彼が車を盗むのを見た。}
+\重要例文登録{中2}{前}{20}{Can you hear the birds singing?}{鳥たちが鳴いているのが聞こえますか。}
+\重要例文登録{中2}{前}{20}{The robber was seen to drive off in a black van.}{強盗は黒いワゴン車に乗って走り去るのが見られた。}
+\重要例文登録{中2}{前}{20}{The film makes me cry every time I see it.}{私はその映画を見る度に泣いてしまう。}
+\重要例文登録{中2}{前}{20}{He had his sons clean up their rooms.}{彼は息子たちに自分たちの部屋の掃除をさせた。}
+\重要例文登録{中2}{前}{20}{They were made to work hard all day.}{彼らは一日中きつい仕事をさせられた。}
+\重要例文登録{中2}{前}{20}{We had our baggage taken to the room by the porter.}{私たちはポーターに荷物を部屋まで運んでもらった。}
+\重要例文登録{中2}{前}{20}{She had her bag stolen on the train.}{彼女は電車でカバンを盗まれた。}
+\重要例文登録{中2}{前}{20}{Where did you have your picture taken?}{あなたはどこで写真を撮ってもらったのですか。}
+\重要例文登録{中2}{前}{20}{How much will it cost to have this bike repaired?}{この自転車を修理してもらうのにいくらかかりますか。}
+%第21週
+\重要例文登録{中2}{前}{21}{We are a large family.}{私たちは大家族です。}
+\重要例文登録{中2}{前}{21}{The hospital staff was very helpful during my stay.}{私の入院中，病院の職員たちにはとても助けられました。}
+\重要例文登録{中2}{前}{21}{There were more than 1,000 people in the audience.}{観客は千人以上いた。}
+\重要例文登録{中2}{前}{21}{I got three pieces of advice from my teacher.}{私は先生から3つのアドバイスを受けました。}
+\重要例文登録{中2}{前}{21}{She had a cup of tea and two slices of bread for breakfast.}{彼女は朝食にお茶を1杯とパンを2枚食べた。}
+\重要例文登録{中2}{前}{21}{We bought three new pieces of furniture for our living room.}{私たちはリビング用に3つの新しい家具を買った。}
+\重要例文登録{中2}{前}{21}{Make sure you have all the equipment you need for camping.}{キャンプに必要な全ての装備があるか確認しなさい。}
+\重要例文登録{中2}{前}{21}{He collected a lot of art works.}{彼は多くの芸術作品を収集した。}
+\重要例文登録{中2}{前}{21}{She is busy writing a paper for her history class.}{彼女は歴史の授業のレポートを書くので忙しい。}
+\重要例文登録{中2}{前}{21}{I had an early lunch at 11.}{私は11時に早めの昼食をとりました。}
+%第22週
+\重要例文登録{中2}{前}{22}{He wrote a novel. The book soon became a best-seller.}{彼は小説を書いた。その本はすぐにベストセラーになった。}
+\重要例文登録{中2}{前}{22}{The moon travels around the earth, and the earth around the sun.}{月は地球の周りを回り，地球は太陽の周りを回る。}
+\重要例文登録{中2}{前}{22}{The population of Japan is larger than that of Mexico.}{日本の人口はメキシコの人口よりも多い。}
+\重要例文登録{中2}{前}{22}{Animals are afraid of fire.}{動物は火を恐れる。}
+\重要例文登録{中2}{前}{22}{Most cars on the road use gasoline.}{道路を走っている車の大半はガソリンを使っている。}
+\重要例文登録{中2}{前}{22}{All living things on the planet need water to survive.}{地球のあらゆる生物は生存するために水を必要とする。}
+\重要例文登録{中2}{前}{22}{Many believe that all the dead go to heaven.}{全ての死者は天国に行くと多くの人が信じている。}
+\重要例文登録{中2}{前}{22}{The doctor visits the town three times a month.}{その医者は1ヶ月に3回その町を訪れます。}
+\重要例文登録{中2}{前}{22}{Turn right and go three blocks, and you will come to Maple Street.}{右に曲がって3ブロック進んでください。そうするとメープル通りに出ます。}
+\重要例文登録{中2}{前}{22}{The Amazon runs into the Atlantic Ocean.}{アマゾン川は大西洋に流れ込む。}
+% 中2-後期---------------------------------------------------------
+%第1週
 \重要例文登録{中2}{後}{1}{The excited audience didn't stop applauding.}{興奮した観客は拍手を止めなかった。}
 \重要例文登録{中2}{後}{1}{He sat watching TV all morning.}{彼は午前中ずっと座ってテレビを見ていた。}
 \重要例文登録{中2}{後}{1}{What seems to be the problem?}{どこが悪いのですか（何が問題だと思われますか）。}
@@ -559,7 +1500,7 @@
 \重要例文登録{中2}{後}{1}{Make sure you have all the equipment you need for camping.}{キャンプに必要な全ての装備があるか確認しなさい。}
 \重要例文登録{中2}{後}{1}{The population of Japan is larger than that of Mexico.}{日本の人口はメキシコの人口よりも多い。}
 \重要例文登録{中2}{後}{1}{Most cars on the road use gasoline.}{道路を走っている車の大半はガソリンを使っている。}
-% 第2週
+%第2週
 \重要例文登録{中2}{後}{2}{I don't have an eraser. I have to buy one.}{消しゴムを持っていません。買わなくちゃ。}
 \重要例文登録{中2}{後}{2}{You have your shoes on the wrong feet, Tom. Take them off.}{トム，靴を左右逆に履いているわよ。脱ぎなさい。}
 \重要例文登録{中2}{後}{2}{How far is it from here to the nearest station?}{ここから一番近い駅までどのくらいの距離ですか。}
@@ -570,7 +1511,7 @@
 \重要例文登録{中2}{後}{2}{Help yourself to the food on the table.}{テーブルの上の食べ物は自由にとって食べて下さい。}
 \重要例文登録{中2}{後}{2}{I couldn't make myself understood in English.}{私は英語では通じなかった。}
 \重要例文登録{中2}{後}{2}{The restaurant itself was not bad.}{そのレストランそのものは悪くなかった。}
-% 第3週
+%第3週
 \重要例文登録{中2}{後}{3}{Both of my parents are from Osaka.}{私の両親はどちらも大阪出身です。}
 \重要例文登録{中2}{後}{3}{I have two big brothers. Neither of them is married.}{私には2人の兄がいます。どちらも結婚していません。}
 \重要例文登録{中2}{後}{3}{My father doesn't smoke. He doesn't drink, either.}{父は煙草を吸いません。酒も飲みません。}
@@ -581,7 +1522,7 @@
 \重要例文登録{中2}{後}{3}{They have three children. One is a boy, and the others are girls.}{彼らには3人子供が居ます。一人は男の子で，あとの二人は女の子です。}
 \重要例文登録{中2}{後}{3}{He ran to the other side of the street.}{彼は通りの反対側まで走った。}
 \重要例文登録{中2}{後}{3}{They talked to each other over the Internet.}{彼らはインターネットを通じてお互いに話し合った。}
-% 第4週
+%第4週
 \重要例文登録{中2}{後}{4}{It's noisy here, isn't it? Let's go somewhere quieter.}{ここはうるさいね。どこかもっと静かな場所に行こう。}
 \重要例文登録{中2}{後}{4}{I visit the park more often than you do.}{私はあなたよりもよくその公園に行きます。}
 \重要例文登録{中2}{後}{4}{He plays the guitar as well as a professional.}{彼はプロと同じくらいギターを弾くのが上手い。}
@@ -592,7 +1533,7 @@
 \重要例文登録{中2}{後}{4}{He is more famous in the States than in his own country.}{彼は母国よりもアメリカでの方が有名だ。}
 \重要例文登録{中2}{後}{4}{The test results were worse than I had expected.}{試験の結果は私が思っていたよりも悪かった。}
 \重要例文登録{中2}{後}{4}{The beach is more crowded than usual this summer.}{この夏はビーチはいつもより混んでいる。}
-% 第5週
+%第5週
 \重要例文登録{中2}{後}{5}{Tom is very good at math, but Greg is much better.}{トムは数学がとても得意ですが，グレッグの方がずっと得意です。}
 \重要例文登録{中2}{後}{5}{This car is far more expensive than that one.}{この車はあの車よりもはるかに高いです。}
 \重要例文登録{中2}{後}{5}{Can you speak a little more slowly?}{もう少しゆっくりと話してくれますか。}
@@ -603,7 +1544,7 @@
 \重要例文登録{中2}{後}{5}{The beach is less crowded than usual.}{ビーチはいつもほど混雑していない。}
 \重要例文登録{中2}{後}{5}{The princess became more and more beautiful as she grew up.}{王女は大きくなるにつれてますます美しくなった。}
 \重要例文登録{中2}{後}{5}{More and more people are buying books online.}{ネットで本を買う人の数が増えてきている。}
-% 第6週
+%第6週
 \重要例文登録{中2}{後}{6}{The Shinano is the longest river in Japan.}{信濃川は日本で一番長い川です。}
 \重要例文登録{中2}{後}{6}{Who does the best in your class?}{あなたのクラスで一番成績がいいのは誰ですか。}
 \重要例文登録{中2}{後}{6}{February is the coldest month of the year.}{2月は1年で一番寒い月です。}
@@ -614,7 +1555,7 @@
 \重要例文登録{中2}{後}{6}{Osaka is the second largest city in Japan.}{大阪は日本で2番目に大きな都市です。}
 \重要例文登録{中2}{後}{6}{No other mountain in the world is as high as Mt. Everest.}{世界の他のどんな山もエベレストほど高くない。}
 \重要例文登録{中2}{後}{6}{Time is more precious than anything else.}{時間は他の何よりも大切だ。}
-% 第7週
+%第7週
 \重要例文登録{中2}{後}{7}{It took him two hours to repair the bike.}{彼は自転車を修理するのに2時間かかった。}
 \重要例文登録{中2}{後}{7}{I couldn't make myself understood in English.}{私は英語では通じなかった。}
 \重要例文登録{中2}{後}{7}{I remember putting my keys somewhere in the room, but I can't find them anywhere.}{部屋のどこかに鍵を置いたのを覚えているのだが，どこにも見つからない。}
@@ -625,7 +1566,7 @@
 \重要例文登録{中2}{後}{7}{More and more people are buying books online.}{ネットで本を買う人の数が増えてきている。}
 \重要例文登録{中2}{後}{7}{What's the most embarrassing experience you have ever had?}{あなたがこれまでにしたなかで最も恥ずかしい経験は何ですか。}
 \重要例文登録{中2}{後}{7}{No other mountain in the world is as high as Mt. Everest.}{世界の他のどんな山もエベレストほど高くない。}
-% 第8週
+%第8週
 \重要例文登録{中2}{後}{8}{She never listens to me.}{彼女は決して私の言うことを聞かない。}
 \重要例文登録{中2}{後}{8}{I have no close friends here.}{ここには親しい友達はいません。}
 \重要例文登録{中2}{後}{8}{No students are allowed to use the bathroom on the first floor.}{生徒は1階のトイレを使うことは許されない。}
@@ -636,7 +1577,7 @@
 \重要例文登録{中2}{後}{8}{I've read most of Shakespeare's works, but not \textit{The Tempest}.}{私はシェイクスピアの作品の大半を読んだことがあるが，『テンペスト』は読んでいない。}
 \重要例文登録{中2}{後}{8}{“Are you ready to go?” “I'm afraid not.”}{「行く準備はできた？」「できていません」}
 \重要例文登録{中2}{後}{8}{Tony's is a great restaurant, but not if you are a vegetarian.}{「トニーの店」は素晴らしいレストランだよ。君がベジタリアンでなければの話だけどね。}
-% 第9週
+%第9週
 \重要例文登録{中2}{後}{9}{It was so dark that I could hardly see her face.}{とても暗かったので，彼女の顔がほとんど見えなかった。}
 \重要例文登録{中2}{後}{9}{She hardly knows anything about baseball.}{彼女は野球についてはほとんど何も知らない。}
 \重要例文登録{中2}{後}{9}{My father is so busy with his work that he is rarely at home.}{父は仕事でとても忙しいのでめったに家にいない。}
@@ -647,7 +1588,7 @@
 \重要例文登録{中2}{後}{9}{He doesn't work here any longer.}{彼はもうここでは働いていません。}
 \重要例文登録{中2}{後}{9}{In the near future, space travel will no longer be just a dream for everyone.}{近い将来，宇宙旅行は誰にとってももはや単なる夢ではなくなるだろう。}
 \重要例文登録{中2}{後}{9}{If I were a billionaire, I wouldn't have to work any more.}{もし私が億万長者だったら，もう働く必要はないだろう。}
-% 第10週
+%第10週
 \重要例文登録{中2}{後}{10}{The girl I talked to yesterday had long hair.}{私が昨日話した少女は長い髪をしていた。}
 \重要例文登録{中2}{後}{10}{The oranges I bought at the shop were all bad.}{私がその店で買ったオレンジは全部腐っていた。}
 \重要例文登録{中2}{後}{10}{What's the name of the restaurant we went to last night?}{私たちが昨晩行ったレストランの名前は何ですか。}
@@ -658,7 +1599,7 @@
 \重要例文登録{中2}{後}{10}{The house whose door is painted yellow is ours.}{ドアが黄色く塗られている家が私たちのです。}
 \重要例文登録{中2}{後}{10}{Didn't you see the cat whose eyes are green?}{目が緑色の猫を見ませんでしたか。}
 \重要例文登録{中2}{後}{10}{There are a few words whose meanings I don't know.}{意味の分からない単語が少しあります。}
-% 第11週
+%第11週
 \重要例文登録{中2}{後}{11}{Jane is the girl with whom I go to school.}{ジェーンは私が一緒に通学している女の子です。}
 \重要例文登録{中2}{後}{11}{The people for whom I work are very nice.}{私の上司たちはとても親切です。}
 \重要例文登録{中2}{後}{11}{The small park in which I used to play as a child no longer exists.}{私が子供のころよく遊んだ小さな公園はもう存在しません。}
@@ -669,7 +1610,7 @@
 \重要例文登録{中2}{後}{11}{What makes Jane so special is her amazing talent in music.}{ジェーンを特別なものにしているのは，素晴らしい音楽の才能だ。}
 \重要例文登録{中2}{後}{11}{That was all I could do for her.}{私が彼女にしてやれるのはそれだけだった。}
 \重要例文登録{中2}{後}{11}{After all the parts are cut out, all you have to do is put them together.}{すべての部品を切り抜いた後は，それを組み立てるだけでいいのです。}
-% 第12週
+%第12週
 \重要例文登録{中2}{後}{12}{Mr. Jones, who lives next door, is very nice.}{ジョーンズ氏は隣に住んでいますが，とても親切です。}
 \重要例文登録{中2}{後}{12}{This cake is made from rice, which is the main food source for Japanese.}{このお菓子は米から作られているが，米は日本人の主な食料源である。}
 \重要例文登録{中2}{後}{12}{My English teacher, whose name I forget, is very handsome.}{私の英語の先生は，名前が思い出せないのですが，とてもハンサムです。}
@@ -680,7 +1621,7 @@
 \重要例文登録{中2}{後}{12}{I sent her two emails, neither of which she has replied to.}{私は彼女に2通のメールを送ったが，彼女はどちらにも返事をよこしていない。}
 \重要例文登録{中2}{後}{12}{John told everyone he wasn't married, which was a lie.}{ジョンは皆に自分は結婚していないと言っていたが，それはうそだった。}
 \重要例文登録{中2}{後}{12}{I'm turning 20 tomorrow, which I can hardly believe.}{私は明日で20歳になりますが，それがとても信じられません。}
-% 第13週
+%第13週
 \重要例文登録{中2}{後}{13}{This is the town where I grew up.}{これは私が育った町です。}
 \重要例文登録{中2}{後}{13}{I clearly remember the day when I first met my wife.}{私は初めて妻に会った日をはっきりと覚えています。}
 \重要例文登録{中2}{後}{13}{Is there a shop near here where I can buy diapers?}{この辺にオムツを買える店はありますか。}
@@ -691,7 +1632,7 @@
 \重要例文登録{中2}{後}{13}{He went to Hong Kong, where he worked as a journalist for two years.}{彼は香港に行き，そこで2年間ジャーナリストとして働いた。}
 \重要例文登録{中2}{後}{13}{The last time I saw you was fourteen years ago, when we were still high school students.}{君に最後に会ったのは14年前，私たちがまだ高校生のときでした。}
 \重要例文登録{中2}{後}{13}{In Tokyo, where land prices are extremely high, it's not easy to find a good place to live.}{東京は地価がとても高く，住むのに良い場所を探すのは楽ではありません。}
-% 第14週
+%第14週
 \重要例文登録{中2}{後}{14}{No students are allowed to use the bathroom on the first floor.}{生徒は1階のトイレを使うことは許されない。}
 \重要例文登録{中2}{後}{14}{Tony's is a great restaurant, but not if you are a vegetarian.}{「トニーの店」は素晴らしいレストランだよ。君がベジタリアンでなければの話だけどね。}
 \重要例文登録{中2}{後}{14}{It was so dark that I could hardly see her face.}{とても暗かったので，彼女の顔がほとんど見えなかった。}
@@ -702,7 +1643,7 @@
 \重要例文登録{中2}{後}{14}{I'm turning 20 tomorrow, which I can hardly believe.}{私は明日で20歳になりますが，それがとても信じられません。}
 \重要例文登録{中2}{後}{14}{There are times when I really hate myself.}{自分が本当に嫌いになるときがあります。}
 \重要例文登録{中2}{後}{14}{In Tokyo, where land prices are extremely high, it's not easy to find a good place to live.}{東京は地価がとても高く，住むのに良い場所を探すのは楽ではありません。}
-% 第15週
+%第15週
 \重要例文登録{中2}{後}{15}{Run, or the bees will sting you.}{走れ，さもないとハチに刺されるぞ。}
 \重要例文登録{中2}{後}{15}{The soup wasn't hot or cold, but just right.}{スープは熱くも冷たくもなく，ちょうどよかった。}
 \重要例文登録{中2}{後}{15}{The question is not how you do it, but whether you do it or not.}{問題なのはそれをどうやるかではなく，それをやるかどうかだ。}
@@ -713,7 +1654,7 @@
 \重要例文登録{中2}{後}{15}{It is reported that 120 people were killed in the terrorist attack.}{そのテロ攻撃で120人が死亡したと報じられている。}
 \重要例文登録{中2}{後}{15}{I'm not sure what I want to do after I graduate.}{私は卒業した後で何をしたいのかよく分かりません。}
 \重要例文登録{中2}{後}{15}{I'm wondering whether or not I should go there.}{私はそこに行くべきかどうか迷っています。}
-% 第16週
+%第16週
 \重要例文登録{中2}{後}{16}{She watched television while she did her homework.}{彼女は宿題をやりながらテレビを観た。}
 \重要例文登録{中2}{後}{16}{Think twice before you decide to buy it.}{それを買うのを決める前によく考えなさい。}
 \重要例文登録{中2}{後}{16}{As soon as Sarah saw the puppy, she wanted to buy it.}{サラはその子犬を見た途端にそれを買いたくなった。}
@@ -724,7 +1665,7 @@
 \重要例文登録{中2}{後}{16}{I did just as I was told to do.}{私は言われた通りにした。}
 \重要例文登録{中2}{後}{16}{You can't learn to ride a bike unless you practice.}{練習しなければ自転車に乗れるようにはなりません。}
 \重要例文登録{中2}{後}{16}{You can stay here as long as you keep quiet.}{静かにしてさえいればここにいていいですよ。}
-% 第17週
+%第17週
 \重要例文登録{中2}{後}{17}{Swimming in the ocean, he discovered a world of fish.}{海を泳いでいて，彼は魚の世界を発見した。}
 \重要例文登録{中2}{後}{17}{She just stood there staring into space.}{彼女はぼんやり宙を見つめながらそこに立っていた。}
 \重要例文登録{中2}{後}{17}{Feeling excited about the school trip, he couldn't sleep until midnight.}{遠足のことで興奮していたので，彼は深夜まで眠れなかった。}
@@ -735,7 +1676,7 @@
 \重要例文登録{中2}{後}{17}{Her first novel, written in her own style, became an immediate bestseller.}{彼女の一つめの小説は，彼女独自の文体で書かれ，すぐにベストセラーになった。}
 \重要例文登録{中2}{後}{17}{Not having a car, she found it difficult to get around.}{車を持っていないので，彼女は動き回るのが不自由だと感じた。}
 \重要例文登録{中2}{後}{17}{I ran to school, not wanting to be late.}{遅刻したくなかったので，私は走って学校に行った。}
-% 第18週
+%第18週
 \重要例文登録{中2}{後}{18}{Having completed high school, the students went on to college.}{学生たちは高校を修了し，大学に進学した。}
 \重要例文登録{中2}{後}{18}{The man went homeless, having lost all his money gambling.}{その男は金を全てギャンブルで失い，ホームレスになった。}
 \重要例文登録{中2}{後}{18}{I couldn't recognize my uncle, not having seen him for a long time.}{長いこと会っていなかったので，叔父が誰だか分からなかった。}
@@ -746,7 +1687,7 @@
 \重要例文登録{中2}{後}{18}{The teacher posed for the picture with his arms folded.}{その先生は腕を組んで写真のポーズをとった。}
 \重要例文登録{中2}{後}{18}{Speaking of John, here he comes now.}{ジョンと言えば，ほら本人が来ましたよ。}
 \重要例文登録{中2}{後}{18}{Frankly speaking, she did not do her best on the test.}{率直に言って，彼女は試験で頑張ったとは言いがたい。}
-% 第19週
+%第19週
 \重要例文登録{中2}{後}{19}{My father worked at the museum on Elm Street.}{父はエルム街の美術館で働いていた。}
 \重要例文登録{中2}{後}{19}{The horse jumped over the gate. I ducked under the fence and ran after it.}{馬はゲートを飛び越えた。私はフェンスをくぐって馬を追いかけた。}
 \重要例文登録{中2}{後}{19}{In early April, cherry trees come into full bloom all around Japan.}{四月初旬には日本中で桜の木が満開になります。}
@@ -757,7 +1698,7 @@
 \重要例文登録{中2}{後}{19}{The sales increased by 10 percent this year.}{今年は売り上げが10％増えた。}
 \重要例文登録{中2}{後}{19}{Never judge a book by its cover.}{本を表紙で判断するな（外見で人や物を判断するな）。}
 \重要例文登録{中2}{後}{19}{It's hard to figure out which twin is which.}{双子のどっちがどっちなのか分かりづらい。}
-% 第20週
+%第20週
 \重要例文登録{中2}{後}{20}{My piano teacher told me the lesson was over.}{レッスンは終わりですよ，とピアノの先生は私に言った。}
 \重要例文登録{中2}{後}{20}{The president told the people that he would do his best.}{私にできる限りのことはしよう，と大統領は国民に言った。}
 \重要例文登録{中2}{後}{20}{She told the guests that they must be hungry after the long walk.}{長く歩いてきて，きっとおなかがすいているでしょう，と彼女はお客さんたちに言った。}
@@ -768,3 +1709,478 @@
 \重要例文登録{中2}{後}{20}{The waiter asked us what we would like for dessert.}{デザートには何がよろしいですか，とウェイターは私たちに聞いた。}
 \重要例文登録{中2}{後}{20}{The teacher asked the class to keep quiet.}{静かにしてください，と先生はクラスの人たちに言った。}
 \重要例文登録{中2}{後}{20}{The coach told the team not to give up but to keep on trying.}{諦めるな，挑戦し続けろ，と監督はチームの人たちに言った。}
+%中3-前期----------------------------------------------------------
+%第1週
+\重要例文登録{中3}{前}{1}{``I caught a cold yesterday, but I have to take a test today. I have such bad luck.'' ``That happens.''}{「昨日風邪を引いちゃったのに，今日はテストなんだ。本当についてないよ」「そういうの，よくあるよね」}
+\重要例文登録{中3}{前}{1}{The earth travels around the sun.}{地球は太陽のまわりを回る。}
+\重要例文登録{中3}{前}{1}{I'm just finishing up work, so I'll be there soon.}{もうすぐ仕事が終わるから，すぐにそちらに行きます。}
+\重要例文登録{中3}{前}{1}{Why are you always bragging about your grades?}{君はどうしていつも自分の成績の自慢ばかりしているんだね。}
+\重要例文登録{中3}{前}{1}{Henry is usually mean, but he was being very nice yesterday. I wonder why.}{ヘンリーはいつも意地悪なのに，昨日はとても優しかった。なんでだろう。}
+\重要例文登録{中3}{前}{1}{Seventy people will be attending the conference tomorrow.}{明日の会議には70人が出席する予定です。}
+\重要例文登録{中3}{前}{1}{I had known nothing about the test until Mary told me about it.}{メアリーが教えてくれるまで，私はテストのことを全く知りませんでした。}
+\重要例文登録{中3}{前}{1}{John will have been working here for exactly 20 years next month.}{ジョンは来月でちょうど20年間ここで働いていることになる。}
+\重要例文登録{中3}{前}{1}{I will have left Tokyo by the year the Tokyo Olympics take place.}{東京オリンピックが開催される年までには，私は東京を離れているでしょう。}
+\重要例文登録{中3}{前}{1}{Judging from the look of the sky, it's going to rain.}{空模様から見て，雨が降りそうだ。}
+%第2週
+\重要例文登録{中3}{前}{2}{``You've already finished your homework, haven't you?'' ``Yes, I finished it an hour ago.''}{「宿題をもう終えたのね?」「うん，1時間前に終えたよ」}
+\重要例文登録{中3}{前}{2}{``I've been to Italy twice.'' ``You have? I envy you.''}{「僕はイタリアに二回行ったことがあります」「そうなんですか？羨ましいです」}
+\重要例文登録{中3}{前}{2}{What do you say to eating out today?}{今日は外食しませんか。}
+\重要例文登録{中3}{前}{2}{You seem worried. Why don't you tell me about what's on your mind?}{心配そうだね。気にかかっていることを話してみたら？}
+\重要例文登録{中3}{前}{2}{Why don't we work on this project together?}{このプロジェクトを一緒にやってみないか。}
+\重要例文登録{中3}{前}{2}{How come you know so much about Tom?}{どうしてトムのことにそんなに詳しいの？}
+\重要例文登録{中3}{前}{2}{What if you woke up one day, and you were a superstar?}{ある日目が覚めてスーパースターになっていたら，どうする？}
+\重要例文登録{中3}{前}{2}{Who cares if we fail? The most important thing is that we tried.}{僕たちが失敗したってどうってことないさ。一番大切なのは，頑張ったってことさ。}
+\重要例文登録{中3}{前}{2}{What did you say your name was?}{あなたのお名前，なんとおっしゃいましたっけ。}
+\重要例文登録{中3}{前}{2}{Tell me which dress you think looks better on me.}{どっちのドレスが私に似合うか教えて。}
+%第3週
+\重要例文登録{中3}{前}{3}{You'll just have to give it a try and hope for the best.}{君はそれをやってみて，うまくいくように願うしかないよ。}
+\重要例文登録{中3}{前}{3}{I apologized to my professor for forgetting to turn in my paper.}{私は教授にレポートを出し忘れたことを詫びた。}
+\重要例文登録{中3}{前}{3}{I can't stand the way he treats me.}{彼の私に対する接し方には耐えられない。}
+\重要例文登録{中3}{前}{3}{There has been an increase in the number of tourists coming to Japan in recent years.}{近年日本に来る観光客の数が増加している。}
+\重要例文登録{中3}{前}{3}{There remained less than a dozen people in the room.}{その部屋に残っていたのは12人よりも少なかった。}
+\重要例文登録{中3}{前}{3}{Jack stood speechless in front of Anna, stunned by her beauty.}{ジャックはアンナの美しさに驚き，彼女の前で言葉もなく立ち尽くした。}
+\重要例文登録{中3}{前}{3}{The results of the research turned out to be groundbreaking.}{その研究の結果は画期的であることが分かった。}
+\重要例文登録{中3}{前}{3}{Take a close look at this picture.}{この写真をよく見てください。}
+\重要例文登録{中3}{前}{3}{I searched the bag for my keys.}{私はカバンの中で鍵を探した。}
+\重要例文登録{中3}{前}{3}{``I can help you with your essay if you want.'' ``That would save me so much time. Thank you.''}{「よかったら，論文の手伝いをしてもいいよ」「そうしてくれると時間が省けるよ。ありがとう」}
+%第4週
+\重要例文登録{中3}{前}{4}{Mrs. Woods is said to have been very beautiful when she was young.}{ウッズ夫人は若い頃とても美しかったと言われている。}
+\重要例文登録{中3}{前}{4}{You can join us if you want to.}{私たちに参加したいのならしてもいいよ。}
+\重要例文登録{中3}{前}{4}{His new novel is to be released next month.}{彼の新しい小説は来月発売される予定だ。}
+\重要例文登録{中3}{前}{4}{No plates were to be found in the cabinet.}{棚には皿は1枚も見当たらなかった。}
+\重要例文登録{中3}{前}{4}{If he is to finish the essay by tomorrow, he will have to stay up all night writing it.}{彼が論文を明日までに仕上げるつもりなら，徹夜して書かなくてはならないだろう。}
+\重要例文登録{中3}{前}{4}{They were never to meet again.}{彼らは二度と会うことはなかった。}
+\重要例文登録{中3}{前}{4}{I came to realize the importance of math as I studied physics.}{私は物理を勉強しているうちに数学の重要性が分かるようになった。}
+\重要例文登録{中3}{前}{4}{I got to know Mary better as we spent time together as research partners.}{研究のパートナーとして一緒に過ごすにつれて，私はメアリーのことをだんだんよく知るようになった。}
+\重要例文登録{中3}{前}{4}{When Michael Jackson passed by the library, I happened to be there.}{マイケル・ジャクソンが図書館のそばを通りかかったとき，私はたまたまそこにいた。}
+\重要例文登録{中3}{前}{4}{Many Japanese university students tend to stay up late.}{日本人の大学生の多くは夜更かししがちである。}
+%第5週
+\重要例文登録{中3}{前}{5}{All you have to do to lose weight is to stop drinking.}{やせるためには酒をやめさえすればいい。}
+\重要例文登録{中3}{前}{5}{I prefer to read books alone rather than to talk with my friends.}{私は友だちと話すより一人で本を読む方が好きです。}
+\重要例文登録{中3}{前}{5}{I intend to get a perfect score on next week's math test.}{私は来週の数学のテストで満点をとるつもりです。}
+\重要例文登録{中3}{前}{5}{We can't afford to buy a house; we can barely afford dinner.}{私たちには家を買う余裕はありません。夕食を食べるのがやっとです。}
+\重要例文登録{中3}{前}{5}{Sue was upset, but I managed to calm her down.}{スーは気が動転していたが，私はなんとか彼女を落ち着かせた。}
+\重要例文登録{中3}{前}{5}{It is dangerous for children to play with fire.}{子供が火遊びをするのは危険だ。}
+\重要例文登録{中3}{前}{5}{No one else but you has the right to decide how you live your life.}{君の人生をどう生きるかを決める権利は，君以外の誰にもない。}
+\重要例文登録{中3}{前}{5}{I got the wonderful opportunity to talk with my favorite actress.}{私は大好きな女優と話す素晴らしい機会を得た。}
+\重要例文登録{中3}{前}{5}{I didn't have the courage to say ``No'' to her request.}{彼女の要求にノーと言う勇気は私にはなかった。}
+\重要例文登録{中3}{前}{5}{I don't know how to read this Chinese character.}{この漢字の読み方が分かりません。}
+%第6週
+\重要例文登録{中3}{前}{6}{In order for Rachael to catch the 6:15 train, she has to wake up at 5:00.}{レイチェルが6時15分の電車に乗るためには，5時に起きなくてはならない。}
+\重要例文登録{中3}{前}{6}{I set my alarm clock for six o'clock so as not to be late for my exam.}{私は試験に遅れないように6時にアラームをセットした。}
+\重要例文登録{中3}{前}{6}{Henry was shocked to hear that his high school teacher had died.}{ヘンリーは高校の先生が亡くなったと聞いてショックを受けた。}
+\重要例文登録{中3}{前}{6}{It was stupid of you to forget about the exam.}{試験があることを忘れるなんてばかでしたね。}
+\重要例文登録{中3}{前}{6}{I'm ready to do anything to make this project a success.}{このプロジェクトを成功させるためには，私はどんなことでもする覚悟ができている。}
+\重要例文登録{中3}{前}{6}{Josh was so kind as to share his food with us.}{ジョシュは親切にも自分の食べ物を私たちに分けてくれた。}
+\重要例文登録{中3}{前}{6}{Needless to say, parents have a huge influence on their children's lives.}{言うまでもなく，親は子どもの生活に多大な影響を与える。}
+\重要例文登録{中3}{前}{6}{He's not smart, to be sure, but he's a kind boy.}{彼はたしかに頭はよくないが，親切な少年だ。}
+\重要例文登録{中3}{前}{6}{Mr. Glass advised me to do more research on the topic before writing my paper.}{グラス先生は，レポートを書く前にその主題についてもっと調査するように忠告してくれた。}
+\重要例文登録{中3}{前}{6}{His financial support enabled me to go to university.}{彼の経済的援助のおかげで，私は大学に行くことができた。}
+%第7週
+\重要例文登録{中3}{前}{7}{You had better do as I say or I'll fire you.}{私が言うとおりした方がいいぞ。さもないとクビだぞ。}
+\重要例文登録{中3}{前}{7}{I would rather eat worms than fail the exam.}{試験に落ちるくらいなら，虫を食べた方がましだ。}
+\重要例文登録{中3}{前}{7}{I could not help but laugh at his joke.}{彼のジョークには笑わずにはいられなかった。}
+\重要例文登録{中3}{前}{7}{This song never fails to make me smile.}{私はこの曲を聴くと必ず微笑んでしまう。}
+\重要例文登録{中3}{前}{7}{Mr. Green had his students clean their classroom.}{グリーン先生は生徒たちに教室の掃除をさせた。}
+\重要例文登録{中3}{前}{7}{I helped host the annual Christmas party at the community center.}{私は公民館での毎年のクリスマスパーティの主催を手伝った。}
+\重要例文登録{中3}{前}{7}{He couldn't get the car to start.}{彼は車のエンジンをかけることができなかった。}
+\重要例文登録{中3}{前}{7}{I'm sorry to hear that your dog died.}{あなたの犬が死んだと聞いてお気の毒に思います。}
+\重要例文登録{中3}{前}{7}{I watched my little sister playing in the snow.}{私は妹が雪の中で遊んでいるのを見ていた。}
+\重要例文登録{中3}{前}{7}{Did you notice her leaving the room?}{彼女が部屋を出て行くのに気付いた?}
+%第8週
+\重要例文登録{中3}{前}{8}{He was told off for having skipped school.}{彼は学校をさぼったことで叱られた。}
+\重要例文登録{中3}{前}{8}{Despite having been raised in a rich family, she leads a humble life.}{金持ちの家庭で育てられたにも関わらず，彼女は質素な生活を送っている。}
+\重要例文登録{中3}{前}{8}{I'm ashamed of not having been able to control myself.}{私は自分を抑えることができなかったことを恥じている。}
+\重要例文登録{中3}{前}{8}{My mother doesn't think well of my working at a bar.}{母は私がバーで働いていることをよく思っていません。}
+\重要例文登録{中3}{前}{8}{I have no problem with Henry and Judy marrying. I was just surprised.}{私はヘンリーとジュディが結婚することに異存はありません。驚いただけです。}
+\重要例文登録{中3}{前}{8}{I can't risk losing my family.}{私は家族を失うリスクを背負うわけにはいかない。}
+\重要例文登録{中3}{前}{8}{Have you ever considered pursuing a career in politics?}{政界で身を立てようと考えたことはありますか。}
+\重要例文登録{中3}{前}{8}{The company ceased to develop new products.}{その会社は新製品を開発しなくなった。}
+\重要例文登録{中3}{前}{8}{He remembers going to Hawaii with his parents when he was little.}{彼は小さい時に両親とハワイに行ったことを覚えている。}
+\重要例文登録{中3}{前}{8}{These plants need watering.}{これらの植物は水をやる必要がある。}
+%第9週
+\重要例文登録{中3}{前}{9}{On hearing someone scream outside, Jack rushed out of the building.}{誰かが外で叫ぶのを聞くと，ジャックはすぐに建物の外に飛び出した。}
+\重要例文登録{中3}{前}{9}{Despite having been told to be quiet, Mary started talking again.}{静かにしろと言われていたにもかかわらず，メアリーはまた話し始めた。}
+\重要例文登録{中3}{前}{9}{I don't care if anyone objects to my dating Jonathan.}{私がジョナサンと付き合うことに誰が反対しようと構わない。}
+\重要例文登録{中3}{前}{9}{The key to getting to know someone is to talk a lot with that person.}{誰かと仲良くなる秘訣は，その人とたくさん話すことです。}
+\重要例文登録{中3}{前}{9}{Mr. Brown accused me of cheating on the test, but I never did.}{ブラウン先生は僕がテストでカンニングしたと言って責めたけど，僕は絶対にしていない。}
+\重要例文登録{中3}{前}{9}{We are taking measures to prevent the accident from ever happening again.}{我々は事故が絶対に再び起こらないよう手段を講じている。}
+\重要例文登録{中3}{前}{9}{Nobody's going to be able to stop her from marrying Chuck.}{彼女がチャックと結婚するのを誰も止められそうにない。}
+\重要例文登録{中3}{前}{9}{There is no point in talking if no one's listening to you.}{誰も聞いてくれないのなら話しても意味がない。}
+\重要例文登録{中3}{前}{9}{There is no telling what she'll do when she's angry.}{彼女は怒ったときに何をするか分かったもんじゃない。}
+\重要例文登録{中3}{前}{9}{His opinion is worth listening to.}{彼の意見には耳を傾ける価値がある。}
+%第10週
+\重要例文登録{中3}{前}{10}{The days are long gone when physical punishment was common in classrooms.}{体罰が教室でよく行われていた時代は遠い昔のことだ。}
+\重要例文登録{中3}{前}{10}{It's so annoying when my little brother is noisy.}{弟が騒いでいるときは苛立たしい。}
+\重要例文登録{中3}{前}{10}{Remove your shoes and place them in the bag provided.}{靴を脱いでお渡しした袋に入れてください。}
+\重要例文登録{中3}{前}{10}{I will be busy preparing for next week's performance today.}{来週の上演の準備で今日は忙しいよ。}
+\重要例文登録{中3}{前}{10}{I tried on a dozen dresses, but ended up buying the dress that I'd picked first.}{10着ほどドレスを試着したが，結局最初に選んだのを買うことになった。}
+\重要例文登録{中3}{前}{10}{It seems like Mary is having a hard time finding a job.}{メアリーは仕事を探すのに苦労しているようだ。}
+\重要例文登録{中3}{前}{10}{I wasted so much time playing video games today.}{今日はテレビゲームをしてかなりの時間を無駄にしてしまった。}
+\重要例文登録{中3}{前}{10}{The teacher caught him cheating on the exam.}{先生は彼が試験でカンニングをしているのを見つけた。}
+\重要例文登録{中3}{前}{10}{That should be left unsaid.}{それは言わないでおいた方がいい。}
+\重要例文登録{中3}{前}{10}{I had my hair done at a beauty salon before the party.}{私はパーティの前に美容院で髪を切ってもらった。}
+%第11週
+\重要例文登録{中3}{前}{11}{A hurricane hit the city, causing great damage.}{ハリケーンが町を襲い，大きな損害を与えた。}
+\重要例文登録{中3}{前}{11}{I was scolded by my teacher, not having done my homework.}{私は先生に怒られた。宿題をしてこなかったのだ。}
+\重要例文登録{中3}{前}{11}{The sick child came to see the doctor, accompanied by her mother.}{病気の子どもは母親に付き添われて医者の診察に来た。}
+\重要例文登録{中3}{前}{11}{There being no more work left to do, she went home.}{もうやるべき仕事が残っていなかったので，彼女は帰宅した。}
+\重要例文登録{中3}{前}{11}{There were five men at the table, each holding a candle.}{テーブルには5人の男がいて，それぞれが1本ずつろうそくを手に持っていた。}
+\重要例文登録{中3}{前}{11}{With many people making noise, I couldn't make myself heard.}{多くの人が騒いでいたので，私は自分の言うことを聞き取ってもらえなかった。}
+\重要例文登録{中3}{前}{11}{Once having started to eat, she couldn't stop herself and ate the whole cake.}{いったん食べ始めると，彼女は自制が効かずケーキを丸ごと食べてしまった。}
+\重要例文登録{中3}{前}{11}{She whispered, afraid to speak louder.}{彼女はもっと大きな声を出すのを恐れ，ささやいた。}
+\重要例文登録{中3}{前}{11}{There were three puppies sleeping in the cage, each about the same size.}{ケージには，それぞれ同じくらいの大きさの3匹の子犬が眠っていた。}
+\重要例文登録{中3}{前}{11}{Taking his fever into consideration, I think he did fine on the exam.}{彼の熱を考慮すれば，彼は試験でよくやったと思う。}
+%第12週
+\重要例文登録{中3}{前}{12}{If I lose just 2 kilograms, then I will be happy.}{私はあと2キロだけ痩せたら嬉しいな。}
+\重要例文登録{中3}{前}{12}{If I had the courage, I would ask him his phone number.}{もし私に勇気があれば，彼に電話番号を聞くのに。}
+\重要例文登録{中3}{前}{12}{If I were a year older, I could apply for the research project.}{もし私があと1歳若ければ，その研究プロジェクトに志願できるのに。}
+\重要例文登録{中3}{前}{12}{If I could have a pet, I would want to have a cat.}{もしペットを飼っていいのなら，猫を飼いたいな。}
+\重要例文登録{中3}{前}{12}{If you had been in my place, what would you have done?}{君がもし私の立場だったら，どうした？}
+\重要例文登録{中3}{前}{12}{You might have been better off if you had been born a woman.}{君は女性に生まれた方がよかったのかもしれない。}
+\重要例文登録{中3}{前}{12}{They might not have died if they could have gotten help sooner.}{もっと早く助けを得られていれば，彼らは死ななかったかもしれない。}
+\重要例文登録{中3}{前}{12}{If you hadn't called me this morning, I would still be asleep now.}{もし今朝あなたが電話してくれなかったら，私は今もまだ寝ているでしょう。}
+\重要例文登録{中3}{前}{12}{If you should find any mistakes in my report, please let me know.}{万一私の報告書に間違いがありましたら，教えてください。}
+\重要例文登録{中3}{前}{12}{If I were to become the president of this country, I would make university education free.}{仮に私がこの国の大統領になったとしたら，大学教育を無料にするのだが。}
+%第13週
+\重要例文登録{中3}{前}{13}{I wish I were as rich as Mr. Gates.}{ゲイツ氏みたいにお金持ちだったらなあ。}
+\重要例文登録{中3}{前}{13}{I wish I hadn't lied to my father about my grades.}{成績のことでお父さんに嘘をつかなければよかった。}
+\重要例文登録{中3}{前}{13}{If only I had known that she was coming to the dance!}{彼女がダンスに来るって知っていたらなあ。}
+\重要例文登録{中3}{前}{13}{He speaks as if he knew everything.}{彼はまるで何でも知っているかのように話す。}
+\重要例文登録{中3}{前}{13}{He looks tired as if he hadn't slept for days.}{彼はまるで何日も寝ていないかのように疲れた様子をしている。}
+\重要例文登録{中3}{前}{13}{I think it is time we came to a conclusion.}{もう結論を出してもいいだろうと思います。}
+\重要例文登録{中3}{前}{13}{If I had known that lunch would be served at the meeting, I would not have eaten sandwiches on the way.}{会議で昼食が出るって知っていたら，途中でサンドイッチなんか食べなかったのに。}
+\重要例文登録{中3}{前}{13}{I wish I had a car that could fly me to the moon.}{月に飛んで行けるような車があったらいいのになあ。}
+\重要例文登録{中3}{前}{13}{I wished I knew her phone number.}{彼女の電話番号を知っていたらいいのにと思った。}
+\重要例文登録{中3}{前}{13}{She shook her head as if she had heard something too strange to believe.}{あまりに奇妙で信じがたいことを聞いたとでもいうかのように彼女は首を振った。}
+%第14週
+\重要例文登録{中3}{前}{14}{I would have helped her in your place.}{僕が君の立場にいたら彼女を助けていただろう。}
+\重要例文登録{中3}{前}{14}{With a little more time, I would have been fully prepared for my presentation.}{あともう少し時間があれば，発表の準備が万全だったのに。}
+\重要例文登録{中3}{前}{14}{The film helps you learn about ordinary aspects of the great artist, which you might not otherwise have known.}{その映画を見ると，それを見なければ知り得なかったであろう，偉大な芸術家の普通の側面について知ることができる。}
+\重要例文登録{中3}{前}{14}{To hear him speak English, you would take him for an American.}{彼が英語を話すのを聞いたら，アメリカ人だと思うでしょう。}
+\重要例文登録{中3}{前}{14}{100 years ago, no one would have believed that phones smaller than their hands would be invented.}{100年前なら，自分の手より小さい電話が発明されるなど誰も考えなかっただろう。}
+\重要例文登録{中3}{前}{14}{A smart girl would not have done such a stupid thing.}{賢い女の子ならそんな馬鹿なことはしなかっただろう。}
+\重要例文登録{中3}{前}{14}{Why didn't you let me know that you were going to be late? You could have called me at work.}{どうして遅刻しそうだって教えてくれなかったの。職場に電話してくれてもよかったのに。}
+\重要例文登録{中3}{前}{14}{I couldn't have been happier then.}{私はその時最高に幸せでした。}
+\重要例文登録{中3}{前}{14}{I would appreciate it if you would answer my questions as soon as possible.}{私の質問にできるだけ早くお答えいただけるとありがたいです。}
+\重要例文登録{中3}{前}{14}{Peter is, as it were, a walking encyclopedia.}{ピーターはいわば歩く百科事典だ。}
+%第15週
+\重要例文登録{中3}{前}{15}{Were I in your place, I would never forgive her.}{もし私が君の立場だったら，決して彼女を許さないでしょう。}
+\重要例文登録{中3}{前}{15}{Had I known that she didn't feel well, I wouldn't have asked her out.}{彼女の体調が悪いって分かっていたら，デートには誘わなかったのに。}
+\重要例文登録{中3}{前}{15}{Should you have any further problems, please do not hesitate to call me.}{万一さらに問題がありましたら，ご遠慮なくお電話ください。}
+\重要例文登録{中3}{前}{15}{Were it to explode, the bomb would cause great damage to the environment.}{仮にその爆弾が爆発するとすれば，周囲に大きな被害をもたらすだろう。}
+\重要例文登録{中3}{前}{15}{How happy everyone would be if it were not for exams!}{試験がなかったら，皆どんなに嬉しいことだろう。}
+\重要例文登録{中3}{前}{15}{Were it not for typhoons and earthquakes, Japan would be a much more comfortable country to live in.}{台風と地震がなければ，日本はいまよりもずっと住みやすい国なのに。}
+\重要例文登録{中3}{前}{15}{If it had not been for your assistance, I would never have finished the work.}{あなたの援助がなかったら，私は絶対に仕事を終えられなかったでしょう。}
+\重要例文登録{中3}{前}{15}{The chairperson suggested that the meeting be extended.}{議長は会議を延長することを提案した。}
+\重要例文登録{中3}{前}{15}{It is important that Kevin should know every detail of the plan.}{ケビンが計画の一部始終を知ることが重要だ。}
+\重要例文登録{中3}{前}{15}{It is desirable that the problem be solved as soon as possible.}{問題がいち早く解決されるのが望ましい。}
+%第16週
+\重要例文登録{中3}{前}{16}{He can't possibly be my twin. We look nothing alike.}{彼が僕の双子の兄弟だなんてあり得ません。僕たち，全く似ていませんから。}
+\重要例文登録{中3}{前}{16}{She cannot have been here. She was in the hospital then.}{彼女がここにいたはずはありません。その時は病院にいたのですから。}
+\重要例文登録{中3}{前}{16}{You can't be too careful about what you say.}{発言には十分に注意しなさい。}
+\重要例文登録{中3}{前}{16}{I think Emma's still on vacation, but I could be wrong about that.}{エマはまだ休暇中だと思いますが，私が間違っているかもしれません。}
+\重要例文登録{中3}{前}{16}{Jack couldn't have been at the party. I would have noticed if he'd been there.}{ジャックがパーティにいたはずがありません。そこにいたら私は気づいていたはずですから。}
+\重要例文登録{中3}{前}{16}{An international marriage is not as rare as you might think.}{国際結婚は思ったほど珍しいものではない。}
+\重要例文登録{中3}{前}{16}{Something is wrong with my stomach. I might have eaten something bad.}{胃の調子がおかしい。何か悪いものを食べたのかも。}
+\重要例文登録{中3}{前}{16}{Jack may be very good at math, but he is hopeless at chemistry.}{ジャックは数学は得意だが，化学はまるでダメだ。}
+\重要例文登録{中3}{前}{16}{Sooner or later you will have to make up your mind, so you might as well do it now.}{いずれは決心しなくてはならないんだから，今決めた方がいいよ。}
+\重要例文登録{中3}{前}{16}{Something must have happened to Emily. I haven't heard from her for three weeks.}{エミリーに何かあったにちがいないよ。3週間も彼女から連絡がないんだ。}
+%第17週
+\重要例文登録{中3}{前}{17}{Water will freeze if left under 0 degrees.}{水は0度以下で放っておくと凍ります。}
+\重要例文登録{中3}{前}{17}{She would often lose her temper and shout at me.}{彼女はよくかっとなって私を怒鳴りつけたものでした。}
+\重要例文登録{中3}{前}{17}{I tried to persuade my father, but he wouldn't listen to me.}{私は父を説得しようとしたが，父はどうしても耳を貸そうとしなかった。}
+\重要例文登録{中3}{前}{17}{I would rather spend my day studying than go on a date with Dan.}{ダンとデートに行くくらいなら，勉強して一日を過ごしたい。}
+\重要例文登録{中3}{前}{17}{You should know better than to leave your child alone in your car.}{子どもを車の中に一人おいておくなんて愚かなことはすべきではない。}
+\重要例文登録{中3}{前}{17}{You should have been more careful about what you said.}{君は発言にはもっと注意すべきだったよ。}
+\重要例文登録{中3}{前}{17}{You shouldn't have done such a silly thing.}{そんな馬鹿なことはすべきではなかったのに。}
+\重要例文登録{中3}{前}{17}{I took my car to the garage a week ago, so it should be ready by now.}{車を1週間前に修理工場に持って行ったので，もうできているはずだ。}
+\重要例文登録{中3}{前}{17}{The train should have arrived ten minutes ago.}{その電車は10分前に到着しているはずなのだが。}
+\重要例文登録{中3}{前}{17}{If you should find any mistakes in my report, please let me know.}{万一私の報告書に間違いがありましたら，教えてください。}
+%第18週
+\重要例文登録{中3}{前}{18}{Back in the 20th century, people used to go to the community center to socialize.}{20世紀には，人々は社交をするために公民館に行っていた。}
+\重要例文登録{中3}{前}{18}{Now that Ted has gotten better, he ought to attend our meetings.}{テッドはもう元気になったのだから，私たちのミーティングには出席すべきだ。}
+\重要例文登録{中3}{前}{18}{He ought to have thought more about his future when he was younger.}{彼は若い頃に将来のことをもっと考えておくべきでした。}
+\重要例文登録{中3}{前}{18}{I love you, and you're everything to me. Need I say more?}{君を愛している。僕には君が全てだ。これ以上言う必要ある？}
+\重要例文登録{中3}{前}{18}{``I brought some coffee and cookies for you.'' ``Oh, you needn't have bothered, but thanks!''}{「コーヒーとクッキーを持ってきてあげたよ」「あら，そんなことしないでよかったのに。でもありがとう!」}
+\重要例文登録{中3}{前}{18}{How dare you call me a liar!}{よくも俺を嘘つきだなんて言えるな！}
+\重要例文登録{中3}{前}{18}{I did say that I might go to the party, but I'm sure I didn't say anything definite.}{たしかにパーティに行くかもしれないとは言ったけど，はっきりとしたことは何も言わなかったはずだよ。}
+\重要例文登録{中3}{前}{18}{I've got to go right now. I'll talk to you later.}{もう行かなくちゃ。あとで話そう。}
+\重要例文登録{中3}{前}{18}{Your brain needs oxygen to work properly, and so does every other part of your body.}{脳が正常に働くには酸素が必要であり，身体の他の部位全ても同様である。}
+\重要例文登録{中3}{前}{18}{``I don't want to go.'' ``Neither do I.''}{「帰りたくない」「私も」}
+%第19週
+\重要例文登録{中3}{前}{19}{A new cinema is being built in the downtown area.}{繁華街に新しい映画館が建設中である。}
+\重要例文登録{中3}{前}{19}{These dishes seem to have been washed already.}{これらの食器はもう洗ってあるようだ。}
+\重要例文登録{中3}{前}{19}{His chance of being admitted to the college is slim.}{彼がその大学に合格できる可能性は低い。}
+\重要例文登録{中3}{前}{19}{I was offered a chance to work on a big project.}{私は大きなプロジェクトで働く機会を与えられた。}
+\重要例文登録{中3}{前}{19}{The invention was made possible by his great effort.}{その発明は彼の多大な努力によって可能になった。}
+\重要例文登録{中3}{前}{19}{After a two-week trial, the man was found guilty of murder.}{2週間にわたる裁判の結果，男は殺人で有罪とされた。}
+\重要例文登録{中3}{前}{19}{Some students are forced to leave school due to bad grades.}{成績が悪いために退学させられる学生もいる。}
+\重要例文登録{中3}{前}{19}{You will be required to fill in an application form before the job interview.}{就職面接の前に応募用紙に記入するよう求められるでしょう。}
+\重要例文登録{中3}{前}{19}{In this country, people are not regarded as adults until the age of 20.}{この国では，人は20歳までは大人とみなされない。}
+\重要例文登録{中3}{前}{19}{I don't like to be reminded of my past mistakes.}{私は昔の過ちを思い出させられるのは嫌いだ。}
+%第20週
+\重要例文登録{中3}{前}{20}{The passage and the questions will be read aloud three times.}{文章と質問は3回音読されます。}
+\重要例文登録{中3}{前}{20}{I think these school rules should be done away with.}{これらの校則は廃止したほうがいいと思う。}
+\重要例文登録{中3}{前}{20}{I hate being taken advantage of.}{私は利用されるのは嫌だ。}
+\重要例文登録{中3}{前}{20}{She dreams of getting married to a rich man.}{彼女は金持ちの男と結婚することを夢見ている。}
+\重要例文登録{中3}{前}{20}{About half of our students are involved in volunteer activities.}{我々の学生の約半数がボランティア活動に従事している。}
+\重要例文登録{中3}{前}{20}{Many investors were amazed at the new technology.}{多くの投資家がその科学技術に驚嘆した。}
+\重要例文登録{中3}{前}{20}{The boys came home covered in mud.}{少年たちは泥だらけになって帰ってきた。}
+\重要例文登録{中3}{前}{20}{The young man was dressed in jeans and a T-shirt.}{その若い男はジーンズにTシャツを着ていた。}
+\重要例文登録{中3}{前}{20}{That teacher is known to give good grades to the students who sit in the front row.}{その先生は最前列に座っている生徒にいい成績を与えると知られている。}
+\重要例文登録{中3}{前}{20}{Anna Summer is known for her excellent taste in fashion.}{アンナ・サマーは素晴らしいファッションの趣味で知られている。}
+%第21週
+\重要例文登録{中3}{前}{21}{He sang in front of a big audience.}{彼は大勢の観客の前で歌った。}
+\重要例文登録{中3}{前}{21}{The police are still searching for the missing boy.}{警察はまだその行方不明の少年を探している。}
+\重要例文登録{中3}{前}{21}{There is another piece of evidence to support the theory.}{その理論を裏付けるもう1つの証拠があります。}
+\重要例文登録{中3}{前}{21}{The typhoon caused great damage to the rice fields.}{台風は水田に大きな被害を与えた。}
+\重要例文登録{中3}{前}{21}{Passengers are allowed to bring two pieces of baggage on the plane.}{乗客は機内に2つの手荷物を持ち込める。}
+\重要例文登録{中3}{前}{21}{Poetry is one of the oldest forms of art.}{詩は最も古くからある芸術の一つだ。}
+\重要例文登録{中3}{前}{21}{Private cars are the only means of transportation in this village.}{この村では自家用車が唯一の交通手段だ。}
+\重要例文登録{中3}{前}{21}{I've read hundreds of books in my life.}{私は生まれてから何百冊もの本を読みました。}
+\重要例文登録{中3}{前}{21}{I have to change trains three times to get to school.}{私は学校に行くまでに3回も電車を乗り換えなくてはならない。}
+\重要例文登録{中3}{前}{21}{You don't have to be an Einstein to solve this physics problem.}{この物理の問題を解くのにアインシュタインみたいになる必要はない。}
+%第22週
+\重要例文登録{中3}{前}{22}{Children are born with the ability to acquire language.}{子供は言語を習得する能力を持って生まれてくる。}
+\重要例文登録{中3}{前}{22}{You need to make up for your lack of experience with hard work.}{君は経験不足を努力で補う必要がある。}
+\重要例文登録{中3}{前}{22}{This sofa takes up too much room.}{このソファーは場所をとりすぎている。}
+\重要例文登録{中3}{前}{22}{The two countries are not so different in size.}{その2カ国は，大きさはそれほど違いません。}
+\重要例文登録{中3}{前}{22}{The results of the experiment were different from what he had expected.}{実験の結果は彼が予想していたのとは違った。}
+\重要例文登録{中3}{前}{22}{Write ten words that begin with the letter X.}{Xという文字で始まる語を10個書きなさい。}
+\重要例文登録{中3}{前}{22}{It's too good a story to be true.}{それは出来すぎた話だ。}
+\重要例文登録{中3}{前}{22}{After the crash, the injured were taken to the hospital.}{衝突事故の後，負傷者たちは病院に運ばれた。}
+\重要例文登録{中3}{前}{22}{Great leaders are people who make the impossible possible.}{優れた指導者とは，不可能なことを可能にする人たちだ。}
+\重要例文登録{中3}{前}{22}{He took me by the arm and led me up the stairs.}{彼は私の腕をつかんで階段の上へ連れて行った。}
+%中3-後期----------------------------------------------------------
+%第1週
+\重要例文登録{中3}{後}{1}{Mobile phones have made it possible to connect with anyone at any time.}{携帯電話によっていつ誰とでも繋がりをもてるようになった。}
+\重要例文登録{中3}{後}{1}{It's no wonder that the number of voters is decreasing every year.}{投票者の数が年々減っているのも当然だ。}
+\重要例文登録{中3}{後}{1}{It is doubtful whether staying up late studying will really help.}{夜更かしして勉強するのが本当に効果があるかどうか疑わしい。}
+\重要例文登録{中3}{後}{1}{It is still unclear whether Tom will accept our offer or not.}{トムが我々の申し出を受けるかどうかはまだ不明だ。}
+\重要例文登録{中3}{後}{1}{It would be best if you stopped smoking near gasoline.}{ガソリンのそばでは煙草を吸うのはやめた方がいい。}
+\重要例文登録{中3}{後}{1}{I'm sorry, but I don't think I can make it to your party tonight.}{ごめん，今夜は君のパーティに行けなさそうだよ。}
+\重要例文登録{中3}{後}{1}{That's it for today's lesson.}{今日の授業はこれでおしまいです。}
+\重要例文登録{中3}{後}{1}{It was Anne that ate all the cookies in the jar, not me.}{ビンのなかのクッキーを全部食べたのはアンです，私ではありません。}
+\重要例文登録{中3}{後}{1}{It was only recently that he could afford to buy such a nice car.}{彼がそんないい車を買えるようになったのはつい最近のことだ。}
+\重要例文登録{中3}{後}{1}{It was not until I came to Japan that I started to learn Japanese.}{私は日本に来て初めて日本語を勉強しはじめた。}
+%第2週
+\重要例文登録{中3}{後}{2}{After getting tickets to the concert, Jimmy was beside himself with excitement for a week.}{コンサートのチケットを手に入れてから，ジミーは1週間興奮して我を忘れていた。}
+\重要例文登録{中3}{後}{2}{One of the first signs of growing up is being able to decide for yourself where you want to live.}{大人になった最初のしるしの1つは，どこに住みたいかを自分で決められるということだ。}
+\重要例文登録{中3}{後}{2}{The gold medal in itself is not as important as the feeling of achievement.}{その達成感にくらべれば，金メダルそのものはさほど重要ではない。}
+\重要例文登録{中3}{後}{2}{I didn't know that your cat was that aggressive. Ouch!}{君の猫があんなに攻撃的だとは知らなかったよ。痛っ！}
+\重要例文登録{中3}{後}{2}{Those who love the game but can't play very well often become coaches.}{競技は好きだが上手くプレーできない人は監督になることが多い。}
+\重要例文登録{中3}{後}{2}{My parents are always telling me to do this or that. They are so bossy.}{私の両親はいつも私に色々なことをやれと命令する。ほんとうに偉そうだ。}
+\重要例文登録{中3}{後}{2}{In such a case, you need to leave class and stay in the nurse's office.}{そういう場合は，教室を出て保健室にいなくてはならない。}
+\重要例文登録{中3}{後}{2}{Academic skills, such as reading and writing, can now be learned online.}{読み書きなどの能力は，今ではインターネットで学ぶことができる。}
+\重要例文登録{中3}{後}{2}{The supermarket was designed in such a way that shoppers would get lost and spend more time in the store.}{そのスーパーは買い物客が迷子になって店内でより多くの時間を過ごすように設計されていた。}
+\重要例文登録{中3}{後}{2}{Although she is only 24 years old, she is an excellent lawyer and should be recognized as such.}{彼女はまだ24歳だが優秀な弁護士であり，そのように認識されるべきだ。}
+%第3週
+\重要例文登録{中3}{後}{3}{Some like to travel with friends, while others prefer to travel alone.}{友だちと旅行するのが好きな人もいれば，一方で一人旅の方がいいという人もいる。}
+\重要例文登録{中3}{後}{3}{Some kid in Russia invented a new kind of glue in his chemistry class.}{ロシアのある子供が化学の授業で新しい種類の糊を発明した。}
+\重要例文登録{中3}{後}{3}{At some time, you will have to choose to get married or not.}{君はいつかは結婚するか否かを決めなくてはならないでしょう。}
+\重要例文登録{中3}{後}{3}{In one way or another, Mike will become a successful chef.}{マイクはどのみちシェフになって成功するだろう。}
+\重要例文登録{中3}{後}{3}{Today most high school students don't read books other than their textbooks.}{今日ではたいていの高校生は教科書以外の本を読まない。}
+\重要例文登録{中3}{後}{3}{Students don't only learn from teachers. They also learn from each other.}{学生たちは教師から学ぶだけではない。学生どうしからも学ぶ。}
+\重要例文登録{中3}{後}{3}{If you have any common sense at all, you will never smoke a cigarette.}{多少なりとも常識があるのなら，煙草なんか絶対吸ってはいけない。}
+\重要例文登録{中3}{後}{3}{The baby wakes up every 3 hours.}{その赤ちゃんは3時間毎に目を覚ます。}
+\重要例文登録{中3}{後}{3}{Strangely, my twin has 100 friends, but I have none.}{おかしな話だが，私の双子の兄は友だちが100人いるのに，私には1人もいない。}
+\重要例文登録{中3}{後}{3}{How such a rude person could win an election is something of a mystery.}{そんな無礼な人間がどうして選挙に勝てるのかというのは，かなり謎だ。}
+%第4週
+\重要例文登録{中3}{後}{4}{He was wearing an old brown leather jacket.}{彼は茶色の古い革製のジャケットを着ていた。}
+\重要例文登録{中3}{後}{4}{The park is a fifteen-minute walk from here.}{その公園はここから歩いて15分のところにあります。}
+\重要例文登録{中3}{後}{4}{I have had a back problem for many years.}{私は昔から腰痛持ちです。}
+\重要例文登録{中3}{後}{4}{Every child is required to attend school until they reach a certain age.}{全ての子どもは，ある年齢に達するまで学校に通うことが義務付けられている。}
+\重要例文登録{中3}{後}{4}{The present condition of the fishing industry is unsustainable.}{漁業の現状は持続不可能な状態である。}
+\重要例文登録{中3}{後}{4}{The researcher is studying the ill effects of excessive gaming.}{その学者はゲームのしすぎによる悪影響を研究している。}
+\重要例文登録{中3}{後}{4}{The government has been aware of the existence of aliens since the 1950s.}{政府は1950年代からエイリアンの存在に気づいている。}
+\重要例文登録{中3}{後}{4}{Such behavior is typical of boys.}{そのような行動は男の子によく見られる。}
+\重要例文登録{中3}{後}{4}{The painting in the museum is similar to the original, but it's a fake.}{美術館のその絵は本物に似てはいるが，偽物だ。}
+\重要例文登録{中3}{後}{4}{Campfires are responsible for the loss of wide areas of forests.}{キャンプファイヤーは広大な森林の消失の原因となっている。}
+%第5週
+\重要例文登録{中3}{後}{5}{You will need a slightly higher score to enter that university.}{あの大学に入るためには，君はもう少し高得点が必要だろう。}
+\重要例文登録{中3}{後}{5}{He walked a long way before he realized that he had forgotten his umbrella.}{彼は遠くまで歩いてから傘を忘れてきたことに気づいた。}
+\重要例文登録{中3}{後}{5}{She works down the hall from my office, so I see her every day.}{彼女は，私のオフィスを出て廊下の先を行ったところで働いているので，毎日会っています。}
+\重要例文登録{中3}{後}{5}{Soccer is my favorite sport, but I occasionally watch baseball.}{私の一番好きなスポーツはサッカーですが，時々野球を見ます。}
+\重要例文登録{中3}{後}{5}{One of these days, humans will be able to visit other planets.}{近いうちに，人類は他の惑星に行けるようになるだろう。}
+\重要例文登録{中3}{後}{5}{They looked further and discovered that the door was covered with fingerprints.}{彼らはさらによく調べて，ドアに指紋が沢山ついていることを発見した。}
+\重要例文登録{中3}{後}{5}{She studied math so hard. Nevertheless, her best score was on the history test.}{彼女は数学をとても一生懸命勉強した。それにもかかわらず，歴史のテストの点が一番良かった。}
+\重要例文登録{中3}{後}{5}{I don't want to go fishing because it is boring. Besides, I'm allergic to fish.}{魚釣りには行きたくないよ。退屈だから。それに，僕は魚アレルギーなんだ。}
+\重要例文登録{中3}{後}{5}{She studies very hard. On the other hand, her sister scores well without studying.}{彼女はよく勉強する。一方で妹は勉強しないで高得点をとる。}
+\重要例文登録{中3}{後}{5}{Time alone can heal her broken heart.}{時間だけが彼女の傷心を癒やすことができる。}
+%第6週
+\重要例文登録{中3}{後}{6}{Japan opened itself to the world in the latter half of the 19th century.}{19世紀後半に日本は世界に対して門戸を開いた。}
+\重要例文登録{中3}{後}{6}{He only has as much knowledge about politics as a ten-year-old boy.}{政治については，彼は10歳の男の子と同程度の知識しかない。}
+\重要例文登録{中3}{後}{6}{Our earliest ancestors appeared on the Earth as recently as six million years ago.}{我々の最も初期の祖先が地球上に現れたのは，たかだか600万年前のことにすぎない。}
+\重要例文登録{中3}{後}{6}{When you go hiking, you need to bring water. Video games are not as important.}{ハイキングに行くときは，水を持ってくる必要がある。テレビゲームは水ほど重要ではない。}
+\重要例文登録{中3}{後}{6}{The company claims that the protein bar was as nutritious as any meal.}{その会社は，そのプロテイン・バーはどんな食事よりも栄養があったと主張している。}
+\重要例文登録{中3}{後}{6}{The number of students asking for help was larger than ever.}{助けを求める学生の数はかつてなく多かった。}
+\重要例文登録{中3}{後}{6}{All the ants in the world weigh about as much as all the human beings in the world.}{世界中のアリの総重量は，世界中の人間の総重量とだいたい同じです。}
+\重要例文登録{中3}{後}{6}{Her singing voice is exactly as beautiful as you said.}{彼女の歌声はまさに君が言っていたように美しいね。}
+\重要例文登録{中3}{後}{6}{Wally took the test again and got an even lower score.}{ウォーリーは追試を受けて，さらにいっそう低い点数をとった。}
+\重要例文登録{中3}{後}{6}{The hare can run 10 times as fast as the tortoise, but still lost the race.}{ウサギはカメの10倍の速さで走れるが，それでも競走に負けた。}
+%第7週
+\重要例文登録{中3}{後}{7}{Young people have been less and less interested in politics.}{若者はだんだん政治に興味を持たなくなってきている。}
+\重要例文登録{中3}{後}{7}{The harder you study physics, the more interesting you will find it.}{物理を勉強すればするほど面白くなる。}
+\重要例文登録{中3}{後}{7}{Richard is the taller of the two.}{二人のうちの背の高い方がリチャードです。}
+\重要例文登録{中3}{後}{7}{I had a lot of bad luck, but I am all the wiser for the experience.}{私はとても不運な目にあったが，その経験でかえって賢くなった。}
+\重要例文登録{中3}{後}{7}{Sometimes the elderly complain about the manners of the younger generation.}{お年寄りは若い世代の礼儀作法について不平を言うことがある。}
+\重要例文登録{中3}{後}{7}{Our products are superior in quality to any other.}{我が社の製品は，他のどれよりも品質が優れている。}
+\重要例文登録{中3}{後}{7}{This is the most delicious tuna sandwich that I've ever eaten.}{これは私がこれまで食べたなかで最も美味しいツナサンドだ。}
+\重要例文登録{中3}{後}{7}{I'm happiest when I'm with you.}{私はあなたといるときが一番幸せです。}
+\重要例文登録{中3}{後}{7}{The future of humankind is, at best, uncertain.}{人類の未来は，よく言っても不確かだ。}
+\重要例文登録{中3}{後}{7}{Luke wanted to make the most of the typhoon, so he shampooed his hair outside.}{ルークは台風を最大限活用しようと，外に出て髪をシャンプーした。}
+%第8週
+\重要例文登録{中3}{後}{8}{Driving a sports car in the city is no faster than riding a bicycle.}{都会でスポーツカーに乗っても，自転車を漕ぐのと変わらない速さだ。}
+\重要例文登録{中3}{後}{8}{Fortune telling is not any more reliable than just guessing.}{占いは，当てずっぽうと同じくらい信用できない。}
+\重要例文登録{中3}{後}{8}{Sam is no less polite in person than he is through email.}{サムは実際に会っても，メールでと同じくらい礼儀正しい。}
+\重要例文登録{中3}{後}{8}{No less than 8 million coloring books have been sold.}{800万冊もの塗り絵本が売られた。}
+\重要例文登録{中3}{後}{8}{He is no more a fool than you are.}{君が馬鹿ではないのと同じで，彼は馬鹿ではないのだ。}
+\重要例文登録{中3}{後}{8}{Stealing from the government is no less a crime than stealing from a convenience store is.}{政府から盗むのは，コンビニから盗むと同じで，犯罪である。}
+\重要例文登録{中3}{後}{8}{I know better than to carry that much cash in my wallet.}{私はそんなに沢山の現金を財布に入れて持ち歩くなんて馬鹿なことはしないよ。}
+\重要例文登録{中3}{後}{8}{To be honest, I'm not angry so much as just disappointed.}{正直に言って，私は怒っているというより，むしろ単に失望しているのです。}
+\重要例文登録{中3}{後}{8}{He played the entire game without so much as touching the ball.}{彼は終始ボールに触れることすらせずにその試合を戦った。}
+\重要例文登録{中3}{後}{8}{I can't afford a bicycle, much less a sports car.}{私には自転車を買うお金がない。ましてやスポーツカーなんて買えない。}
+%第9週
+\重要例文登録{中3}{後}{9}{I haven't quite finished my poem about doing laundry.}{私は洗濯についての詩をまだ完全には書き終えていない。}
+\重要例文登録{中3}{後}{9}{The police in no way believe the story about the UFO.}{警察はUFOについての話を全く信じていない。}
+\重要例文登録{中3}{後}{9}{One week is just not enough time to prepare for an entrance exam.}{入学試験の準備をするのに1週間ではとても足りない。}
+\重要例文登録{中3}{後}{9}{There is hardly any evidence to support his claim.}{彼の主張を裏付ける証拠はほとんどない。}
+\重要例文登録{中3}{後}{9}{Only recently have we found out about the dangers of sugar consumption.}{最近になってようやく糖分摂取の危険について分かった。}
+\重要例文登録{中3}{後}{9}{Hardly had I finished the painting when the cat jumped on it.}{私がペンキを塗り終わるやいなや猫がそこに飛び乗った。}
+\重要例文登録{中3}{後}{9}{No sooner had she turned off the light than she fell asleep.}{彼女は明かりを消すやいなや眠りに就いた。}
+\重要例文登録{中3}{後}{9}{I'm sorry, but that joke was anything but funny!}{悪いけどそのジョークは全く面白くなかったよ！}
+\重要例文登録{中3}{後}{9}{Lying to you is the last thing I would ever do.}{君に嘘をつくなんて絶対にしないよ。}
+\重要例文登録{中3}{後}{9}{We all imagine a world of peace, but there has never been a time that was free of war.}{我々は皆平和な世界を夢見るが，戦争のない時代などあったためしがない。}
+%第10週
+\重要例文登録{中3}{後}{10}{The house he bought had a secret room full of gold and silver.}{彼が買った家には，金や銀でいっぱいの秘密の部屋があった。}
+\重要例文登録{中3}{後}{10}{The shark he saw had a snorkel in its mouth.}{彼が見たサメは口にシュノーケルをくわえていた。}
+\重要例文登録{中3}{後}{10}{The house whose door is painted yellow is ours.}{ドアが黄色く塗られている家が私たちのです。}
+\重要例文登録{中3}{後}{10}{I tried the restaurant they were talking about, but the food was not so good.}{彼らが話題にしていたレストランに行ってみたが，食事はあまり美味しくなかった。}
+\重要例文登録{中3}{後}{10}{All you have to do to make your parents happy is to improve your grades.}{君の両親を喜ばせるには，成績を上げるだけでいいのだ。}
+\重要例文登録{中3}{後}{10}{You are leading 2-0, so all you need to do to win the game is to keep them from scoring.}{君たちは2対0で勝っているのだから，試合に勝つには相手に得点させなければいいのだ。}
+\重要例文登録{中3}{後}{10}{The street, which is famous for Christmas decorations, is called Pine Street.}{クリスマスの装飾で有名なその通りはパイン街という名である。}
+\重要例文登録{中3}{後}{10}{The chef, whom I had never met in my life, sent me a birthday card.}{そのシェフには会ったことがなかったのに，誕生カードを私に送ってきた。}
+\重要例文登録{中3}{後}{10}{She finally got a job as a secretary, which she is enjoying very much.}{彼女はついに秘書としての仕事に就き，それをとても楽しんでいる。}
+\重要例文登録{中3}{後}{10}{He baked me a cake for my birthday, which was the kindest thing he has ever done.}{彼は私の誕生日にケーキを焼いてくれたが，それは彼が今までにしてくれたなかで一番優しい行為だった。}
+%第11週
+\重要例文登録{中3}{後}{11}{It was a strange case in which the Spanish teacher was fired for not knowing Spanish.}{それはスペイン語の教師がスペイン語を知らなくて解雇されるという異例の事態だった。}
+\重要例文登録{中3}{後}{11}{The little girl followed the path, on which she met a talking wolf.}{少女は道を進み，その途中で言葉を話すオオカミに出会った。}
+\重要例文登録{中3}{後}{11}{Strangely, his match was scored by three judges, none of whom actually had boxing experience.}{奇妙なことに，彼の試合は3人の審判によって判定されたが，その中の誰もボクシングの実経験がなかった。}
+\重要例文登録{中3}{後}{11}{Tom may have missed the train, in which case we will have to wait for one hour.}{トムは電車に乗り遅れたかもしれない。その場合は私たちは1時間待たなくてはならない。}
+\重要例文登録{中3}{後}{11}{They offered survivors what little rice they had.}{彼らは生存者たちに持っていたなけなしの米をすべて提供した。}
+\重要例文登録{中3}{後}{11}{This next pitch is what we call a curve ball.}{次の球はいわゆるカーブです。}
+\重要例文登録{中3}{後}{11}{The novel is long, and what's more, it's boring.}{その小説は長いし，おまけにつまらない。}
+\重要例文登録{中3}{後}{11}{I'm sorry I'm late. The traffic was heavy, and what was worse, I couldn't find anywhere to park.}{遅れてごめんなさい。道が混んでいたし，おまけに駐車する場所が見つからなかったんです。}
+\重要例文登録{中3}{後}{11}{Love is to pets what water is to plants, but give your pets water too.}{ペットにとって愛情とは，植物にとっての水と同じです。でもペットにも水はあげてくださいね。}
+\重要例文登録{中3}{後}{11}{What with the long work hours and 10 cups of coffee a day, she is not getting enough sleep.}{長時間働いている上に1日10杯もコーヒーを飲んでいるので，彼女は十分な睡眠がとれていません。}
+%第12週
+\重要例文登録{中3}{後}{12}{The doctor who I believed was intelligent put a cast on the wrong leg.}{頭が良いと信じていたその医者は私の怪我をしていない方の脚にギブスをつけた。}
+\重要例文登録{中3}{後}{12}{Charles, who I remember was good at math in high school, now majors in French literature at college.}{チャールズは高校で数学が得意だったと記憶していますが，今では大学でフランス文学を専攻しています。}
+\重要例文登録{中3}{後}{12}{It was a terrible accident that none of us expected would ever happen.}{それは我々の誰も起こるとは全く予想していなかったひどい事故だった。}
+\重要例文登録{中3}{後}{12}{Do what you believe is right.}{自分が正しいと思うことをやりなさい。}
+\重要例文登録{中3}{後}{12}{Nobody would want to employ Tom, who everybody knows is dishonest.}{誰もトムのことなど雇おうとしないだろう。彼が不誠実な奴だということは皆知っているから。}
+\重要例文登録{中3}{後}{12}{He is the only person I know who can do this job.}{彼は私が知っている人でこの仕事ができる唯一の人だ。}
+\重要例文登録{中3}{後}{12}{I wonder if there is anything that is worth having that does not cost money.}{持つに値するものでお金がかからないものなどあるのだろうか。}
+\重要例文登録{中3}{後}{12}{It is not his intelligence but his effort that has made him a success in life.}{彼の出世をもたらしたのは頭の良さではなく努力である。}
+\重要例文登録{中3}{後}{12}{It was Charles Darwin who first proposed the theory of evolution by natural selection.}{自然淘汰による進化論を最初に提起したのはチャールズ・ダーウィンだった。}
+\重要例文登録{中3}{後}{12}{He proposed a crazy idea, which nobody else thought would ever be possible to carry out.}{彼はとんでもない考えを提案したが，他の誰もそれが実行可能だとは思わなかった。}
+%第13週
+\重要例文登録{中3}{後}{13}{I remember a strange case where twin brothers tried to cheat by taking turns running a marathon.}{双子の兄弟が交替でマラソンを走ってインチキをしようとした珍しい事例を覚えています。}
+\重要例文登録{中3}{後}{13}{College is where you are given the opportunity to expand your horizons.}{大学とは自分の視野を広げる機会を与えられる場所である。}
+\重要例文登録{中3}{後}{13}{He wanted to visit Japan, where judo was created.}{彼は柔道が生まれた日本に行ってみたいと思った。}
+\重要例文登録{中3}{後}{13}{I will never forget the day when my brother won the lottery.}{私は弟が宝くじに当たった日を決して忘れないだろう。}
+\重要例文登録{中3}{後}{13}{The history of the Americas changed greatly after 1492, when Christopher Columbus first arrived on the continent.}{南北アメリカの歴史は，クリストファー・コロンブスが初めてアメリカ大陸に到着した1492年以降，大きく変化した。}
+\重要例文登録{中3}{後}{13}{That's why I want you to come with me.}{だからあなたに一緒に来てもらいたいのです。}
+\重要例文登録{中3}{後}{13}{The reason why we lost the game was that it was snowing and our goal keeper couldn't see the ball.}{私たちが負けた理由は雪が降っていてゴールキーパーにボールが見えなかったからです。}
+\重要例文登録{中3}{後}{13}{Our next speaker is going to explain the way he improved his English test scores.}{次の話し手はどうやって英語の試験の点数を上げたかを話してくれます。}
+\重要例文登録{中3}{後}{13}{Things just never go the way you expect them to.}{物事は予想通りには決して進まないものだ。}
+\重要例文登録{中3}{後}{13}{The job will have been finished by the time he arrives.}{彼が到着するまでには仕事はもう終わっているでしょう。}
+%第14週
+\重要例文登録{中3}{後}{14}{I'll give a candy bar to whoever comes.}{来た人には誰でもキャンディバーをあげよう。}
+\重要例文登録{中3}{後}{14}{Whatever other people say, he always sticks to his opinions.}{他人が何を言おうと，彼はいつも自分の意見に固執する。}
+\重要例文登録{中3}{後}{14}{Come and see me whenever you like.}{好きなときにいつでも会いに来てください。}
+\重要例文登録{中3}{後}{14}{Mosquitoes appear wherever there are lakes or other wetlands.}{湖やその他の湿地があるところはどこでも蚊が現れる。}
+\重要例文登録{中3}{後}{14}{I want to have a house of my own, however small it is.}{どんなに小さくてもいいから，自分の家が欲しい。}
+\重要例文登録{中3}{後}{14}{No matter how hard he tried, he couldn't finish the marathon.}{どんなに頑張っても，彼はマラソンを完走することはできなかった。}
+\重要例文登録{中3}{後}{14}{This scarf is not the same color as I saw in the catalogue.}{このマフラーは私がカタログで見たのとは同じ色ではない。}
+\重要例文登録{中3}{後}{14}{As is often the case with kids, he had recovered by the time the doctor arrived.}{子供にはよくあることだが，彼は医者が現れる頃にはもう治っていた。}
+\重要例文登録{中3}{後}{14}{Sugar is more harmful than is commonly thought.}{砂糖は一般に思われているよりも有害である。}
+\重要例文登録{中3}{後}{14}{Summer is that season of the year in which many people enjoy beach parties and festivals.}{夏というのは1年のうちで多くの人がビーチでのパーティや祭りを楽しむ時期です。}
+%第15週
+\重要例文登録{中3}{後}{15}{``It won't be long before I finish the work,'' said Jack confidently.}{「もう間もなくその仕事を終えますよ」とジャックは自信たっぷりに言った。}
+\重要例文登録{中3}{後}{15}{Susan asked her husband who was coming to dinner that night.}{今晩は誰が夕食に来るの，とスーザンは夫に聞いた。}
+\重要例文登録{中3}{後}{15}{Ian asked our geography teacher if she had ever been to Antarctica.}{イアンは私たちの地理の先生に南極に行ったことがありますかと聞いた。}
+\重要例文登録{中3}{後}{15}{Kyoko asked the fortune teller when she would get married.}{京子は占い師に私はいつ結婚するのでしょうかと聞いた。}
+\重要例文登録{中3}{後}{15}{My tutor advised me to keep a diary in English.}{家庭教師の先生は私に英語で日記をつけるといいよと言ってくれた。}
+\重要例文登録{中3}{後}{15}{Steve said that he really wanted to get married but that his parents wouldn't let him.}{本当に結婚したいのに両親が許してくれないんだとスティーブは言った。}
+\重要例文登録{中3}{後}{15}{I told the post office clerk that I wanted to send that letter by express mail and asked her how much it would be.}{この手紙を速達で出したいのだけどいくらになりますか，と私は郵便局員に聞いた。}
+\重要例文登録{中3}{後}{15}{He asked me to take a seat and asked if I would like some coffee.}{お座りになってください。コーヒーはいかがですか，と彼は私に聞いた。}
+\重要例文登録{中3}{後}{15}{She said with a sigh that she wished Tom were there.}{ああ，トムがここにいてくれたらなあと彼女は言った。}
+\重要例文登録{中3}{後}{15}{Last night, Tom asked me to wake him up at six today.}{ママ，明日は6時に起こしてね，と昨晩トムは私に言いました。}
+%第16週
+\重要例文登録{中3}{後}{16}{If you say it was that good, I will go and see the movie on Saturday.}{君がそんなに良かったって言うなら，土曜日にその映画を観に行くよ。}
+\重要例文登録{中3}{後}{16}{He tried his best and failed to win a medal.}{彼は全力を尽くしたのにメダルを獲得できなかった。}
+\重要例文登録{中3}{後}{16}{One myth about geniuses is that they like to be alone all the time.}{天才についての神話の1つに，いつも一人でいたがるというものがある。}
+\重要例文登録{中3}{後}{16}{Our high school is unique in that it has a rice field for the students to learn how to grow rice.}{私たちの高校は，学生たちが稲の育て方を学ぶために田んぼがあるという点で独特です。}
+\重要例文登録{中3}{後}{16}{I did fairly well on the final exams, except that I failed math.}{期末試験の成績はかなり良かったよ。数学は落第したけどね。}
+\重要例文登録{中3}{後}{16}{The fact that Casey won a gold medal with only 3 years of training is amazing.}{ケーシーがわずか3年間のトレーニングで金メダルをとったという事実は驚くべきだ。}
+\重要例文登録{中3}{後}{16}{Recent studies find no evidence that brain-training games really make kids smarter.}{最近の研究では，脳トレゲームが実際に子どもを賢くするという証拠は見つかっていない。}
+\重要例文登録{中3}{後}{16}{You have to play as a team, whether you like each other or not.}{君たちはお互いのことを好きであろうがなかろうが，チームとしてプレーしなくてはならない。}
+\重要例文登録{中3}{後}{16}{Scientists still haven't found an answer to the question of why women outlive men.}{科学者は，何故女性が男性より長生きするのかという問題への答えをまだ見つけていない。}
+\重要例文登録{中3}{後}{16}{We usually drink water without thinking about where it comes from.}{私たちは普段それがどこから来ているのかを考えずに水を飲んでいる。}
+%第17週
+\重要例文登録{中3}{後}{17}{Once you start lying to people, you will soon be seen as a liar.}{いったん人に嘘をつきはじめると，すぐに嘘つきだとみなされるようになりますよ。}
+\重要例文登録{中3}{後}{17}{I can finally enjoy my day off now that all my exams are finished.}{もう試験が終わったので，やっと休みを楽しめます。}
+\重要例文登録{中3}{後}{17}{It's not that I don't trust you, but I have a rule against lending money to strangers.}{だからといって君を信用しないわけではなくて，知らない人にお金を貸さないようにと決めているんだよ。}
+\重要例文登録{中3}{後}{17}{Pamela washes her hands every hour for fear that she will get sick.}{パメラは病気にならないようにと1時間ごとに手を洗う。}
+\重要例文登録{中3}{後}{17}{Put your coffee away from your laptop in case the cat knocks it over.}{猫が倒すといけないので，コーヒーをノートパソコンから離して置きなさい。}
+\重要例文登録{中3}{後}{17}{You can't learn to ride a bike unless you practice.}{練習しなければ自転車に乗れるようにはなりません。}
+\重要例文登録{中3}{後}{17}{In a free country, you can do whatever you like as long as you don't hurt anyone.}{自由な国では，人を傷つけなければ何をやってもよい。}
+\重要例文登録{中3}{後}{17}{As far as I know, the pyramids were built by humans, not aliens.}{私の知る限りでは，ピラミッドは宇宙人ではなく人間によって作られた。}
+\重要例文登録{中3}{後}{17}{Given that penguins are native to the South Pole, I don't think we will see any on our trip to Alaska.}{ペンギンは南極地方に生息していることを考えれば，アラスカ旅行で私たちがペンギンを目にすることはないと思います。}
+\重要例文登録{中3}{後}{17}{Young as he is, he is already running a company.}{彼は若いが，すでに会社を経営している。}
+%第18週
+\重要例文登録{中3}{後}{18}{Don't judge a person by his or her appearance.}{人を見かけで判断してはいけない。}
+\重要例文登録{中3}{後}{18}{After studying with a tutor, his average scores increased by about 15 points.}{家庭教師をつけて勉強してから，彼の平均点は約15ポイント上がった。}
+\重要例文登録{中3}{後}{18}{Children tend to compete for their parents' attention.}{子どもたちは親の注目を引こうとして競い合う傾向がある。}
+\重要例文登録{中3}{後}{18}{Rick was blamed for ruining the wedding because his phone rang in the chapel.}{リックは教会で電話を鳴らして結婚式を台無しにしたとして非難を浴びた。}
+\重要例文登録{中3}{後}{18}{For all his efforts, he couldn't finish the work by the deadline.}{彼は努力したにもかかわらず，仕事を締め切りまでに終わらせることはできなかった。}
+\重要例文登録{中3}{後}{18}{Some people are unable to understand the concept of irony.}{皮肉という概念を理解できない人もいる。}
+\重要例文登録{中3}{後}{18}{A surf board is of no use on the Moon.}{サーフボードは月面では何の役にも立たない。}
+\重要例文登録{中3}{後}{18}{You can enjoy a variety of activities at the summer camp.}{夏のキャンプでは様々な活動を楽しむことができます。}
+\重要例文登録{中3}{後}{18}{Their love grew deeper with each passing day.}{彼らの愛は日を追うごとに深くなっていった。}
+\重要例文登録{中3}{後}{18}{This book will provide you with the necessary information.}{この本はあなたに必要な情報を供給するでしょう。}
+%第19週
+\重要例文登録{中3}{後}{19}{So what's behind this sudden change of policy?}{それで，こんな風に急に方針が変わった理由は何ですか。}
+\重要例文登録{中3}{後}{19}{People in the financial industry have to work under great pressure.}{金融業界の人たちは強いプレッシャーの中で働かなくてはならない。}
+\重要例文登録{中3}{後}{19}{My car was damaged beyond repair.}{私の車は修理不可能なほど損傷していた。}
+\重要例文登録{中3}{後}{19}{Nine out of ten people would find the movie interesting.}{10人のうち9人はその映画を面白いと感じるだろう。}
+\重要例文登録{中3}{後}{19}{He believes that life is all about getting rich and famous.}{彼は人生で一番大事なのはお金持ちになって有名になることだと考えている。}
+\重要例文登録{中3}{後}{19}{There was something odd about his behavior.}{彼の行動にはどこか変なところがあった。}
+\重要例文登録{中3}{後}{19}{Everyone but Terry failed the test. Congratulations Terry!}{テリー以外は皆テストに落ちた。おめでとうテリー！}
+\重要例文登録{中3}{後}{19}{He spent the evening doing his homework instead of going out.}{彼は外出せずに宿題をして夕方を過ごした。}
+\重要例文登録{中3}{後}{19}{Due to technical problems, your flight has been delayed.}{技術的な問題のため，お客様の便は遅延しています。}
+\重要例文登録{中3}{後}{19}{My grandfather's childhood toys are worth a fortune today.}{私の祖父の子供時代の玩具は今では大変な価値がある。}
+%第20週
+\重要例文登録{中3}{後}{20}{Dogs have lived with humans for centuries, but only in the last few decades have we begun to understand how intelligent they really are.}{犬は何百年にもわたって人間と暮らしてきたが，この数十年になってようやく我々は犬が実際にどれほど賢いのかを理解するようになった。}
+\重要例文登録{中3}{後}{20}{Here comes the bear. Quick! Hand me the camera.}{熊が来た。早く！カメラをよこして。}
+\重要例文登録{中3}{後}{20}{In the center of the cage was the gorilla playing the violin.}{檻の真ん中にはバイオリンを弾いているゴリラがいた。}
+\重要例文登録{中3}{後}{20}{The game he lost, but Wally was still congratulated for scoring 3 home runs.}{ウォーリーは試合には負けたけど，それでも3本のホームランを打ったことでおめでとうと言われた。}
+\重要例文登録{中3}{後}{20}{The panda is, in fact, not a species of bear.}{実はパンダは熊の一種ではない。}
+\重要例文登録{中3}{後}{20}{Your costume, as it is, might scare my dog.}{君の衣装は，そのままでは僕の犬は怖がってしまうよ。}
+\重要例文登録{中3}{後}{20}{Her dog is, in a sense, an important member of the family.}{彼女の犬は，ある意味では家族の大切な一員だ。}
+\重要例文登録{中3}{後}{20}{There are, I think, more than 50 moons orbiting the planet Jupiter.}{木星の周りを回っている衛星は50以上あると私は思います。}
+\重要例文登録{中3}{後}{20}{The Tokyo Olympics will be held in the year 2020.}{東京オリンピックは2020年に開かれます。}
+\重要例文登録{中3}{後}{20}{He will leave in five days, that is to say next Thursday.}{彼は5日後，つまり次の木曜日に出発します。}
+%第21週
+\重要例文登録{中3}{後}{21}{It was not until yesterday that I realized that I had made a mistake on my report.}{昨日になって初めて私はレポートで間違いを犯していたことに気付いた。}
+\重要例文登録{中3}{後}{21}{Not a single reporter believed that Donald would win the election and become president.}{ドナルドが選挙に勝って大統領になると信じていた報道記者は一人としていなかった。}
+\重要例文登録{中3}{後}{21}{These pants are much too big for me.}{このズボンは私にはあまりに大きすぎる。}
+\重要例文登録{中3}{後}{21}{Much to our surprise, the cat lived another 20 years.}{私たちが大変驚いたことに，その猫はさらに20年生きた。}
+\重要例文登録{中3}{後}{21}{How on earth did you lose your wallet while waterskiing?}{いったいどうして水上スキーをやっている最中に財布をなくしたんだ。}
+\重要例文登録{中3}{後}{21}{If interested, please fill out this form, and we will send you a copy of our new book.}{もし興味があったら，この用紙に記入してください。私たちの新刊を1冊お送りします。}
+\重要例文登録{中3}{後}{21}{Exercise is needed to achieve physical fitness, and study to achieve mental fitness.}{体力をつけるには運動が必要であり，脳の力をつけるには勉強が必要だ。}
+\重要例文登録{中3}{後}{21}{Looks like I'm going to get fired.}{どうやら私はクビになりそうだ。}
+\重要例文登録{中3}{後}{21}{From an early age, we are taught to think, act, and speak a certain way.}{幼い時から我々はある種の仕方で考え，行動し，話すように教えられる。}
+\重要例文登録{中3}{後}{21}{A baby the size of a thumb was born to the old couple.}{その老夫婦に親指ほどの大きさの赤ん坊が生まれた。}
