@@ -1,17 +1,18 @@
 \NeedsTeXFormat{pLaTeX2e}
-\ProvidesPackage{database}[2026/12/18, ver.1.0.0]
+\ProvidesPackage{database}[2026/12/20, ver.1.0.1]
 
 % 定義=============================================================
-% 単元-------------------------------------------------------------
-\newcommand{\tangen@norm@term}[2]{%
-  \edef#2{#1}%
-  \ifdefstring{#2}{前期}{\def#2{前}}{}%
-  \ifdefstring{#2}{後期}{\def#2{後}}{}%
+\newcommand{\norm@term}[2]{%
+  \edef\norm@term@in{#2}%
+  \ifdefstring{\norm@term@in}{前期}{\def#1{前}}{%
+  \ifdefstring{\norm@term@in}{後期}{\def#1{後}}{%
+    \let#1\norm@term@in
+  }}%
 }
-
+% 単元-------------------------------------------------------------
 % \単元登録{学年}{期}{週}{単元名}
 \newcommand{\単元登録}[4]{%
-  \tangen@norm@term{#2}{\tangen@tmp@term}%
+  \norm@term{\tangen@tmp@term}{#2}%
   \csedef{tangen@#1@\tangen@tmp@term @#3}{\unexpanded{#4}}%
 }
 
@@ -26,7 +27,7 @@
 
 \newcommand{\単元出力}[1]{%
   \setkeys{tangenout}{#1}%
-  \tangen@norm@term{\tangen@term}{\tangen@tmp@term}%
+  \norm@term{\tangen@tmp@term}{\tangen@term}%
   \ifcsdef{tangen@\tangen@grade @\tangen@tmp@term @\tangen@week}{%
     \csuse{tangen@\tangen@grade @\tangen@tmp@term @\tangen@week}%
   }{%
@@ -46,27 +47,36 @@
   \def\tango@boolval{#2}%
   \ifdefstring{\tango@boolval}{on}{\csname #1true\endcsname}{%
   \ifdefstring{\tango@boolval}{true}{\csname #1true\endcsname}{%
-  \ifdefstring{\tango@boolval}{あり}{\csname #1true\endcsname}{%
+  \ifdefstring{\tango@boolval}{有効}{\csname #1true\endcsname}{%
     \csname #1false\endcsname
   }}}%
 }
 
+\newcommand{\tango@norm@term}[2]{%
+  \def\tango@tmp@term{#2}%
+  \ifdefstring{\tango@tmp@term}{前期}{\def#1{前}}{%
+  \ifdefstring{\tango@tmp@term}{後期}{\def#1{後}}{%
+    \let#1\tango@tmp@term
+  }}%
+}
+
 % \単語登録(*){学年}{期}{週}{出典}{英語}{意味}
 \NewDocumentCommand{\単語登録}{ s m m m m m m }{%
-  \ifcsname tango@cnt@#2@#3@#4\endcsname
-    \expandafter\advance\csname tango@cnt@#2@#3@#4\endcsname 1\relax
+  \norm@term{\tango@regterm}{#3}%
+  \ifcsname tango@cnt@#2@\tango@regterm @#4\endcsname
+    \expandafter\advance\csname tango@cnt@#2@\tango@regterm @#4\endcsname 1\relax
   \else
-    \expandafter\newcount\csname tango@cnt@#2@#3@#4\endcsname
-    \csname tango@cnt@#2@#3@#4\endcsname=1\relax
+    \expandafter\newcount\csname tango@cnt@#2@\tango@regterm @#4\endcsname
+    \csname tango@cnt@#2@\tango@regterm @#4\endcsname=1\relax
   \fi
-  \edef\tango@currentnum{\the\csname tango@cnt@#2@#3@#4\endcsname}%
-  \csdef{tango@src@#2@#3@#4@\tango@currentnum}{#5}%
-  \csdef{tango@en@#2@#3@#4@\tango@currentnum}{#6}%
-  \csdef{tango@ja@#2@#3@#4@\tango@currentnum}{#7}%
+  \edef\tango@currentnum{\the\csname tango@cnt@#2@\tango@regterm @#4\endcsname}%
+  \csdef{tango@src@#2@\tango@regterm @#4@\tango@currentnum}{#5}%
+  \csdef{tango@en@#2@\tango@regterm @#4@\tango@currentnum}{#6}%
+  \csdef{tango@ja@#2@\tango@regterm @#4@\tango@currentnum}{#7}%
   \IfBooleanTF{#1}{%
-    \csdef{tango@req@#2@#3@#4@\tango@currentnum}{1}%
+    \csdef{tango@req@#2@\tango@regterm @#4@\tango@currentnum}{1}%
   }{%
-    \csdef{tango@req@#2@#3@#4@\tango@currentnum}{0}%
+    \csdef{tango@req@#2@\tango@regterm @#4@\tango@currentnum}{0}%
   }%
 }
 
@@ -197,6 +207,7 @@
 
 \newcommand{\単語セット作成}[1]{%
   \setkeys{tangoset}{#1}%
+  \norm@term{\tango@setterm}{\tango@setterm}%
   \ifnum\tango@setseed=0\relax\else
     \juyou@rng@state=\tango@setseed\relax
   \fi
@@ -330,21 +341,21 @@
 
 % \重要例文登録{学年}{期}{週}{英語文}{日本語文}
 \newcommand{\重要例文登録}[5]{%
-  \ifcsname juyou@cnt@#1@#2@#3\endcsname
-    \expandafter\advance\csname juyou@cnt@#1@#2@#3\endcsname 1\relax
+  \norm@term{\juyou@regterm}{#2}%
+  \ifcsname juyou@cnt@#1@\juyou@regterm @#3\endcsname
+    \expandafter\advance\csname juyou@cnt@#1@\juyou@regterm @#3\endcsname 1\relax
   \else
-    \expandafter\newcount\csname juyou@cnt@#1@#2@#3\endcsname
-    \csname juyou@cnt@#1@#2@#3\endcsname=1\relax
+    \expandafter\newcount\csname juyou@cnt@#1@\juyou@regterm @#3\endcsname
+    \csname juyou@cnt@#1@\juyou@regterm @#3\endcsname=1\relax
   \fi
-  \edef\juyou@currentnum{\the\csname juyou@cnt@#1@#2@#3\endcsname}%
-  \csdef{juyou@en@#1@#2@#3@\juyou@currentnum}{#4}%
-  \csdef{juyou@ja@#1@#2@#3@\juyou@currentnum}{#5}%
-  \def\juyou@termshort{#2}%
-  \def\juyou@termfull{#2}%
-  \ifdefstring{\juyou@termshort}{後}{\def\juyou@termfull{後期}}{}%
-  \ifdefstring{\juyou@termshort}{前}{\def\juyou@termfull{前期}}{}%
-  \csedef{juyou@termshort@#1@#2@#3@\juyou@currentnum}{#2}%
-  \csedef{juyou@termfull@#1@#2@#3@\juyou@currentnum}{\juyou@termfull}%
+  \edef\juyou@currentnum{\the\csname juyou@cnt@#1@\juyou@regterm @#3\endcsname}%
+  \csdef{juyou@en@#1@\juyou@regterm @#3@\juyou@currentnum}{#4}%
+  \csdef{juyou@ja@#1@\juyou@regterm @#3@\juyou@currentnum}{#5}%
+  \def\juyou@termfull{\juyou@regterm}%
+  \ifdefstring{\juyou@regterm}{後}{\def\juyou@termfull{後期}}{}%
+  \ifdefstring{\juyou@regterm}{前}{\def\juyou@termfull{前期}}{}%
+  \csedef{juyou@termshort@#1@\juyou@regterm @#3@\juyou@currentnum}{\juyou@regterm}%
+  \csedef{juyou@termfull@#1@\juyou@regterm @#3@\juyou@currentnum}{\juyou@termfull}%
 }
 
 % 出典
@@ -409,6 +420,7 @@
 
 \newcommand{\重要例文セット作成}[1]{%
   \setkeys{juyouset}{#1}%
+  \norm@term{\juyou@setterm}{\juyou@setterm}%
   \ifnum\juyou@setseed=0\relax\else
     \pgfmathsetseed{\juyou@setseed}%
   \fi
@@ -545,6 +557,7 @@
 \newcommand{\重要例文出力}[2][]{%
   \setkeys{juyouout}{#1}%
   \setkeys{juyouitem}{#2}%
+  \norm@term{\juyou@item@term}{\juyou@item@term}%
   \ifdefempty{\juyou@item@num}{%
     % num 未指定：その週の全件を登録順に連続出力
     \ifcsname juyou@cnt@\juyou@item@grade @\juyou@item@term @\juyou@item@week\endcsname
