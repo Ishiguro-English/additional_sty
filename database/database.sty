@@ -323,16 +323,18 @@
   \pgfmathsetseed{\the\juyou@rng@state}%
 }
 
-% 1〜#1 の整数乱数を #2 に代入（LCG）
+% 1〜#1 の整数乱数を #2 に代入
 \newcommand{\juyou@rand}[2]{%
   \juyou@rng@tmp=\juyou@rng@state
   \multiply\juyou@rng@tmp 1103\relax
   \advance\juyou@rng@tmp 12345\relax
-  \ifnum\juyou@rng@tmp<0 \juyou@rng@tmp=-\juyou@rng@tmp\fi
+  \ifnum\juyou@rng@tmp<0
+    \juyou@rng@tmp=-\juyou@rng@tmp
+  \fi
   \juyou@rng@state=\juyou@rng@tmp
   \divide\juyou@rng@tmp 32768\relax
   \multiply\juyou@rng@tmp 32768\relax
-  \advance\juyou@rng@state -\juyou@rng@tmp
+  \global\advance\juyou@rng@state -\juyou@rng@tmp
   \juyou@rng@tmp=\juyou@rng@state
   \divide\juyou@rng@tmp #1\relax
   \multiply\juyou@rng@tmp #1\relax
