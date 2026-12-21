@@ -312,6 +312,7 @@
 \def\番号付け@temp{\hIrohaKata}\ifx\番号付け変更@引数\番号付け@temp\@enumerateのラベル形式定義{#1}{#2}{\protect}\else
 \def\番号付け@temp{\IrohaKakkoHira}\ifx\番号付け変更@引数\番号付け@temp\@enumerateのラベル形式定義{#1}{#2}{\protect}\else
 \def\番号付け@temp{\IrohaKakkoKata}\ifx\番号付け変更@引数\番号付け@temp\@enumerateのラベル形式定義{#1}{#2}{\protect}\else
+\def\番号付け@temp{\Opt}\ifx\番号付け変更@引数\番号付け@temp\@enumerateのラベル形式定義{#1}{#2}{\protect}\else
 \def\番号付け@temp{\Maru}\ifx\番号付け変更@引数\番号付け@temp\@enumerateのラベル形式定義{#1}{#2}{\protect}\else
 \def\番号付け@temp{\KuroMaru}\ifx\番号付け変更@引数\番号付け@temp\@enumerateのラベル形式定義{#1}{#2}{\protect}\else
 \def\番号付け@temp{\Kaku}\ifx\番号付け変更@引数\番号付け@temp\@enumerateのラベル形式定義{#1}{#2}{\protect}\else
@@ -600,7 +601,7 @@
     }% end of else 3
   }% end of else 2
 }% end of else 1
-\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi
+\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi
 }% end of \newcommand
 
 \newcommand{\ajStar}[1]{＊}%
@@ -613,11 +614,13 @@
 \newcommand{\ajIrohaKakkoKata}[1]{\単発IrohaKakkoKata{#1}}%
 \let\irohakakkokata\ajIrohaKakkoKata
 \let\opt\ajIrohaKakkoKata
+\newcommand{\Opt}[1]{\opt{\arabic{#1}}}%
 %\newcommand{\IrohaKakkoKata}[1]{\ajIrohaKakkoKata{\arabic{#1}}}%
 \let\@ajIrohaKakkoKata\ajIrohaKakkoKata%
 \DeclareRobustCommand{\ajIrohaKakkoKata}[1]{\@newajMacro{\@ajIrohaKakkoKata}{#1}}%
 %\解答選択肢の見出し強調対応{\IrohaKakkoKata}{\gbfamily\IrohaKakkoKata}%
 \newenvironment{irohakakkokataenu}{\begin{enumerate}\全番号付け変更{\ajIrohaKakkoKata}}{\end{enumerate}}%
+\newenvironment{optenu}{\begin{enumerate}\全番号付け変更{\ajIrohaKakkoKata}}{\end{enumerate}}%
 %---
 \newcommand{\shikakukakko}[1]{\mbox{□\ajKakko{#1}}}%
 \newcommand{\Shikakukakko}[1]{\shikakukakko{\arabic{#1}}}%
