@@ -1,0 +1,85 @@
+\NeedsTeXFormat{pLaTeX2e}%
+\ProvidesPackage{講習1}[2026/12/42, ver.1.0.0]%
+
+\usepackage{構文}
+
+\cfoot{\footnotesize −\arabic{page}−}%
+\let\Fbox=\fbox
+\renewcommand{\fbox}[1]{\fboxsep=1pt\Fbox{\vphantom{\raisebox{.25zw}{b}p}\,#1\,}}
+\newcommand{\パート}[1]{\hfill{\rm\large\raisebox{.1zw}{\gt{\品詞{#1}\hphantom{l}}}}}
+\def\別解#1{\br{.3}{\small\見出しぶら下げ{\raisebox{-.07zw}{\bekkai}\ \:}{#1}}}
+
+\def\@koushi@mode{koushi}
+\def\@koushi@startday{}
+
+\def\@koushi@parse#1日目#2\relax{%
+  \def\@koushi@rem{#2}%
+  \ifx\@koushi@rem\@empty\else\edef\@koushi@startday{#1}\fi
+}
+
+\DeclareOption{講師用}{\def\@koushi@mode{koushi}}
+\DeclareOption{生徒用}{\def\@koushi@mode{seito}}
+\DeclareOption*{%
+  \edef\@koushi@opt{\CurrentOption}%
+  \expandafter\@koushi@parse\@koushi@opt 日目\relax
+}
+\ProcessOptions\relax
+
+\newcommand{\@koushi@applystartday}{%
+  \ifx\@koushi@startday\@empty\else
+    \setcounter{section}{\numexpr\@koushi@startday-1\relax}%
+  \fi
+}
+\@koushi@applystartday
+\AtBeginDocument{\@koushi@applystartday}
+
+\newcounter{subsec}
+\newcounter{subsubsec}
+
+\def\@koushi@str@koushi{koushi}
+\ifx\@koushi@mode\@koushi@str@koushi
+  \基調色{green!70!black}
+  \let\団子タイトル\@dangotitle
+  \newcommand{\notsection}[1]{~\br{-.5}\網掛け見出し[DarkSlateGrey]{#1}\br{.5}}
+  \renewcommand{\section}[2][\thesection]{%
+    \stepcounter{section}\newpage\subcirclestitle[green!55!black!80!blue]{\単発tetsuarabic{#1}日目}{#2}\br{.3}%
+    \setcounter{subsec}{0}\setcounter{subsubsec}{0}%
+  }
+  \renewcommand{\subsection}[2][\value{subsection}]{%
+    \setcounter{subsec}{#1}\setcounter{numtitlebangou}{#1}\setcounter{subsubsec}{0}%
+    \br1\下n行からは始めない4\numtitle[Firebrick4]{#2}\br{.1}%
+  }
+  \renewcommand{\subsubsection}[2][\thesubsec.\thesubsubsec]{%
+    \下n行からは始めない{2.5}\stepcounter{subsubsec}\br{.75}\noindent\begin{tikzpicture}%
+      \coordinate (rightedge) at (\textwidth,0);%
+      \node[color=DarkSeaGreen4,draw,fill,text=white,rounded corners,inner sep=.35em,anchor=west] (secnumbox) at (0,0) {\mbox{\large\bfseries\,#1\,}};%
+      \draw[color=DarkSeaGreen4,line width=2pt,-{Circle[length=4pt]}] (secnumbox) -- (rightedge);%
+      \node[fill=white,text=black,anchor=west] (titlebox) at (4.3em,0) {\mbox{\large\sffamily#2}};%
+    \end{tikzpicture}\stepcounter{subsubsection}\br0%
+  }
+  \def\blank#1{\点線{\makebox[\widthof{\vphantom{#1}\scalebox{1.8}[1]{#1}}][c]{\textcolor{red!85!black}{\gt[5]{#1}}}}}
+  \newenvironment{文構造}{\br{-.5}\begin{kcolorbox6}{\YOzMouhitsuKaisho{\textcolor{black}{文構造}}}[OrangeRed4]}{\end{kcolorbox6}\br{-1}}
+\else
+  \let\団子タイトル\@@dangotitle
+  \newcommand{\notsection}[1]{~\br{-.5}\網掛け見出し{#1}\br{.5}}
+  \renewcommand{\section}[2][\thesection]{%
+    \stepcounter{section}\newpage\subcirclestitle{\単発tetsuarabic{#1}日目}{#2}\br{.3}%
+    \setcounter{subsec}{0}\setcounter{subsubsec}{0}%
+  }
+  \renewcommand{\subsection}[2][\value{subsection}]{%
+    \setcounter{subsec}{#1}\setcounter{numtitlebangou}{#1}\setcounter{subsubsec}{0}%
+    \br1\下n行からは始めない4\numtitle{#2}\br{.1}%
+  }
+  \renewcommand{\subsubsection}[2][\thesubsec.\thesubsubsec]{%
+    \下n行からは始めない{2.5}\stepcounter{subsubsec}\br{.75}\noindent\begin{tikzpicture}%
+      \coordinate (rightedge) at (\textwidth,0);%
+      \node[color=gray,draw,fill,text=white,rounded corners,inner sep=.35em,anchor=west] (secnumbox) at (0,0) {\mbox{\large\bfseries\,#1\,}};%
+      \draw[color=gray,line width=2pt,-{Circle[length=4pt]}] (secnumbox) -- (rightedge);%
+      \node[fill=white,text=black,anchor=west] (titlebox) at (4.3em,0) {\mbox{\large\sffamily#2}};%
+    \end{tikzpicture}\stepcounter{subsubsection}\br0%
+  }
+  \def\blank#1{\点線{\vphantom{#1}\hphantom{\scalebox{1.8}[1]{#1}}}}
+  \newenvironment{文構造}{\br{-.5}\begin{kcolorbox6}{\YOzMouhitsuKaisho{文構造}}[black]}{\end{kcolorbox6}\br{-1}}
+\fi
+
+\endinput
