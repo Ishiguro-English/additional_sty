@@ -2,6 +2,41 @@
 \ProvidesPackage{デザイン}[2026/11/15, ver.1.0.1]
 
 % デザイン=============================================
+% \五角形チャート{}{}{}{}{}----------------------------
+\newcommand{\@pentLabelI}{}
+\newcommand{\@pentLabelII}{}
+\newcommand{\@pentLabelIII}{}
+\newcommand{\@pentLabelIV}{}
+\newcommand{\@pentLabelV}{}
+\newcommand{\五角形チャート項目}[5]{%
+  \gdef\@pentLabelI{#1}%
+  \gdef\@pentLabelII{#2}%
+  \gdef\@pentLabelIII{#3}%
+  \gdef\@pentLabelIV{#4}%
+  \gdef\@pentLabelV{#5}%
+}
+\newcommand{\五角形チャート}[5]{%
+  \begin{tikzpicture}[scale=0.42]
+    % 1〜5の破線グリッド
+    \foreach \r in {1,2,3,4,5} {
+      \draw[dash pattern=on 1.5pt off 1.5pt, black!80]
+        (90:\r) -- (18:\r) -- (-54:\r) -- (-126:\r) -- (162:\r) -- cycle;
+    }
+    % データの領域
+    \filldraw[fill=gray, fill opacity=0.4, draw=black, semithick]
+      (90:#1) -- (18:#2) -- (-54:#3) -- (-126:#4) -- (162:#5) -- cycle;
+    % 5本の軸
+    \foreach \angle in {90,18,-54,-126,162} {
+      \draw[-latex, thin] (0,0) -- (\angle:5);
+    }
+    % ラベル配置
+    \node[above]       at (90:5)   {\@pentLabelI};
+    \node[right]       at (18:5)   {\@pentLabelII};
+    \node[below right] at (-54:5)  {\@pentLabelIII};
+    \node[below left]  at (-126:5) {\@pentLabelIV};
+    \node[left]        at (162:5)  {\@pentLabelV};
+  \end{tikzpicture}%
+}
 % 点線囲み---------------------------------------------
 %\newenvironment{点線囲み}{%
 %\par\br{-.5}
