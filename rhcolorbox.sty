@@ -2,7 +2,7 @@
 %% 前提（プリアンブルで読み込み済みとする）: tikz, xcolor[svgnames]
 %% 前提（定義済みとする）: \gtfamily(角ゴW3), \bgtfamily(角ゴW6), \plfamily(palatino)
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{rhcolorbox}[2026/12/25 v1.3 Ryumei Hugh Colorbox]
+\ProvidesPackage{rhcolorbox}[2026/12/25 v1.7 Ryumei Hugh Colorbox]
 
 %% ---- 段落下げ・カウンタ・寸法 ----
 \providecommand{\段落下げ}{\parindent=1zw}
@@ -569,5 +569,427 @@
       \pgftext[base,left,at=\rhcb@pt{8bp}{0bp}]{\usebox\rhcb@box}
     \end{pgfpicture}}%
   \addvspace{8bp}}
+
+%% =====================================================
+%% \rhboxM{title}[color]   全幅・折り返しリボン
+%% =====================================================
+\def\rhboxM#1{\def\rhcb@title{#1}%
+  \@ifnextchar[{\rhcb@M}{\rhcb@M[red!70!black]}}
+\def\rhcb@M[#1]{%
+  \par\addvspace{10bp}%
+  \colorlet{rhc}{#1}%
+  \rhcb@measure{\Large\sffamily\bgtfamily\color{white}\rhcb@title}%
+  \rhcb@W=\dimexpr\linewidth-5bp\relax
+  \noindent\hbox to\linewidth{%
+    \begin{pgfpicture}
+      \pgfsetbaseline{0pt}
+      \rhcb@re{0bp}{-12bp}{\linewidth}{30bp}\pgfusepath{use as bounding box}
+      % 両端の尾
+      \def\rhcb@tails{%
+        \rhcb@mv{0bp}{-7bp}\rhcb@ln{34bp}{-7bp}\rhcb@ln{34bp}{23bp}
+        \rhcb@ln{0bp}{23bp}\rhcb@ln{10bp}{8bp}\pgfpathclose
+        \rhcb@mv{\rhcb@W}{-7bp}\rhcb@ln{\rhcb@W-34bp}{-7bp}\rhcb@ln{\rhcb@W-34bp}{23bp}
+        \rhcb@ln{\rhcb@W}{23bp}\rhcb@ln{\rhcb@W-10bp}{8bp}\pgfpathclose}%
+      \rhcb@drop{\rhcb@tails}
+      \rhcb@tails\rhcb@fill{rhc!75!white}
+      % 折り返し
+      \rhcb@mv{22bp}{0bp}\rhcb@ln{34bp}{0bp}\rhcb@ln{34bp}{-7bp}\pgfpathclose
+      \rhcb@mv{\rhcb@W-22bp}{0bp}\rhcb@ln{\rhcb@W-34bp}{0bp}
+      \rhcb@ln{\rhcb@W-34bp}{-7bp}\pgfpathclose
+      \rhcb@fill{rhc!50!black}
+      % 中央の帯
+      \def\rhcb@band{\rhcb@re{22bp}{0bp}{\rhcb@W-22bp}{30bp}}%
+      \rhcb@drop{\rhcb@band}
+      \rhcb@band\rhcb@fill{rhc}
+      \begin{pgfscope}
+        \rhcb@mv{22bp}{3bp}\rhcb@ln{\rhcb@W-22bp}{3bp}
+        \rhcb@mv{22bp}{27bp}\rhcb@ln{\rhcb@W-22bp}{27bp}
+        \pgfsetstrokecolor{white}\pgfsetlinewidth{.6bp}\pgfusepath{stroke}
+      \end{pgfscope}
+      % 題名と左右の菱形
+      \def\rhcb@dia##1{%
+        \rhcb@mv{##1-4bp}{15bp}\rhcb@ln{##1}{19bp}\rhcb@ln{##1+4bp}{15bp}
+        \rhcb@ln{##1}{11bp}\pgfpathclose\rhcb@fill{white}}%
+      \rhcb@dia{.5\rhcb@W-.5\rhcb@wd-14bp}
+      \rhcb@dia{.5\rhcb@W+.5\rhcb@wd+14bp}
+      \pgftext[base,at=\rhcb@pt{.5\rhcb@W}{10bp}]{\usebox\rhcb@box}
+    \end{pgfpicture}\hss}%
+  \par\addvspace{10bp}}
+
+%% =====================================================
+%% \rhboxN{title}[color]   全幅・斜めカットの講番号
+%% =====================================================
+\def\rhboxN#1{\def\rhcb@title{#1}%
+  \@ifnextchar[{\rhcb@N}{\rhcb@N[blue!60!black]}}
+\def\rhcb@N[#1]{%
+  \refstepcounter{rhboxAbangou}%
+  \par\addvspace{10bp}%
+  \colorlet{rhc}{#1}%
+  \rhcb@W=\dimexpr\linewidth-5bp\relax
+  \noindent\hbox to\linewidth{%
+    \begin{pgfpicture}
+      \pgfsetbaseline{0pt}
+      \rhcb@re{0bp}{-6bp}{\linewidth}{34bp}\pgfusepath{use as bounding box}
+      \rhcb@fade{rhc!22!white}{70bp}{0bp}{\rhcb@W}{24bp}
+      \rhcb@re{58bp}{-2.5bp}{\rhcb@W}{0bp}\rhcb@fill{rhc}
+      \rhcb@fade{rhc!60!white}{58bp}{-5.5bp}{\rhcb@W}{-4.3bp}
+      \def\rhcb@block{%
+        \rhcb@mv{0bp}{-2.5bp}\rhcb@ln{50bp}{-2.5bp}\rhcb@ln{64bp}{34bp}
+        \rhcb@ln{0bp}{34bp}\pgfpathclose}%
+      \def\rhcb@slash##1##2{%
+        \rhcb@mv{##1}{-2.5bp}\rhcb@ln{##1+##2}{-2.5bp}
+        \rhcb@ln{##1+##2+14bp}{34bp}\rhcb@ln{##1+14bp}{34bp}\pgfpathclose}%
+      \def\rhcb@shape{\rhcb@block\rhcb@slash{54bp}{6bp}\rhcb@slash{64bp}{2.5bp}}%
+      \rhcb@drop{\rhcb@shape}
+      \rhcb@block\rhcb@fill{rhc}
+      \rhcb@slash{54bp}{6bp}\rhcb@fill{rhc!60!white}
+      \rhcb@slash{64bp}{2.5bp}\rhcb@fill{rhc!30!white}
+      \pgftext[base,at=\rhcb@pt{27bp}{23bp}]
+        {\tiny\plfamily\color{white}SECTION}
+      \pgftext[base,at=\rhcb@pt{27bp}{3bp}]
+        {\LARGE\sffamily\bgtfamily\color{white}\arabic{rhboxAbangou}}
+      \pgftext[base,left,at=\rhcb@pt{90bp}{6bp}]
+        {\Large\sffamily\bgtfamily\rhcb@title}
+    \end{pgfpicture}\hss}%
+  \par\addvspace{10bp}}
+
+%% =====================================================
+%% \rhboxO{title}[color]   全幅・横巻物
+%% =====================================================
+\def\rhboxO#1{\def\rhcb@title{#1}%
+  \@ifnextchar[{\rhcb@O}{\rhcb@O[green!45!black]}}
+\def\rhcb@O[#1]{%
+  \par\addvspace{10bp}%
+  \colorlet{rhc}{#1}%
+  \rhcb@measure{\Large\rhcb@kantei{\rhcb@title}}%
+  \rhcb@W=\dimexpr\linewidth-5bp\relax
+  \noindent\hbox to\linewidth{%
+    \begin{pgfpicture}
+      \pgfsetbaseline{0pt}
+      \rhcb@re{0bp}{-8bp}{\linewidth}{34bp}\pgfusepath{use as bounding box}
+      \def\rhcb@paper{\rhcb@re{10bp}{0bp}{\rhcb@W-10bp}{28bp}}%
+      \def\rhcb@rod##1{%
+        \rhcb@mv{##1}{32bp}\rhcb@ln{##1}{-4bp}
+        \rhcb@cv{##1}{-4.82bp}{##1+2.25bp}{-5.5bp}{##1+5bp}{-5.5bp}
+        \rhcb@cv{##1+7.75bp}{-5.5bp}{##1+10bp}{-4.82bp}{##1+10bp}{-4bp}
+        \rhcb@ln{##1+10bp}{32bp}
+        \rhcb@cv{##1+10bp}{32.82bp}{##1+7.75bp}{33.5bp}{##1+5bp}{33.5bp}
+        \rhcb@cv{##1+2.25bp}{33.5bp}{##1}{32.82bp}{##1}{32bp}
+        \pgfpathclose}%
+      \def\rhcb@shape{\rhcb@paper\rhcb@rod{0bp}\rhcb@rod{\rhcb@W-10bp}}%
+      \rhcb@drop{\rhcb@shape}
+      \pgfsetlinewidth{.4bp}\pgfsetstrokecolor{black}
+      % 料紙と一文字
+      \rhcb@paper\pgfsetfillcolor{rhcb@cream}\pgfusepath{fill,stroke}
+      \rhcb@re{10bp}{22.5bp}{\rhcb@W-10bp}{26bp}\rhcb@fill{rhc}
+      \rhcb@re{10bp}{2bp}{\rhcb@W-10bp}{5.5bp}\rhcb@fill{rhc}
+      % 軸
+      \rhcb@rod{0bp}\rhcb@rod{\rhcb@W-10bp}
+      \pgfsetfillcolor{rhc}\pgfusepath{fill,stroke}
+      \def\rhcb@cap##1{%
+        \pgfpathellipse{\rhcb@pt{##1}{32bp}}{\rhcb@pt{5bp}{0bp}}{\rhcb@pt{0bp}{1.5bp}}
+        \pgfsetfillcolor{rhcb@cream}\pgfusepath{fill,stroke}
+        \pgfpathellipse{\rhcb@pt{##1}{32bp}}{\rhcb@pt{2.5bp}{0bp}}{\rhcb@pt{0bp}{.75bp}}
+        \pgfusepath{stroke}}%
+      \rhcb@cap{5bp}
+      \rhcb@cap{\rhcb@W-5bp}
+      \pgftext[at=\rhcb@pt{.5\rhcb@W}{14.25bp}]{\usebox\rhcb@box}
+    \end{pgfpicture}\hss}%
+  \par\addvspace{10bp}}
+
+%% =====================================================
+%% 罫線と曲線で組む全幅見出し（塗り・ぼかし影なし）
+%% =====================================================
+\def\rhcb@rule#1#2#3#4{% 左x, 右x, y, 太さ
+  \rhcb@re{#1}{#3}{#2}{#3+#4}\pgfusepath{fill}}
+
+%% ---- \rhboxP{title}[color]   花形飾りと表罫・裏罫 ----
+\def\rhboxP#1{\def\rhcb@title{#1}%
+  \@ifnextchar[{\rhcb@P}{\rhcb@P[black]}}
+\def\rhcb@P[#1]{%
+  \par\addvspace{10bp}%
+  \colorlet{rhc}{#1}%
+  \rhcb@measure{\Large\mcfamily\bfseries\rhcb@title}%
+  \rhcb@W=\linewidth
+  \noindent\hbox to\linewidth{%
+    \begin{pgfpicture}
+      \pgfsetbaseline{0pt}
+      \rhcb@re{0bp}{-4bp}{\rhcb@W}{32bp}\pgfusepath{use as bounding box}
+      \pgfsetfillcolor{rhc}\pgfsetstrokecolor{rhc}
+      \rhcb@rule{0bp}{\rhcb@W}{29bp}{1.8bp}
+      \rhcb@rule{0bp}{\rhcb@W}{26.8bp}{.4bp}
+      \rhcb@rule{0bp}{\rhcb@W}{-.6bp}{.4bp}
+      \rhcb@rule{0bp}{\rhcb@W}{-3.4bp}{1.8bp}
+      % 片側の飾り（原点から左へ伸びる）
+      \def\rhcb@orn{%
+        \pgfpathmoveto{\pgfpoint{-4bp}{0bp}}
+        \rhcb@cv{-20bp}{1.8bp}{-45bp}{1.2bp}{-84bp}{0bp}
+        \rhcb@cv{-45bp}{-1.2bp}{-20bp}{-1.8bp}{-4bp}{0bp}
+        \pgfpathclose\pgfusepath{fill}
+        \pgfsetlinewidth{.7bp}\pgfsetroundcap
+        \foreach \rhcb@u in {1,-1}{%
+          \rhcb@mv{-6bp}{0bp}
+          \rhcb@cv{-12bp}{\rhcb@u*10bp}{-27bp}{\rhcb@u*10bp}{-27bp}{\rhcb@u*4bp}
+          \rhcb@cv{-27bp}{0bp}{-20bp}{0bp}{-20bp}{\rhcb@u*3.5bp}
+          \rhcb@cv{-20bp}{\rhcb@u*6bp}{-23.5bp}{\rhcb@u*6bp}{-23.5bp}{\rhcb@u*4bp}
+          \pgfusepath{stroke}}
+        \rhcb@mv{-3bp}{0bp}\rhcb@ln{1bp}{3bp}\rhcb@ln{5bp}{0bp}\rhcb@ln{1bp}{-3bp}
+        \pgfpathclose\pgfusepath{fill}}%
+      \begin{pgfscope}
+        \pgftransformshift{\rhcb@pt{.5\rhcb@W-.5\rhcb@wd-12bp}{13bp}}\rhcb@orn
+      \end{pgfscope}
+      \begin{pgfscope}
+        \pgftransformshift{\rhcb@pt{.5\rhcb@W+.5\rhcb@wd+12bp}{13bp}}
+        \pgftransformxscale{-1}\rhcb@orn
+      \end{pgfscope}
+      \pgftext[base,at=\rhcb@pt{.5\rhcb@W}{8bp}]{\usebox\rhcb@box}
+    \end{pgfpicture}\hss}%
+  \par\addvspace{10bp}}
+
+%% ---- \rhboxQ{title}[color]   章立て（子持ち枠と斜線） ----
+\def\rhboxQ#1{\def\rhcb@title{#1}%
+  \@ifnextchar[{\rhcb@Q}{\rhcb@Q[black]}}
+\def\rhcb@Q[#1]{%
+  \refstepcounter{rhboxAbangou}%
+  \par\addvspace{10bp}%
+  \colorlet{rhc}{#1}%
+  \sbox\rhcb@lab{\mcfamily\bfseries\color{rhc}\small 第\,%
+    {\LARGE\rmfamily\arabic{rhboxAbangou}}\,章}%
+  \rhcb@measure{\Large\mcfamily\bfseries\rhcb@title}%
+  \rhcb@H=\dimexpr\wd\rhcb@lab+18bp\relax % 枠の幅
+  \rhcb@W=\linewidth
+  \noindent\hbox to\linewidth{%
+    \begin{pgfpicture}
+      \pgfsetbaseline{0pt}
+      \rhcb@re{0bp}{-5bp}{\rhcb@W}{30bp}\pgfusepath{use as bounding box}
+      \pgfsetfillcolor{rhc}\pgfsetstrokecolor{rhc}
+      \pgfsetlinewidth{1.4bp}\rhcb@re{.7bp}{-4.3bp}{\rhcb@H}{29.3bp}\pgfusepath{stroke}
+      \pgfsetlinewidth{.4bp}\rhcb@re{3.2bp}{-1.8bp}{\rhcb@H-2.5bp}{26.8bp}\pgfusepath{stroke}
+      \rhcb@rule{\rhcb@H}{\rhcb@W}{-2.4bp}{.4bp}
+      \rhcb@rule{\rhcb@H}{\rhcb@W}{-5bp}{1.4bp}
+      \foreach \rhcb@i in {0,1,...,6}{%
+        \rhcb@mv{\rhcb@W-\rhcb@i*4bp-9bp}{-2bp}
+        \rhcb@ln{\rhcb@W-\rhcb@i*4bp}{7bp}}
+      \pgfusepath{stroke}
+      \pgftext[base,at=\rhcb@pt{.5\rhcb@H+.4bp}{6bp}]{\usebox\rhcb@lab}
+      \pgftext[base,left,at=\rhcb@pt{\rhcb@H+12bp}{6bp}]{\usebox\rhcb@box}
+    \end{pgfpicture}\hss}%
+  \par\addvspace{10bp}}
+
+%% ---- \rhboxR{title}[color]   隅を丸く欠いた二重枠 ----
+\def\rhboxR#1{\def\rhcb@title{#1}%
+  \@ifnextchar[{\rhcb@R}{\rhcb@R[black]}}
+\def\rhcb@R[#1]{%
+  \par\addvspace{10bp}%
+  \colorlet{rhc}{#1}%
+  \rhcb@measure{\Large\mcfamily\bfseries\rhcb@title}%
+  \rhcb@W=\linewidth
+  \noindent\hbox to\linewidth{%
+    \begin{pgfpicture}
+      \pgfsetbaseline{0pt}
+      \rhcb@re{0bp}{-1bp}{\rhcb@W}{35bp}\pgfusepath{use as bounding box}
+      \pgfsetfillcolor{rhc}\pgfsetstrokecolor{rhc}
+      \def\rhcb@frame##1##2{% 内側への寄せ, 欠きの半径
+        \rhcb@mv{##1+##2}{##1}
+        \rhcb@ln{\rhcb@W-##1-##2}{##1}\pgfpatharc{180}{90}{##2}
+        \rhcb@ln{\rhcb@W-##1}{34bp-##1-##2}\pgfpatharc{270}{180}{##2}
+        \rhcb@ln{##1+##2}{34bp-##1}\pgfpatharc{360}{270}{##2}
+        \rhcb@ln{##1}{##1+##2}\pgfpatharc{90}{0}{##2}
+        \pgfpathclose\pgfusepath{stroke}}%
+      \pgfsetlinewidth{1.2bp}\rhcb@frame{.6bp}{8bp}
+      \pgfsetlinewidth{.4bp}\rhcb@frame{3.4bp}{7bp}
+      \foreach \rhcb@x in {.5\rhcb@W-.5\rhcb@wd-14bp,.5\rhcb@W+.5\rhcb@wd+14bp}{%
+        \rhcb@mv{\rhcb@x-5bp}{17bp}\rhcb@ln{\rhcb@x}{20bp}
+        \rhcb@ln{\rhcb@x+5bp}{17bp}\rhcb@ln{\rhcb@x}{14bp}
+        \pgfpathclose\pgfusepath{fill}}
+      \rhcb@rule{14bp}{.5\rhcb@W-.5\rhcb@wd-22bp}{16.8bp}{.4bp}
+      \rhcb@rule{.5\rhcb@W+.5\rhcb@wd+22bp}{\rhcb@W-14bp}{16.8bp}{.4bp}
+      \pgftext[base,at=\rhcb@pt{.5\rhcb@W}{12bp}]{\usebox\rhcb@box}
+    \end{pgfpicture}\hss}%
+  \par\addvspace{10bp}}
+
+%% =====================================================
+%% rhcolorbox2-5  [title]<colframe><colback>（ページまたぎ非対応）
+%% =====================================================
+\newcounter{rhcbreidai}
+\def\rhcb@begin#1#2{%
+  \let\rhcb@drawer#1\def\rhcb@mark{#2}%
+  \@ifnextchar[{\rhcb@x@title}{\rhcb@x@opt}}
+\def\rhcb@x@title[#1]{\def\rhcb@mark{#1}\rhcb@x@opt}
+\def\rhcb@x@opt{\@ifnextchar<{\rhcb@x@frame}{\rhcb@x@frame<black>}}
+\def\rhcb@x@frame<#1>{%
+  \colorlet{rhcb@frame}{#1}%
+  \@ifnextchar<{\rhcb@x@back}{\colorlet{rhcb@back}{white}\rhcb@x@go}}
+\def\rhcb@x@back<#1>{\colorlet{rhcb@back}{#1!15!white}\rhcb@x@go}
+\def\rhcb@x@go{%
+  \par\addvspace{10bp}%
+  \begin{lrbox}{\rhcb@box}%
+  \begin{minipage}{\dimexpr\linewidth-48bp\relax}%
+  \段落下げ\gtfamily\ignorespaces}
+\def\rhcb@end{%
+  \end{minipage}\end{lrbox}%
+  \rhcb@W=\linewidth
+  \noindent\hbox to\linewidth{\rhcb@drawer\hss}%
+  \par\addvspace{10bp}}
+\def\rhcb@height#1{% 上下の余白の合計
+  \rhcb@H=\dimexpr\ht\rhcb@box+\dp\rhcb@box+#1\relax}
+\def\rhcb@body#1{\pgftext[bottom,left,at=\rhcb@pt{24bp}{#1}]{\usebox\rhcb@box}}
+
+%% ---- 2: 題簽枠（隅を欠いた子持ち罫と中央の題札） ----
+\newenvironment{rhcolorbox2}{\rhcb@begin\rhcb@drawB{要点}}{\rhcb@end}
+\def\rhcb@notch#1#2#3#4#5{% 左, 下, 右, 上, 欠き半径
+  \rhcb@mv{#1+#5}{#2}\rhcb@ln{#3-#5}{#2}\pgfpatharc{180}{90}{#5}
+  \rhcb@ln{#3}{#4-#5}\pgfpatharc{270}{180}{#5}
+  \rhcb@ln{#1+#5}{#4}\pgfpatharc{360}{270}{#5}
+  \rhcb@ln{#1}{#2+#5}\pgfpatharc{90}{0}{#5}\pgfpathclose}
+\def\rhcb@drawB{%
+  \rhcb@height{34bp}%
+  \sbox\rhcb@lab{\large\mcfamily\bfseries\rhcb@mark}%
+  \rhcb@wd=\dimexpr\wd\rhcb@lab+44bp\relax
+  \begin{pgfpicture}
+    \pgfsetbaseline{0pt}
+    \rhcb@re{0bp}{0bp}{\rhcb@W}{\rhcb@H+12bp}\pgfusepath{use as bounding box}
+    \pgfsetstrokecolor{rhcb@frame}
+    \pgfsetlinewidth{1.4bp}\rhcb@notch{.7bp}{.7bp}{\rhcb@W-.7bp}{\rhcb@H}{11bp}
+    \pgfsetfillcolor{rhcb@back}\pgfusepath{fill,stroke}
+    \pgfsetlinewidth{.4bp}\rhcb@notch{4bp}{4bp}{\rhcb@W-4bp}{\rhcb@H-3.3bp}{10bp}
+    \pgfusepath{stroke}
+    \rhcb@body{13bp}
+    \ifdim\wd\rhcb@lab>0pt
+      \pgfsetfillcolor{white}
+      \pgfsetlinewidth{1.2bp}
+      \rhcb@notch{.5\rhcb@W-.5\rhcb@wd}{\rhcb@H-11bp}{.5\rhcb@W+.5\rhcb@wd}{\rhcb@H+11bp}{6bp}
+      \pgfusepath{fill,stroke}
+      \pgfsetlinewidth{.4bp}
+      \rhcb@notch{.5\rhcb@W-.5\rhcb@wd+3bp}{\rhcb@H-8bp}{.5\rhcb@W+.5\rhcb@wd-3bp}{\rhcb@H+8bp}{4.5bp}
+      \pgfusepath{stroke}
+      \pgfsetfillcolor{rhcb@frame}
+      \foreach \rhcb@u in {-1,1}{%
+        \rhcb@mv{.5\rhcb@W+\rhcb@u*(.5\rhcb@wd-13bp)}{\rhcb@H+3bp}
+        \rhcb@ln{.5\rhcb@W+\rhcb@u*(.5\rhcb@wd-10bp)}{\rhcb@H}
+        \rhcb@ln{.5\rhcb@W+\rhcb@u*(.5\rhcb@wd-13bp)}{\rhcb@H-3bp}
+        \rhcb@ln{.5\rhcb@W+\rhcb@u*(.5\rhcb@wd-16bp)}{\rhcb@H}\pgfpathclose}
+      \pgfusepath{fill}
+      \pgftext[at=\rhcb@pt{.5\rhcb@W}{\rhcb@H}]{\usebox\rhcb@lab}
+    \fi
+  \end{pgfpicture}}
+
+%% ---- 3: 例題（斜め切りの題板と折り返した角） ----
+\newenvironment{rhcolorbox3}{\rhcb@begin\rhcb@drawC{例題}}{\rhcb@end}
+\def\rhcb@drawC{%
+  \refstepcounter{rhcbreidai}%
+  \rhcb@height{50bp}%
+  \sbox\rhcb@lab{\large\mcfamily\bfseries\color{white}%
+    \rhcb@mark\,\arabic{rhcbreidai}}%
+  \rhcb@wd=\dimexpr\wd\rhcb@lab+24bp\relax
+  \begin{pgfpicture}
+    \pgfsetbaseline{0pt}
+    \rhcb@re{0bp}{0bp}{\rhcb@W}{\rhcb@H}\pgfusepath{use as bounding box}
+    \rhcb@mv{0bp}{0bp}\rhcb@ln{\rhcb@W-13bp}{0bp}\rhcb@ln{\rhcb@W}{13bp}
+    \rhcb@ln{\rhcb@W}{\rhcb@H-26bp}\rhcb@ln{0bp}{\rhcb@H-26bp}\pgfpathclose
+    \pgfsetfillcolor{rhcb@back}\pgfsetstrokecolor{rhcb@frame}
+    \pgfsetlinewidth{.6bp}\pgfusepath{fill,stroke}
+    \pgfsetfillcolor{rhcb@frame}
+    % 左の太罫と裏罫
+    \rhcb@re{0bp}{0bp}{4bp}{\rhcb@H-26bp}\pgfusepath{fill}
+    \rhcb@re{6bp}{0bp}{6.4bp}{\rhcb@H-26bp}\pgfusepath{fill}
+    % 題板
+    \rhcb@mv{0bp}{\rhcb@H-27bp}\rhcb@ln{\rhcb@wd}{\rhcb@H-27bp}
+    \rhcb@ln{\rhcb@wd+14bp}{\rhcb@H}\rhcb@ln{0bp}{\rhcb@H}\pgfpathclose\pgfusepath{fill}
+    \rhcb@re{0bp}{\rhcb@H-27bp}{\rhcb@W}{\rhcb@H-25bp}\pgfusepath{fill}
+    \rhcb@re{\rhcb@wd}{\rhcb@H-23bp}{\rhcb@W}{\rhcb@H-22.6bp}\pgfusepath{fill}
+    \pgfsetlinewidth{1.2bp}
+    \foreach \rhcb@i in {0,1,2}{%
+      \rhcb@mv{\rhcb@wd+5bp+\rhcb@i*6bp}{\rhcb@H-22.8bp}
+      \rhcb@ln{\rhcb@wd+16.4bp+\rhcb@i*6bp}{\rhcb@H}}
+    \pgfusepath{stroke}
+    % 折り返し
+    \rhcb@mv{\rhcb@W-13bp}{0bp}\rhcb@ln{\rhcb@W-16bp}{16bp}\rhcb@ln{\rhcb@W}{13bp}
+    \pgfpathclose\pgfsetlinewidth{.6bp}\pgfusepath{fill,stroke}
+    \pgftext[base,left,at=\rhcb@pt{10bp}{\rhcb@H-18bp}]{\usebox\rhcb@lab}
+    \rhcb@body{12bp}
+  \end{pgfpicture}}
+
+%% ---- 4: 唐草の隅飾り枠 ----
+\newenvironment{rhcolorbox4}{\rhcb@begin\rhcb@drawD{}}{\rhcb@end}
+\def\rhcb@corner{% 左上隅を原点とする飾り
+  \pgfsetlinewidth{.8bp}\pgfsetroundcap
+  \rhcb@mv{6bp}{-15bp}\rhcb@cv{6bp}{-9bp}{9bp}{-6bp}{15bp}{-6bp}
+  \rhcb@cv{21bp}{-6bp}{22bp}{-13bp}{17bp}{-13.5bp}
+  \rhcb@cv{13.5bp}{-13.5bp}{13.5bp}{-9bp}{16.5bp}{-9.5bp}
+  \rhcb@mv{6bp}{-15bp}\rhcb@cv{6bp}{-21bp}{13bp}{-22bp}{13.5bp}{-17bp}
+  \rhcb@cv{13.5bp}{-13.5bp}{9bp}{-13.5bp}{9.5bp}{-16.5bp}
+  \pgfusepath{stroke}
+  \rhcb@mv{6.5bp}{-6.5bp}\rhcb@ln{11bp}{-8bp}\rhcb@ln{12.5bp}{-12.5bp}
+  \rhcb@ln{8bp}{-11bp}\pgfpathclose\pgfusepath{fill}}
+\def\rhcb@drawD{%
+  \rhcb@height{40bp}%
+  \sbox\rhcb@lab{\mcfamily\bfseries\rhcb@mark}%
+  \rhcb@wd=\dimexpr\wd\rhcb@lab+20bp\relax
+  \ifdim\wd\rhcb@lab=0pt \rhcb@wd=0pt \fi
+  \begin{pgfpicture}
+    \pgfsetbaseline{0pt}
+    \rhcb@re{0bp}{0bp}{\rhcb@W}{\rhcb@H+7bp}\pgfusepath{use as bounding box}
+    \rhcb@re{0bp}{0bp}{\rhcb@W}{\rhcb@H}\rhcb@fill{rhcb@back}
+    \pgfsetstrokecolor{rhcb@frame}\pgfsetfillcolor{rhcb@frame}
+    \pgfsetlinewidth{1.4bp}\rhcb@re{.7bp}{.7bp}{\rhcb@W-.7bp}{\rhcb@H-.7bp}\pgfusepath{stroke}
+    \pgfsetlinewidth{.4bp}\rhcb@re{3.2bp}{3.2bp}{\rhcb@W-3.2bp}{\rhcb@H-3.2bp}\pgfusepath{stroke}
+    \foreach \rhcb@x/\rhcb@y/\rhcb@sx/\rhcb@sy in {0/1/1/1,1/1/-1/1,0/0/1/-1,1/0/-1/-1}{%
+      \begin{pgfscope}
+        \pgftransformshift{\rhcb@pt{\rhcb@x*\rhcb@W}{\rhcb@y*\rhcb@H}}
+        \pgftransformxscale{\rhcb@sx}\pgftransformyscale{\rhcb@sy}
+        \rhcb@corner
+      \end{pgfscope}}
+    \ifdim\rhcb@wd>0pt
+      \rhcb@re{.5\rhcb@W-.5\rhcb@wd}{\rhcb@H-6bp}{.5\rhcb@W+.5\rhcb@wd}{\rhcb@H+4bp}
+      \rhcb@fill{white}
+      \pgfsetfillcolor{rhcb@frame}
+      \foreach \rhcb@u in {-1,1}{%
+        \pgfpathcircle{\rhcb@pt{.5\rhcb@W+\rhcb@u*(.5\rhcb@wd-4bp)}{\rhcb@H-1.6bp}}{1.8bp}}
+      \pgftext[at=\rhcb@pt{.5\rhcb@W}{\rhcb@H-1.6bp}]{\usebox\rhcb@lab}
+    \fi
+    \rhcb@body{20bp}
+  \end{pgfpicture}}
+
+%% ---- 5: クリップで留めた紙片 ----
+\newenvironment{rhcolorbox5}{\rhcb@begin\rhcb@drawE{参考}}{\rhcb@end}
+\def\rhcb@clip{%
+  \rhcb@mv{4bp}{1.5bp}\rhcb@ln{4bp}{3bp}% 紙の裏に回る部分は描かない
+  \rhcb@cv{4bp}{7bp}{-2bp}{7bp}{-2bp}{3bp}\rhcb@ln{-2bp}{-18bp}
+  \rhcb@cv{-2bp}{-25bp}{8bp}{-25bp}{8bp}{-18bp}\rhcb@ln{8bp}{5bp}
+  \rhcb@cv{8bp}{13bp}{-5bp}{13bp}{-5bp}{5bp}\rhcb@ln{-5bp}{-13bp}}
+\def\rhcb@drawE{%
+  \rhcb@height{46bp}%
+  \sbox\rhcb@lab{\large\mcfamily\bfseries\rhcb@mark}%
+  \begin{pgfpicture}
+    \pgfsetbaseline{0pt}
+    \rhcb@re{0bp}{-5bp}{\rhcb@W}{\rhcb@H+11bp}\pgfusepath{use as bounding box}
+    \def\rhcb@paper{%
+      \rhcb@mv{0bp}{0bp}\rhcb@ln{\rhcb@W-19bp}{0bp}\rhcb@ln{\rhcb@W-5bp}{14bp}
+      \rhcb@ln{\rhcb@W-5bp}{\rhcb@H}\rhcb@ln{0bp}{\rhcb@H}\pgfpathclose}%
+    \rhcb@drop{\rhcb@paper}
+    \rhcb@paper\pgfsetfillcolor{rhcb@back}\pgfsetstrokecolor{rhcb@frame}
+    \pgfsetlinewidth{.6bp}\pgfusepath{fill,stroke}
+    \rhcb@mv{\rhcb@W-19bp}{0bp}\rhcb@ln{\rhcb@W-19bp}{14bp}\rhcb@ln{\rhcb@W-5bp}{14bp}
+    \pgfpathclose\pgfsetfillcolor{rhcb@frame!18!white}\pgfusepath{fill,stroke}
+    % 題と下罫
+    \pgftext[base,left,at=\rhcb@pt{42bp}{\rhcb@H-19bp}]{\usebox\rhcb@lab}
+    \pgfsetfillcolor{rhcb@frame}
+    \rhcb@rule{36bp}{\rhcb@W-17bp}{\rhcb@H-25bp}{1bp}
+    \rhcb@rule{36bp}{\rhcb@W-17bp}{\rhcb@H-27.4bp}{.4bp}
+    \rhcb@body{13bp}
+    % クリップ（影→針金の順）
+    \begin{pgfscope}
+      \pgftransformshift{\rhcb@pt{17.5bp}{\rhcb@H-1.5bp}}
+      \pgfsetroundcap\pgfsetroundjoin\pgfsetfillcolor{white}
+      \begin{pgfscope}
+        \pgftransformshift{\rhcb@pt{1.4bp}{-1.4bp}}
+        \pgfsetstrokeopacity{.25}\pgfsetstrokecolor{black}\pgfsetlinewidth{2bp}
+        \rhcb@clip\pgfusepath{stroke}
+      \end{pgfscope}
+      \rhcb@clip\pgfsetstrokecolor{black!75}\pgfsetlinewidth{2bp}\pgfusepath{stroke}
+      \rhcb@clip\pgfsetstrokecolor{black!18}\pgfsetlinewidth{.8bp}\pgfusepath{stroke}
+    \end{pgfscope}
+  \end{pgfpicture}}
 
 \endinput
