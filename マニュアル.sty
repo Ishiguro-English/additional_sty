@@ -1,5 +1,5 @@
 \NeedsTeXFormat{pLaTeX2e}
-\ProvidesPackage{マニュアル}[2026/08/22, ver.1.0.0]
+\ProvidesPackage{マニュアル}[2026/12/27, ver.1.0.2]
 
 \usepackage{listings,plistings}%
 \cfoot{\footnotesize −\arabic{page}−}%
@@ -28,7 +28,7 @@
     showstringspaces=false,%文字列中の半角スペースを表示させない
     %%%%% VSCode風 の style & color %%%%%
     %backgroundcolor={\color[gray]{0.1}},%背景色
-    basicstyle={\small\ttfamily \color{identifier}},        % 基礎の文字のフォント設定
+    basicstyle={\small\ttfamily\color{white}},% 本文・[]の中身は白
     texcsstyle={\color{identifier}},%
     identifierstyle={\small\color{white}},% 変数名などのフォント設定
     commentstyle={\small\color{comment}},% コメントのフォント設定
@@ -37,8 +37,10 @@
     keywordstyle=[3]{\small\bfseries\color{keyword3}},% 大域変数のフォント設定
     keywordstyle=[4]{\small\bfseries\color{keyword4}},% 定数のフォント設定
     stringstyle={\small\ttfamily\color{string}},% 文字列のフォント設定
+    literate={[}{{\textcolor{identifier}{[}}}1 {]}{{\textcolor{identifier}{]}}}1,% [] は青
     moredelim=**[is][\color{yellow}]{@}{@},
-    moredelim=**[is][\color{cyan!70!green}]{~}{~},
+    moredelim=[is][\color{identifier}]{~}{~},% マクロは ~...~ で囲む（青）
+    escapeinside={"}{"},% (*...*) の中だけ LaTeX として実行
 %    listing inputencoding=utf8,
 %    listing only,
 }
@@ -51,6 +53,8 @@
 \definecolor{keyword4}{rgb}{0.854, 0.439, 0.839}% Pink（定数）
 \definecolor{string}{rgb}{0.847, 0.560, 0.458}% Orange（文字列）
 
+\newcounter{codebangou}
+\setcounter{codebangou}{1}
 \newenvironment{codebox}%
-  {\br{.5}\begin{再組カラーボックス}{\gt[3]{Input1}}{}[black!50!white][black!80!white]<black!30!white><black!60!white>(3pt)(boxrule=1pt)\br{-.5}}%
-  {\br{-.5}\end{再組カラーボックス}}%
+  {\br{.5}\begin{再組カラーボックス}{Input}{\textcolor{black!60}{\hfill{＃\!\thecodebangou}}}[black!50!white][black!80!white]<black!30!white><black!60!white>(3pt)(boxrule=1pt)\br{-.5}}%
+  {\br{-.5}\end{再組カラーボックス}\stepcounter{codebangou}}%

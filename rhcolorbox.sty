@@ -992,4 +992,64 @@
     \end{pgfscope}
   \end{pgfpicture}}
 
+%% ---- \rhboxS{title}[color]   第n回 ----
+\def\rhboxS#1{\def\rhcb@title{#1}%
+  \@ifnextchar[{\rhcb@S}{\rhcb@S[black]}}
+\def\rhcb@S[#1]{%
+  \refstepcounter{rhboxAbangou}%
+  \par\addvspace{10bp}%
+  \begingroup
+  \colorlet{rhc}{#1}%
+  % お手本画像の1pxに当たる長さ（bp単位の倍率）
+  \pgfmathsetmacro\rhcb@k{\linewidth/1bp/2440}%
+  \def\rhcb@fit##1##2{% 高さ(px), 中身
+    \resizebox{!}{\dimexpr\rhcb@k bp*##1\relax}{##2}}%
+  \sbox\rhcb@box{\rhcb@fit{118}{\sffamily\bgtfamily\rhcb@title}}%
+  % 長い題は右の曲線に当たらない幅まで縮める
+  \ifdim\wd\rhcb@box>\dimexpr\rhcb@k bp*1500\relax
+    \sbox\rhcb@box{\resizebox{\dimexpr\rhcb@k bp*1500\relax}{!}{\usebox\rhcb@box}}%
+  \fi
+  \noindent\hbox to\linewidth{%
+    \begin{pgfpicture}
+      \pgfsetbaseline{0pt}
+      \rhcb@re{0bp}{0bp}{\linewidth}{\rhcb@k*460bp}\pgfusepath{use as bounding box}
+      \begin{pgfscope}
+        % 以下は画像の座標（左上原点，下向きが正）で描く
+        \pgftransformshift{\pgfpoint{-40*\rhcb@k bp}{480*\rhcb@k bp}}
+        \pgftransformxscale{\rhcb@k}\pgftransformyscale{-\rhcb@k}
+        % 灰色の楕円
+        \begin{pgfscope}
+          \pgftransformshift{\pgfpoint{260bp}{238bp}}\pgftransformrotate{-45}
+          \pgfpathellipse{\pgfpointorigin}{\pgfpoint{228bp}{0bp}}{\pgfpoint{0bp}{131bp}}
+          \rhcb@fill{rhc!45!white}
+        \end{pgfscope}
+        % 軌道上の点（白縁つき）
+        \pgfpathcircle{\pgfpoint{359bp}{50bp}}{30bp}
+        \pgfpathcircle{\pgfpoint{164bp}{425bp}}{30bp}\rhcb@fill{white}
+        \pgfpathcircle{\pgfpoint{359bp}{50bp}}{19bp}
+        \pgfpathcircle{\pgfpoint{164bp}{425bp}}{19bp}\rhcb@fill{rhc!85!white}
+        % 斜めの帯
+        \rhcb@mv{42bp}{20bp}\rhcb@ln{200bp}{20bp}\rhcb@ln{479bp}{299bp}
+        \rhcb@ln{479bp}{456bp}\rhcb@ln{325bp}{456bp}\rhcb@ln{42bp}{178bp}
+        \pgfpathclose\rhcb@fill{rhc}
+        % 上下の罫と右端の半円
+        \rhcb@mv{635bp}{127bp}\rhcb@ln{2362bp}{127bp}
+        \pgfpatharc{-90}{90}{107bp}\rhcb@ln{525bp}{341bp}
+        \pgfsetstrokecolor{rhc!55!white}
+        \pgfsetlinewidth{\rhcb@k*11bp}\pgfusepath{stroke}
+        \pgfpathcircle{\pgfpoint{635bp}{127bp}}{16bp}
+        \pgfpathcircle{\pgfpoint{525bp}{346bp}}{16bp}\rhcb@fill{rhc}
+      \end{pgfscope}
+      % 文字
+      \pgftext[at=\rhcb@pt{\rhcb@k*96bp}{\rhcb@k*367bp}]
+        {\rhcb@fit{86}{\color{white}\sffamily\bgtfamily 第}}
+      \pgftext[at=\rhcb@pt{\rhcb@k*214bp}{\rhcb@k*242bp}]
+        {\rhcb@fit{127}{\color{white}\sffamily\bfseries\arabic{rhboxAbangou}}}
+      \pgftext[at=\rhcb@pt{\rhcb@k*346bp}{\rhcb@k*118bp}]
+        {\rhcb@fit{86}{\color{white}\sffamily\bgtfamily 回}}
+      \pgftext[left,at=\rhcb@pt{\rhcb@k*745bp}{\rhcb@k*244bp}]{\usebox\rhcb@box}
+    \end{pgfpicture}\hss}%
+  \endgroup
+  \par\addvspace{10bp}}
+
 \endinput

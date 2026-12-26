@@ -1,6 +1,6 @@
 % 鉄TeX用に改良済み
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{awesomebox}[2019/07/27 v0.6]
+\ProvidesPackage{awesomebox}[2026/12/27 v0.7]
 
 % Awesome Box has been written by Étienne Deparis and is released under
 % the WTFPL (http://www.wtfpl.net/txt/copying/).
@@ -18,6 +18,7 @@
 % * Horizontal rules at top and bottom, title
 % v0.6: Vincent Goulet https://github.com/vigou3
 % * Improving table cell rendering
+% v0.7: tabular を廃止（1行のみの体裁と \\ の崩れを修正）
 
 % https://ctan.org/pkg/fontawesome5
 %\RequirePackage{fontawesome5}% uplatex非対応のため削除
@@ -36,9 +37,7 @@
 \def\abIconTwitter{\faTwitter}
 \def\abIconGithub{\faGithub}
 
-% https://ctan.org/pkg/xcolor
 \RequirePackage{xcolor}
-% Some basic colors
 \definecolor{abnote}{RGB}{25,64,122}
 \definecolor{abcaution}{RGB}{188,50,0}
 \definecolor{abwarning}{RGB}{188,103,0}
@@ -47,115 +46,97 @@
 
 % Customizable length
 \newlength{\aweboxleftmargin}
-\newlength{\aweboxcontentwidth}
+\newlength{\aweboxcontentwidth}% 互換用（未使用）
 \newlength{\aweboxvskip}
 \setlength{\aweboxvskip}{5mm}
-\newlength{\aweboxsignraise}
+\newlength{\aweboxsignraise}% 互換用（未使用：アイコンは常に上下中央）
 \setlength{\aweboxsignraise}{-5mm}
 \newlength{\aweboxrulewidth}
 \setlength{\aweboxrulewidth}{2pt}
-
+\newlength{\aweboxpadding}% 本文の上下で縦罫を延ばす長さ
 \AtBeginDocument{%
   \setlength{\aweboxleftmargin}{0.12\linewidth}%
-  \setlength{\aweboxcontentwidth}{0.88\linewidth}}
+  \setlength{\aweboxpadding}{.35\baselineskip}}
 
-\RequirePackage{array}
-
-% To allow for more than one optional argument
 \RequirePackage{xparse}
 
-% Horizontal rule definitions used with second optional argument [hrule]
-\def\abShortLine{\cline{2-2}}
-\def\abLongLine{\hline}
+% 上下の横罫（第2引数）
+\def\abShortLine{\ab@shortline}
+\def\abLongLine{\ab@longline}
+\def\ab@shortline{\hbox to\linewidth{\hskip\aweboxleftmargin\leaders\hrule\hfil}}
+\def\ab@longline{\hbox to\linewidth{\leaders\hrule\hfil}}
+\def\awesomeboxadjustcontentwidth{}% 互換用
+\def\awesomeboxrestorecontentwidth{}% 互換用
 
-% The following commands are used to adjust and restore awesome boxes
-% content width in respect to the current environment (e.g. lists).
-\RequirePackage{ifthen}
-\newlength{\aweboxlinewidthvar}
-\setlength{\aweboxlinewidthvar}{0pt}
-\newlength{\aweboxlinewidthref}
-\AtBeginDocument{\setlength{\aweboxlinewidthref}{\linewidth}}
-\newcommand{\awesomeboxadjustcontentwidth}{%
-  \ifthenelse{\lengthtest{\linewidth=\aweboxlinewidthref}}{}{%
-    \setlength{\aweboxlinewidthvar}{\dimexpr\aweboxlinewidthref-\linewidth}%
-    \setlength{\aweboxcontentwidth}{\dimexpr\aweboxcontentwidth-\aweboxlinewidthvar}}}%
-    %\aweboxdebug}}
-\newcommand{\awesomeboxrestorecontentwidth}{%
-  \ifthenelse{\lengthtest{\linewidth=\textwidth}}{}{%
-    \setlength{\aweboxcontentwidth}{\dimexpr\aweboxcontentwidth+\aweboxlinewidthvar}%
-    \setlength{\aweboxlinewidthvar}{0pt}}}
+\newsavebox\ab@box
+\newsavebox\ab@iconbox
+\newdimen\ab@height
 
-% Commands API
+% #1縦罫色 #2横罫 #3縦罫幅 #4アイコン #5アイコン色 #6アイコンの大きさ
+\def\ab@begin#1#2#3#4#5#6{%
+  \par\vskip\aweboxvskip
+  \def\ab@color{#1}\def\ab@hr{#2}\def\ab@rule{#3}%
+  \sbox\ab@iconbox{\textcolor{#5}{#6#4}}%
+  \begin{lrbox}{\ab@box}%
+  \begin{minipage}{\dimexpr\linewidth-\aweboxleftmargin-#3-.6zw\relax}%
+  \setlength{\parindent}{1zw}\ignorespaces}
+\def\ab@end{%
+  \ifhmode\unskip\fi
+  \end{minipage}\end{lrbox}%
+  % 縦罫の高さ = 本文とアイコンの大きい方 + 上下の余白
+  \ab@height=\dimexpr\ht\ab@box+\dp\ab@box\relax
+  \ifdim\ab@height<\dimexpr\ht\ab@iconbox+\dp\ab@iconbox\relax
+    \ab@height=\dimexpr\ht\ab@iconbox+\dp\ab@iconbox\relax
+  \fi
+  \advance\ab@height by 2\aweboxpadding
+  \ab@hr
+  \nointerlineskip
+  \noindent\hbox to\linewidth{\mathsurround=0pt
+    $\vcenter{\hbox to\aweboxleftmargin{\hss\usebox\ab@iconbox\hss}}$%
+    $\vcenter{\hbox{\color{\ab@color}\vrule width\ab@rule height\ab@height}}$%
+    \hskip.6zw
+    $\vcenter{\hbox{\usebox\ab@box}}$\hss}%
+  \par\nointerlineskip
+  \ab@hr
+  \vskip\aweboxvskip}
+
 % \awesomebox[vrulecolor][hrule][title]{vrulewidth}{icon}{iconcolor}{content}
 \NewDocumentCommand \awesomebox { O{abvrulecolor} O{} o m m m +m }{%
-  {\vskip \aweboxvskip}\noindent\awesomeboxadjustcontentwidth%
-  \begin{tabular}%
-    {@{}>{\centering\arraybackslash}%
-    p{\aweboxleftmargin}@{}!{\ihspace{-.2zw}\color{#1}\vrule width #4\ihspace{.6zw}}%
-    p{\dimexpr\aweboxcontentwidth-#4-\tabcolsep}@{}}
-    \IfValueTF {#3}
-      { & #3 \\ #2 \raisebox{\aweboxsignraise}{\textcolor{#6}{\huge#5}} & \ihspace{1zw}#7\br{-.8}~ \\ #2}
-      {         #2 \raisebox{\aweboxsignraise}{\textcolor{#6}{\huge#5}} & \ihspace{1zw}#7\br{-.8}~ \\ #2}
-  \end{tabular}{\vskip \aweboxvskip}\awesomeboxrestorecontentwidth}
-% 以上のコマンドを大幅に改変
+  \ab@begin{#1}{#2}{#4}{#5}{#6}{\huge}%
+  \IfValueT{#3}{\noindent#3\par}%
+  #7%
+  \ab@end}
+
+% \begin{awesomeblock}[vrulecolor][hrule][title]{vrulewidth}{icon}{iconcolor}
+\NewDocumentEnvironment{awesomeblock}{ O{abvrulecolor} O{} o m m m }
+{\ab@begin{#1}{#2}{#4}{#5}{#6}{\Huge}\IfValueT{#3}{\noindent#3\par}\ignorespaces}
+{\ab@end}
 
 \newcommand{\notebox}[1]{%
   \awesomebox[abnote]{\aweboxrulewidth}{\abIconInfoCircle}{abnote}{#1}}
-
 \newcommand{\tipbox}[1]{%
   \awesomebox{\aweboxrulewidth}{\abIconLightBulb}{black}{#1}}
-
 \newcommand{\warningbox}[1]{%
   \awesomebox[abwarning]{\aweboxrulewidth}{\abIconExclamationTriangle}{abwarning}{#1}}
-
 \newcommand{\cautionbox}[1]{%
   \awesomebox[abcaution]{\aweboxrulewidth}{\abIconFire}{abcaution}{#1}}
-
 \newcommand{\importantbox}[1]{%
   \awesomebox[abimportant]{\aweboxrulewidth}{\abIconExclamationCircle}{abimportant}{#1}}
 
-% Environments API
-% \begin{awesomeblock}[vrulecolor][hrule][title]{vrulewidth}{icon}{iconcolor}
-%   content
-% \end{awesomeblock}
-\NewDocumentEnvironment{awesomeblock}{ O{abvrulecolor} O{} o m m m }
-{{\vskip \aweboxvskip}\noindent\awesomeboxadjustcontentwidth%
-  \begin{tabular}%
-    {@{}>{\centering\arraybackslash}%
-    p{\aweboxleftmargin}@{}!{\color{#1}\vrule width #4}%
-    p{\dimexpr\aweboxcontentwidth-#4-\tabcolsep}@{}}
-    \IfValueTF {#3}
-      { & #3 \\ #2 \raisebox{\aweboxsignraise}{\textcolor{#6}{\Huge#5}} &}
-      {         #2 \raisebox{\aweboxsignraise}{\textcolor{#6}{\Huge#5}} &}}
-{\\ #2 \end{tabular}{\vskip \aweboxvskip}\awesomeboxrestorecontentwidth}
-
 \newenvironment{noteblock}%
-{\begin{awesomeblock}[abnote]{\aweboxrulewidth}{\abIconInfoCircle}{abnote}}
+  {\begin{awesomeblock}[abnote]{\aweboxrulewidth}{\abIconInfoCircle}{abnote}}
   {\end{awesomeblock}}
-
 \newenvironment{tipblock}%
-{\begin{awesomeblock}{\aweboxrulewidth}{\abIconLightBulb}{black}}
+  {\begin{awesomeblock}{\aweboxrulewidth}{\abIconLightBulb}{black}}
   {\end{awesomeblock}}
-
 \newenvironment{warningblock}%
-{\begin{awesomeblock}[abwarning]{\aweboxrulewidth}{\abIconExclamationTriangle}{abwarning}}
+  {\begin{awesomeblock}[abwarning]{\aweboxrulewidth}{\abIconExclamationTriangle}{abwarning}}
   {\end{awesomeblock}}
-
 \newenvironment{cautionblock}%
-{\begin{awesomeblock}[abcaution]{\aweboxrulewidth}{\abIconFire}{abcaution}}
+  {\begin{awesomeblock}[abcaution]{\aweboxrulewidth}{\abIconFire}{abcaution}}
   {\end{awesomeblock}}
-
 \newenvironment{importantblock}%
-{\begin{awesomeblock}[abimportant]{\aweboxrulewidth}{\abIconExclamationCircle}{abimportant}}
+  {\begin{awesomeblock}[abimportant]{\aweboxrulewidth}{\abIconExclamationCircle}{abimportant}}
   {\end{awesomeblock}}
-
-\newcommand{\aweboxdebug}{%
-  \typeout{**************************}%
-  \typeout{Line width: \the\linewidth}%
-  \typeout{Reference line width: \the\aweboxlinewidthref\space(text width: \the\textwidth)}%
-  \typeout{Width difference: \the\aweboxlinewidthvar}%
-  \typeout{Margin width: \the\aweboxleftmargin}%
-  \typeout{Content width: \the\aweboxcontentwidth}%
-  \typeout{**************************}}
 
 \endinput

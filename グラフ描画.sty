@@ -50,7 +50,7 @@
   \def\棒グラフフォント{}%
   \def\棒グラフ一括絵文字{}%
   \def\棒グラフ追加縦余白{0pt}%
-  \def\棒グラフ最大長{10em}%
+  \def\棒グラフ最大長{}%
   \def\棒グラフ要素名揃え{右}%
   \def\棒グラフ要素名右間隔{0.4em}%
   \def\棒グラフ各要素の横幅{}%
@@ -98,10 +98,16 @@
   \fi
 
   % 各要素の横幅の指定有無に応じて長さを計算
-  \ifthenelse{\equal{\棒グラフ各要素の横幅}{}}{%
-    \pgfmathsetlength{\棒グラフ計算幅}{(#3 / \棒グラフ検出最大値) * \棒グラフ最大長}%
+  \ifthenelse{\equal{\棒グラフ各要素の横幅}{}\AND\NOT\equal{\棒グラフ最大長}{}}{%
+    \setlength{\棒グラフ仮幅}{\棒グラフ最大長}%
+    \pgfmathsetlength{\棒グラフ計算幅}{\棒グラフ仮幅 * (#3 / \棒グラフ検出最大値)}%
   }{%
-    \pgfmathsetlength{\棒グラフ計算幅}{#3 * \棒グラフ各要素の横幅}%
+    \ifthenelse{\equal{\棒グラフ各要素の横幅}{}}{%
+      \setlength{\棒グラフ仮幅}{.65em}%
+    }{%
+      \setlength{\棒グラフ仮幅}{\棒グラフ各要素の横幅}%
+    }%
+    \pgfmathsetlength{\棒グラフ計算幅}{\棒グラフ仮幅 * #3}%
   }%
 
   % 1.左側要素名#2の表示位置制御
@@ -115,15 +121,15 @@
 
   % 2.絵文字の判定
   \def\今回使う絵文字{#1}%
-  \ifthenelse{\equal{\今回使う絵文字}{}}{%
-    \def\今回使う絵文字{\棒グラフ一括絵文字}%
-  }{}%
+  \ifx\今回使う絵文字\empty
+    \let\今回使う絵文字\棒グラフ一括絵文字
+  \fi
 
   % 3. 数字の表示
   \ifthenelse{\equal{\棒グラフ数字の表示有無}{する}\OR\equal{\棒グラフ数字の表示有無}{on}}{\def\数字の表示有無##1{##1}}{\def\数字の表示有無##1{}}
 
   % 4.グラフ描画
-  \ifthenelse{\equal{\今回使う絵文字}{}}{%
+  \ifx\今回使う絵文字\empty
     % 長方形バー
     \draw[draw=\棒グラフバーの枠の色, fill=\棒グラフバーの色]%
       (0em, .9em-\棒グラフ一行の高さ) rectangle (\棒グラフ計算幅, .3em-\棒グラフ一行の高さ);
@@ -131,13 +137,13 @@
       node[right, font=\棒グラフ個数の文字サイズ]{%
         \scalebox{.9}{\棒グラフ単位前}\hspace{0pt}\数字の表示有無{#3}\hspace{0pt}\scalebox{.9}{\棒グラフ後ろの単位}%
       };
-  }{%
+  \else
     % 絵文字
     \draw(0em,.6em-\棒グラフ一行の高さ)node[right, font=\棒グラフ個数の文字サイズ]{%
       \fornext{#3}{\今回使う絵文字}\hspace{0.3333em}%
       \scalebox{.9}{\棒グラフ単位前}\hspace{0pt}\数字の表示有無{#3}\hspace{0pt}\scalebox{.9}{\棒グラフ後ろの単位}%
     };
-  }%
+  \fi
 
   % 5.縦軸
   \draw(0em,0em)--(0em,-\棒グラフ一行の高さ);
@@ -157,5 +163,5 @@
 
   % \unexpandedを使い\vphantom{bp}が\xdefで展開されるのを防ぐ
   \toks0=\expandafter{\棒グラフ要素データ}%
-  \xdef\棒グラフ要素データ{\the\toks0 \noexpand\棒グラフ要素実体描画[#1]{\unexpanded{\vphantom{bp}}#2}{#3}}%
+  \xdef\棒グラフ要素データ{\the\toks0 \noexpand\棒グラフ要素実体描画[\unexpanded{#1}]{\unexpanded{\vphantom{bp}}#2}{#3}}%
 }

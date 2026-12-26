@@ -946,56 +946,25 @@ rotate around={8:(-6,0.35)},yshift=-15pt
 %%% (#7)：arc
 \NewDocumentEnvironment{再組カラーボックス}{ m m O{black} O{lightgray!55!white} D<>{#3!30!white} D<>{#4} D(){.2em} D(){} }%
   {%
-    \settowidth{\@組カラーボックス@length}{\hspace{1zw}\gtfamily#1}
-    \ifthenelse{\equal{#7}{0zw}\OR\equal{#7}{0pt}\OR\equal{#7}{0mm}\OR\equal{#7}{0em}\OR\equal{#7}{0cm}}
-      {%
-        \begin{tcolorbox}%
-        [%
-          enhanced,%
-          left=0mm,right=0mm,top=0mm,bottom=0mm,boxsep=0mm,sharp corners,%
-          colback=#3,colframe=#3!90!white,%
-          after skip=0mm,#8%
-        ]%
-      }%
-      {%
-        \begin{tcolorbox}%
-        [%
-          enhanced,%
-          left=0mm,right=0mm,top=0mm,bottom=0mm,boxsep=0mm,sharp corners=south,%
-          colback=#3,colframe=#3!90!white,%
-          after skip=0mm,#8%
-        ]%
-      }%
-    \textcolor{white}{\gtfamily\,\,\,#1\,\,\,}%
-    \coloraftertext{sharp corners=south,arc=#7,interior style={left color=#3!30!white,right color=#5}}{\hspace{-2mm}\gtfamily\textcolor{black}{#2}}%
-    \end{tcolorbox}%
-    \nopagebreak\vspace{-2pt}\nopagebreak%
-    \ifthenelse{\equal{#7}{0zw}\OR\equal{#7}{0pt}\OR\equal{#7}{0mm}\OR\equal{#7}{0em}\OR\equal{#7}{0cm}}
-      {%
-        \begin{tcolorbox}%
-        [%
-          enhanced,breakable,%
-          sharp corners=north,%
-          %colback=#4,
-          colbacktitle=#3!90!white,colframe=#3!90!white,%
-          interior style={left color=#4,right color=#6},%
-          %drop fuzzy shadow,%
-          before skip=0mm,before upper=\段落下げ,%
-          sharp corners,#8%
-        ]%\renewcommand{\baselinestretch}{1}%
-      }%
-      {%
-        \begin{tcolorbox}%
-        [%
-          enhanced,breakable,%
-          sharp corners=north,%
-          %colback=#4,
-          colbacktitle=#3!90!white,colframe=#3!90!white,%
-          interior style={left color=#4,right color=#6},%
-          %drop fuzzy shadow,%
-          before skip=0mm,before upper=\段落下げ,%
-          arc=#7,#8%
-        ]%\renewcommand{\baselinestretch}{1}%
-      }%
+    \settowidth{\@組カラーボックス@length}{\hspace{1zw}\gtfamily#1}%
+    \begin{tcolorbox}%
+      [%
+        enhanced,breakable,arc=#7,%
+        colframe=#3!90!white,colbacktitle=#3!90!white,coltitle=white,%
+        interior style={left color=#4,right color=#6},%
+        % left,rightは題の余白も変えるので，lefttitle等より先に書く
+        left=4mm,right=4mm,top=2mm,bottom=2mm,%
+        toptitle=-1mm,bottomtitle=-1mm,lefttitle=-1mm,righttitle=-1mm,titlerule=0mm,%
+        lines before break=2,%
+        before upper=\段落下げ,%
+        title={%
+          \gtfamily\,\,\,#1\,\,\,%
+          \coloraftertext
+            {sharp corners,interior style={left color=#3!30!white,right color=#5}}%
+            {\hspace{-2mm}\gtfamily\textcolor{black}{#2}}%
+        },%
+        titlerule=\dimexpr\kvtcb@top@rule@stand*2-2pt\relax,%
+        #8%
+      ]%
   }%
-  { \end{tcolorbox}}%
+  {\end{tcolorbox}}%
