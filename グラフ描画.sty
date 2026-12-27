@@ -1,9 +1,5 @@
 \NeedsTeXFormat{pLaTeX2e}
-\ProvidesPackage{グラフ描画}[2026/10/08, ver.1.5.0]
-
-\RequirePackage{tikz}
-\RequirePackage{ifthen}
-\RequirePackage{xkeyval}
+\ProvidesPackage{グラフ描画}[2026/12/27, ver1.0.1]
 
 \define@key{棒グラフ}{バーの色}{\def\棒グラフバーの色{#1}}
 \define@key{棒グラフ}{バーの枠の色}{\def\棒グラフバーの枠の色{#1}}
@@ -32,6 +28,7 @@
 \newlength{\棒グラフ計算幅}
 \newlength{\棒グラフ仮幅}
 \newlength{\棒グラフ最大要素名幅}
+\newlength{\棒グラフ上限長}
 
 % 内部処理用の保持変数
 \def\棒グラフ要素データ{}
@@ -97,18 +94,20 @@
     \addtolength{\棒グラフ一行の高さ}{\棒グラフ累積余白}%
   \fi
 
-  % 各要素の横幅の指定有無に応じて長さを計算
-  \ifthenelse{\equal{\棒グラフ各要素の横幅}{}\AND\NOT\equal{\棒グラフ最大長}{}}{%
-    \setlength{\棒グラフ仮幅}{\棒グラフ最大長}%
-    \pgfmathsetlength{\棒グラフ計算幅}{\棒グラフ仮幅 * (#3 / \棒グラフ検出最大値)}%
+  % 数値1あたりの長さ（指定がなければ .65em）
+  \ifthenelse{\equal{\棒グラフ各要素の横幅}{}}{%
+    \setlength{\棒グラフ仮幅}{.65em}%
   }{%
-    \ifthenelse{\equal{\棒グラフ各要素の横幅}{}}{%
-      \setlength{\棒グラフ仮幅}{.65em}%
-    }{%
-      \setlength{\棒グラフ仮幅}{\棒グラフ各要素の横幅}%
-    }%
-    \pgfmathsetlength{\棒グラフ計算幅}{\棒グラフ仮幅 * #3}%
+    \setlength{\棒グラフ仮幅}{\棒グラフ各要素の横幅}%
   }%
+  % 最大値の棒が「最大長」を超える場合だけ縮尺を下げる
+  \ifthenelse{\equal{\棒グラフ最大長}{}}{}{%
+    \ifdim\棒グラフ検出最大値 pt>0pt
+      \setlength{\棒グラフ上限長}{\棒グラフ最大長}%
+      \pgfmathsetlength{\棒グラフ仮幅}{min(\棒グラフ仮幅, \棒グラフ上限長 / \棒グラフ検出最大値)}%
+    \fi
+  }%
+  \pgfmathsetlength{\棒グラフ計算幅}{\棒グラフ仮幅 * #3}%
 
   % 1.左側要素名#2の表示位置制御
   \ifthenelse{\equal{\棒グラフ要素名揃え}{左}}{%
@@ -163,5 +162,5 @@
 
   % \unexpandedを使い\vphantom{bp}が\xdefで展開されるのを防ぐ
   \toks0=\expandafter{\棒グラフ要素データ}%
-  \xdef\棒グラフ要素データ{\the\toks0 \noexpand\棒グラフ要素実体描画[\unexpanded{#1}]{\unexpanded{\vphantom{bp}}#2}{#3}}%
+  \xdef\棒グラフ要素データ{\the\toks0 \noexpand\棒グラフ要素実体描画[\unexpanded{#1}]{\unexpanded{\vphantom{bp}#2}}{#3}}%
 }
