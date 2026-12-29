@@ -25,7 +25,71 @@
 \def\x#1{\textcolor{brown}{\uu{\textcolor{black}{#1}}{\bgt{×}}}}
 \def\X[#1]#2{\textcolor{brown}{\uu{\textcolor{black}{#2}}{\bgt{#1}}}}
 \newcommand{\gray}[1]{\textcolor{black!60}{(#1)}}
-\providecommand{\keikou}[1]{\ul[.05zw,width=3.4pt,color=black!25,background]{#1}}
+
+\newcommand{\keikoulower}{-1.2pt}
+\newcommand{\keikouheight}{3.4pt}
+\newcommand{\keikou@tile}[3]{% #1=箱 #2=幅 #3=中身
+  \newsavebox#1%
+  \AtBeginDocument{\sbox#1{\raisebox{\keikoulower}{\begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (#2,\keikouheight);
+    \clip (0,0) rectangle (#2,\keikouheight);
+    #3
+  \end{tikzpicture}}}}}
+% *   灰色の波帯
+\keikou@tile\keikou@hatch{8pt}{%
+  \draw[black!25,line width=2pt]
+    (-2pt,1.7pt) sin (0,1.1pt) cos (2pt,1.7pt) sin (4pt,2.3pt) cos (6pt,1.7pt)
+    sin (8pt,1.1pt) cos (10pt,1.7pt);}
+\AtBeginDocument{\sbox\keikou@hatch{\lower1pt\hbox{\usebox\keikou@hatch}}}
+% **  点の網掛け
+\keikou@tile\keikou@wave{1.9pt}{%
+  \fill[black!65] (.475pt,.5pt) circle (.45pt) (.475pt,2.9pt) circle (.45pt)
+    (1.425pt,1.7pt) circle (.45pt);}
+% *** 細かい白水玉を抜いた灰帯
+\keikou@tile\keikou@dots{3.4pt}{%
+  \fill[black!30] (0,0) rectangle (3.4pt,\keikouheight);
+  \fill[white] (.85pt,.95pt) circle (.55pt) (2.55pt,2.45pt) circle (.55pt);}
+% **** 上下で濃さを変えた二段帯
+\keikou@tile\keikou@dash{4pt}{%
+  \fill[black!12] (0,1.7pt) rectangle (4pt,\keikouheight);
+  \fill[black!42] (0,0) rectangle (4pt,1.7pt);}
+
+% \xout の模様を一時的に差し替える(通常の \xout はそのまま)
+\let\keikou@cur\relax
+\let\keikou@orig@xout\@uline@make@xout
+\def\@uline@make@xout#1{%
+  \ifx\keikou@cur\relax
+    \expandafter\keikou@orig@xout
+  \else
+    \expandafter\keikou@make
+  \fi{#1}}
+\def\keikou@make#1{%
+  \@uline@get@pattern@box
+  \setbox\@uline@pattern@box\hbox{\expandafter\copy\keikou@cur}%
+  \@uline@set@pattern}
+\newcommand{\keikou@pattern}[2]{\begingroup\def\keikou@cur{#1}\xout[background]{#2}\endgroup}
+
+% アスタリスクを数える
+\newcount\keikou@n
+\DeclareRobustCommand{\keikou}{\keikou@n=\z@ \keikou@scan}
+\def\keikou@scan{\@ifstar{\advance\keikou@n\@ne \keikou@scan}{\keikou@do}}
+\def\keikou@do#1{%
+  \ifcase\keikou@n
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {\ul[.05zw,width=3.4pt,color=black!25,background]{#1}}%
+  {\ifcase\keikou@n\or
+     \expandafter\keikou@pattern\expandafter\keikou@hatch
+   \or\expandafter\keikou@pattern\expandafter\keikou@wave
+   \or\expandafter\keikou@pattern\expandafter\keikou@dots
+   \or\expandafter\keikou@pattern\expandafter\keikou@dash
+   \else
+     \PackageError{keikou}{アスタリスクは4個までです}{}%
+     \expandafter\@gobble\expandafter\@firstofone
+   \fi{#1}}}
+
 \renewcommand{\mru}[2][]{%
   \jghostguarded{% 前後に和文ゴースト挿入
   \begingroup
@@ -59,6 +123,7 @@
 \renewcommand{\ex}[3][gray]{\br{.3}\見出しぶら下げ*{\quad\raisebox{-.2zw}{\tikz\node[fill=#1!60,ellipse,inner sep=0pt]{$Ex.\the例文番号$};}}{#2\par#3}\br{.3}\stepcounter{例文番号}}
 \newenvironment{jq}{\begin{jquotation}(1zw)[.2\baselineskip]}{\end{jquotation}\noindent}
 \newenvironment{jq*}{\br{.3}}{\br{.3}}
+\newenvironment{inyou}{\br{.25}\begin{点線囲み}\parindent=2zw}{\end{点線囲み}\br{-.05}}
 \newcommand{\語注}[2][2]{\alt<\Star>[#1]{#2}}
 \newcounter{hoibangou}
 \newcommand{\hoi}[2][1]{\stepcounter{hoibangou}\br0~\一行カラーボックス{\raisebox{-.2zw}{\mg{\Large\thehoibangou}}}{\mg{#2}\strut\hfill{\small\レベル説明{#1}}}\br{.5}}

@@ -1,0 +1,84 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{fukidashi}[2026/12/29]
+
+\pgfkeys{
+  /fd/.is family, /fd,
+  fill/.store in=\fd@fill,            % 本体の色
+  line/.store in=\fd@line,            % 本体の輪郭色
+  text/.store in=\fd@text,            % 文字色
+  tail fill/.store in=\fd@tailfill,   % 尻尾の色
+  tail line/.store in=\fd@tailline,   % 尻尾の輪郭色
+  line width/.store in=\fd@lw,
+  length/.store in=\fd@len,           % 尻尾の長さ
+  width/.store in=\fd@wid,            % 尻尾の付け根の幅
+  sep/.store in=\fd@sep,              % 文字の余白
+  radius/.store in=\fd@rad,           % 角の丸み
+  drop/.store in=\fd@drop,            % 先端を基準線から下げる量
+  reserve/.store in=\fd@res,          % 下に確保する高さ（最低値）
+  height/.store in=\fd@ht, height=0pt,
+  font/.store in=\fd@font,
+  fill=white, line=black, text=black, tail fill=lightgray, tail line=black,
+  line width=.3pt, length=4pt, width=3pt,
+  sep=1.3pt, radius=0pt, drop=.2em, reserve=1.9em,
+  font={\footnotesize\ifdefined\gtfamily\gtfamily\fi},
+}
+
+\newcommand{\fdset}[1]{\pgfkeys{/fd,#1}}
+\newsavebox{\fd@box}
+\newdimen\fd@W \newdimen\fd@H \newdimen\fd@X \newdimen\fd@D
+\newif\iffd@left
+
+\NewDocumentCommand{\fd}{ s O{} m }{%
+  \begingroup
+  \IfBooleanTF{#1}{\fd@lefttrue}{\fd@leftfalse}%
+  \pgfkeys{/fd,#2}%
+  % fbox と同じく文字の実寸で組む（tabular の支柱を使わない）
+  \sbox\fd@box{\fd@font\shortstack{#3}}%
+  \edef\fd@ysep{\fd@sep}%
+  \ifdim\dimexpr\fd@ht\relax>0pt % 高さ指定あり：箱の高さそのものを固定
+    \setbox\fd@box=\hbox{\vbox to \dimexpr\fd@ht\relax{\vss\box\fd@box\vss}}%
+    \def\fd@ysep{0pt}%
+  \fi
+  \fd@W=\dimexpr\wd\fd@box+\fd@sep*2\relax
+  \fd@H=\dimexpr\ht\fd@box+\dp\fd@box+\fd@ysep*2\relax
+  % 尻尾の形：(\fd@L,\fd@A,\fd@B) = 付け根の深さと左右の x 座標
+  \iffd@left % 右上へ伸びる斜めの尻尾
+    \edef\fd@L{\the\dimexpr\fd@len+.3pt\relax}%
+    \edef\fd@A{\the\dimexpr 0pt-(\fd@L)*1128/1000-(\fd@wid)*3/4\relax}%
+    \edef\fd@B{\the\dimexpr 0pt-(\fd@L)*1128/1000+(\fd@wid)*3/4\relax}%
+    \fd@X=\dimexpr-.5\fd@H-1.8pt\relax
+    % 尻尾の付け根が本体からはみ出さないように横位置を調整
+    \ifdim\fd@X>\dimexpr\fd@A+.5\fd@W-.6pt\relax \fd@X=\dimexpr\fd@A+.5\fd@W-.6pt\relax\fi
+    \ifdim\fd@X<\dimexpr\fd@B-.5\fd@W+.6pt\relax \fd@X=\dimexpr\fd@B-.5\fd@W+.6pt\relax\fi
+  \else
+    \edef\fd@L{\the\dimexpr\fd@len\relax}%
+    \edef\fd@A{\the\dimexpr 0pt-(\fd@wid)/2\relax}%
+    \edef\fd@B{\the\dimexpr(\fd@wid)/2\relax}%
+    \fd@X=0pt
+  \fi
+  \fd@D=\dimexpr\fd@drop+\fd@L+\fd@H\relax
+  \ifdim\fd@D<\dimexpr\fd@res\relax \fd@D=\dimexpr\fd@res\relax\fi
+  \ifmmode\else\leavevmode\fi
+  \vrule width 0pt depth \fd@D
+  \hbox to 0pt{\hss\smash{\lower\dimexpr\fd@drop\relax\hbox{%
+    \begin{tikzpicture}[baseline=0pt]
+      \useasboundingbox (0,0);
+      % 本体の左下 (l,b) と右上 (r,t)
+      \coordinate (lb) at (\dimexpr\fd@X-.5\fd@W\relax, \dimexpr-\fd@L-\fd@H\relax);
+      \coordinate (rt) at (\dimexpr\fd@X+.5\fd@W\relax, -\fd@L);
+      % 付け根は本体の中へ約 1pt 差し込む
+      \pgfmathsetmacro{\fd@s}{(\fd@L+1pt)/\fd@L}
+      \def\fd@tail{(0,0) -- ({\fd@s*\fd@A},{-\fd@s*\fd@L})
+        -- ({\fd@s*\fd@B},{-\fd@s*\fd@L}) -- cycle}
+      \begin{scope}[line width=2*\fd@lw]
+        \draw[\fd@line, rounded corners=\fd@rad] (lb) rectangle (rt);
+        \draw[\fd@tailline, line join=round] \fd@tail;
+      \end{scope}
+      \fill[\fd@tailfill] \fd@tail;
+      \fill[\fd@fill, rounded corners=\fd@rad] (lb) rectangle (rt);
+      \node[anchor=north, inner xsep=\fd@sep, inner ysep=\fd@ysep, outer sep=0pt, text=\fd@text]
+        at (\fd@X,-\fd@L) {\usebox\fd@box};
+    \end{tikzpicture}}}\hss}%
+  \endgroup
+}
+\endinput
