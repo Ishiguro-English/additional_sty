@@ -210,6 +210,8 @@
 \fi
 }
 \def\FUbox@resetdefaults{%
+\def\FUbox@tipfillcolor{\FUbox@fillcolor}%
+\def\FUbox@covercolor{\FUbox@tipfillcolor}%
 \FUbox@xshift=\FUboxDefaultXShift\relax
 \FUbox@yshift=\FUboxDefaultYShift\relax
 \def\FUbox@angle{\FUboxDefaultAngle}%
@@ -487,6 +489,8 @@ width/.code={\FUbox@width=#1\relax\FUbox@widthgiventrue},
 max width/.code={\FUbox@maxwidth=#1\relax},
 maxwidth/.style={max width=#1},
 fillcolor/.code={\def\FUbox@fillcolor{#1}},
+tipfillcolor/.code={\def\FUbox@tipfillcolor{#1}},
+cover color/.code={\def\FUbox@covercolor{#1}},
 drawcolor/.code={\def\FUbox@boxdrawcolor{#1}\def\FUbox@tipdrawcolor{#1}},
 boxdrawcolor/.code={\def\FUbox@boxdrawcolor{#1}},
 tipdrawcolor/.code={\def\FUbox@tipdrawcolor{#1}},
@@ -690,8 +694,8 @@ layout size/.style={reserve size=#1}}
 \path[name intersections={of=FUboxRect and FUboxLtwo, name=FUboxQtwo, sort by=FUboxLtwo}];
 \coordinate (FUboxQoneP) at (FUboxQone-1);
 \coordinate (FUboxQtwoP) at (FUboxQtwo-1);
-\fill[draw=none,fill=\FUbox@fillcolor] (FUboxQoneP)--(FUboxO)--(FUboxQtwoP)--cycle;
-\draw[line width=\the\FUbox@coverlinewidth,draw=\FUbox@fillcolor,line cap=butt,line join=miter] (FUboxQoneP)--(FUboxQtwoP);
+\fill[draw=none,fill=\FUbox@tipfillcolor] (FUboxQoneP)--(FUboxO)--(FUboxQtwoP)--cycle;
+\draw[line width=\the\FUbox@coverlinewidth,draw=\FUbox@tipfillcolor,line cap=butt,line join=miter] (FUboxQoneP)--(FUboxQtwoP);
 \draw[FUboxtipStyle,FUboxtipUser,line cap=round,line join=round] (FUboxQoneP)--(FUboxO)--(FUboxQtwoP);
 \end{tikzpicture}}\hss}}%
 }
@@ -733,7 +737,7 @@ layout size/.style={reserve size=#1}}
 \coordinate (FUboxQoneP) at (FUboxQone-1);
 \coordinate (FUboxQtwoP) at (FUboxQtwo-1);
 \fill[draw=none,fill=\FUbox@fillcolor] (FUboxQoneP)--(FUboxO)--(FUboxQtwoP)--cycle;
-\draw[line width=\the\FUbox@coverlinewidth,draw=\FUbox@fillcolor,line cap=butt,line join=miter] (FUboxQoneP)--(FUboxQtwoP);
+\draw[line width=\the\FUbox@coverlinewidth,draw=\FUbox@tipfillcolor,line cap=butt,line join=miter] (FUboxQoneP)--(FUboxQtwoP);
 \draw[FUboxtipStyle,FUboxtipUser,line cap=round,line join=round] (FUboxQoneP)--(FUboxO)--(FUboxQtwoP);
 \end{tikzpicture}%
 }

@@ -429,9 +429,9 @@
 \newcommand{\fukidashi}{\@ifnextchar{\@fukidashi}{\@@fukidashi}}%
 
 \RenewDocumentCommand\fukidashi{ O{equal} m }{\FUbox[tipsharpness=1.5pt,tipout=5pt,sep=1.3pt,reserve height=auto,reserve depth=auto,#1]{\footnotesize#2}}
-\def\@fd#1{\raisebox{-.5zw}{\fukidashi[below left,boxxshift=-2.5pt,boxyshift=-5pt,reserve depth=1.6zw,tipout=-1pt,fillcolor=black!80,cover linewidth=0pt,tip options={}]{\textcolor{white}{\gt[5]{#1}}}}}
-\def\@@fd#1{\raisebox{-.5zw}{\fukidashi[below,boxyshift=-5pt,reserve depth=1.6zw,tipout=-1pt,fillcolor=black!80,cover linewidth=0pt]{\textcolor{white}{\gt[5]{#1}}}}}
-\def\fd{\@ifstar{\@fd}{\@@fd}}
+%\def\@fd#1{\raisebox{-.5zw}{\fukidashi[below left,boxxshift=-2.5pt,boxyshift=-5pt,reserve depth=1.6zw,tipout=-1pt,cover linewidth=.6pt,tipfillcolor=black!40,tipdrawcolor=black]{\gt{#1}}}}
+%\def\@@fd#1{\raisebox{-.5zw}{\fukidashi[below,boxyshift=-5pt,reserve depth=1.6zw,tipout=-1pt,cover linewidth=.6pt,tipfillcolor=black!40,tipdrawcolor=black]{\gt{#1}}}}
+%\def\fd{\@ifstar{\@fd}{\@@fd}}
 % \網掛け見出し{}--------------------------------------
 \newcommand\網掛け見出し[2][black]{
 %\bgroup%
