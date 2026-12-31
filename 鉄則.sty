@@ -1,0 +1,187 @@
+\NeedsTeXFormat{pLaTeX2e}
+\ProvidesPackage{鉄則}[2026/12/30, ver.1.0.0]
+
+% 設定
+\newcommand\ruledefaultcolor{black}
+\newcommand\rulefadecolor{rulemain!40}
+\newcommand\rulelabel{鉄則}
+\newcommand\rulevlabel{鉄\\[-4pt]則}
+\newcommand\rulemarkwidth{5.2em}
+\newcommand\rulemaxlevel{4}
+\newcommand\rulerowsep{2.5pt}
+\newcommand\ruledotraise{.32em}
+\newcommand\rulelower{.2zw}
+\colorlet{rulemain}{\ruledefaultcolor}
+\newsavebox\rule@sh \newsavebox\rule@dot \newsavebox\rule@sepbox
+\newcount\rule@i \newdimen\rule@h \newif\ifrule@first
+
+% 登録 \defrule***{ラベル}{見出し}
+\newcounter{rulecount}
+\newcount\rule@n
+\newcommand\rule@allkeys{}
+\newcommand\defrule{\rule@n=\z@\rule@stars}
+\def\rule@stars{\@ifstar{\advance\rule@n\@ne\rule@stars}{\rule@def}}
+\newcommand\rule@def[2]{%
+  \@ifundefined{rule@no@#1}{}{\PackageError{鉄則}{Label `#1' used twice}{}}%
+  \stepcounter{rulecount}%
+  \expandafter\xdef\csname rule@no@#1\endcsname{\arabic{rulecount}}%
+  \@namedef{rule@ti@#1}{#2}%
+  \expandafter\xdef\csname rule@lv@#1\endcsname{\the\rule@n}%
+  \g@addto@macro\rule@allkeys{\rule@listitem{#1}}}
+
+% 使用記録
+\newcommand\ruleusedmark[1]{\global\@namedef{rule@used@#1}{}}
+\newcommand\usetessoku[1]{%
+  \@ifundefined{rule@no@#1}{\PackageError{鉄則}{Unknown label `#1'}{}}{}%
+  \immediate\write\@auxout{\string\ruleusedmark{#1}}}
+
+% 部品
+\newcommand\rule@shadow[1]{\sbox\rule@sh{#1}\leavevmode
+  \rlap{\kern2pt{\color{rulemain!35}%
+    \rule[\dimexpr-\dp\rule@sh-2pt\relax]{\wd\rule@sh}%
+      {\dimexpr\ht\rule@sh+\dp\rule@sh\relax}}}%
+  \usebox\rule@sh\kern2pt}
+\newcommand\rule@mark[1]{\makebox[\rulemarkwidth][l]{%
+  \単語カラーボックス[タイトル文字色=white,
+    右タイトル文字色=rulemain!90!black,
+    右タイトル背景色=rulemain!30!white,
+    枠の色=rulemain,fboxrule=1pt]%
+  {\parbox{1zw}{\small\gtfamily\rulevlabel}}%
+  {\raisebox{-.15zw}{\makebox[1.3zw]{%
+    \plfamily\bfseries\Large\@nameuse{rule@no@#1}}}}}}
+\newcommand\rule@meter[1]{%
+  \rule@i=0 \rule@h=.35em
+  \@whilenum\rule@i<\rulemaxlevel\do{%
+    \ifnum\rule@i<\@nameuse{rule@lv@#1}\relax
+      \def\rule@bg{rulemain}\else\def\rule@bg{black!15}\fi
+    {\color{\rule@bg}\rule{.55em}{\rule@h}}\kern1.5pt
+    \advance\rule@i\@ne \advance\rule@h .22em}}
+\newcommand\rule@title[2]{\parbox[t]{#1}{\raggedright\leavevmode
+  \color{rulemain}\YuGoBoldfamily\textcolor{white!10!rulemain}{#2}\strut}}
+\newcommand\rule@refbox[1]{{\color{rulemain}\品詞**{#1}}}
+\newcommand\rule@ref[1]{\@ifundefined{rule@rf@#1}{}{%
+  \unskip\nobreak\hspace{.4em}%
+  \sbox\rule@dot{\raisebox{\ruledotraise}{%
+    \makebox[.4em]{\normalfont\color{red!45}.}}}%
+  \leaders\copy\rule@dot\hfill\kern.3em
+  \expandafter\let\expandafter\rule@tmp\csname rule@rf@#1\endcsname
+  \expandafter\rule@refbox\expandafter{\rule@tmp}}}
+
+% 一覧
+\newcommand\rule@listitem[1]{\par
+  \begingroup
+  \@ifundefined{rule@used@#1}{\colorlet{rulemain}{\rulefadecolor}}{}%
+  \ifrule@first \global\rule@firstfalse
+  \else
+    \sbox\rule@sepbox{\hbox to\linewidth{\color{black!55}%
+      \leaders\hbox to4pt{\vrule width2pt height.8pt\hss}\hfil}}%
+    \nointerlineskip\cleaders\copy\rule@sepbox\vskip.8pt
+  \fi
+  \vskip\rulerowsep\noindent\rule@mark{#1}\hspace{.4em}%
+  \raisebox{-\rulelower}{%
+    \rule@title{\dimexpr\linewidth-\rulemarkwidth-4em\relax}%
+      {\scalebox{1.2}{\@nameuse{rule@ti@#1}}\rule@ref{#1}}}\hfill
+  \raisebox{-\rulelower}{\raisebox{-.15zw}{\rule@meter{#1}\ }}\par
+  \vskip\rulerowsep
+  \endgroup}
+\newcommand\まとめ[1][\ruledefaultcolor]{%
+  \par\smallskip
+  \noindent\市松[rulemain!85]{文章読解の鉄則}\br{-.05}
+  \begingroup\colorlet{rulemain}{#1}\parindent=0pt \parskip=0pt
+  \global\rule@firsttrue
+  {\color{rulemain}\hrule height1.5pt\vskip1.5pt\hrule height.5pt}%
+  \rule@allkeys
+  {\color{rulemain}\vskip1.5pt\hrule height.5pt\vskip1.5pt\hrule height1.5pt}%
+  \par\endgroup\smallskip}
+
+% Lesson
+\newcommand\Rule[1]{\usetessoku{#1}%
+  \@namedef{rule@sel@#1}{}\ignorespaces}
+\newcommand\rule@lessonrow[1]{\@ifundefined{rule@sel@#1}{}{%
+  \par\vskip\rulerowsep\noindent\hspace{.8em}%
+  \raisebox{.2zw}{\scalebox{.7}{\rule@mark{#1}}}\hspace{.4em}%
+  \rule@title{\dimexpr\linewidth-\rulemarkwidth-6em\relax}%
+    {\@nameuse{rule@ti@#1}}\hfill
+  \raisebox{-.25zw}{\rule@meter{#1}　}\hspace{.8em}\par
+  \vskip\rulerowsep}}
+\NewDocumentEnvironment{小まとめ}
+  {O{この大問の\rulelabel} D<>{\ruledefaultcolor}}{%
+  \par\addvspace{.8em}\colorlet{rulemain}{#2}\parindent=0pt \parskip=0pt
+  \noindent{\color{rulemain}\rule[-1.8em]{3pt}{1.8em}\rule[-3pt]{2.5em}{3pt}}%
+  \hspace{.6em}%
+  \raisebox{-.5em}{\rule@shadow{\fboxsep=0pt\colorbox{rulemain}{%
+    \rule[-.45em]{0pt}{1.55em}\color{white}\hspace{.7em}%
+    \kleeoneSemiBoldfamily#1\hspace{.7em}}}}%
+  \br{.2}\nobreak\vskip-.7em}{%
+  \let\rule@listitem\rule@lessonrow \rule@allkeys
+  \par\nobreak\vskip-.7em\noindent
+  {\color{rulemain}\hfill\rule{2.5em}{3pt}\rule{3pt}{1.8em}}%
+  \par\addvspace{.6em}}
+
+% 解説
+\newlength{\RuleShikiTitleLen}
+\newlength{\RuleShikiSTitleLen}
+\DeclareTColorBox{@rulebox}{m m m m}{%
+  before={%
+    \settowidth{\RuleShikiTitleLen}{\mbox{\large\gtfamily[5]#1}}%
+    \settowidth{\RuleShikiSTitleLen}{\mbox{\large\htbifamily#2}}},
+  enhanced,empty,
+  underlay={%
+    \fill[rulemain!80] (frame.north west)
+      -- ([xshift=\RuleShikiTitleLen+.5em]frame.north west)
+      -- ++(-.5em,-1.5em) -- ([yshift=-1.5em]frame.north west);
+    \node[anchor=north west,inner sep=.3mm]
+      at ([yshift=-.05em]frame.north west)
+      {\mbox{\large\gtfamily[5]\textcolor{white}{#1}}};
+    \fill[rulemain!20] ([xshift=\RuleShikiTitleLen+.5em]frame.north west)
+      -- ([xshift=\RuleShikiTitleLen+.8em]frame.north west)
+      -- ++(-.5em,-1.5em) -- ++(-.3em,0em);
+    \node[anchor=north west,inner sep=.3mm]
+      at ([xshift=\RuleShikiTitleLen+1em,yshift=-.05em]frame.north west)
+      {\mbox{\large\htbifamily#2}};
+    \fill[rulemain!20]
+      ([xshift=\RuleShikiTitleLen+2.4em+\RuleShikiSTitleLen]frame.north west)
+      -- ([xshift=-5em]frame.north east) -- ++(-.5em,-1.5em)
+      -- ([xshift=\RuleShikiTitleLen+1.9em+\RuleShikiSTitleLen,
+          yshift=-1.5em]frame.north west);
+    \node[anchor=north west,inner sep=.3mm]
+      at ([xshift=\RuleShikiTitleLen+2.4em+\RuleShikiSTitleLen,
+          yshift=-.05em]frame.north west)
+      {\gtfamily[3]\vphantom{あ}\raisebox{-.18zw}{\scalebox{1.1}{#3}}};
+    \draw[black,line width=1.5pt] (frame.north west) -- (frame.south west);
+    \draw[black,line width=.3pt]
+      ([yshift=-.17pt]frame.north west) -- ([yshift=-.17pt]frame.north east)
+      ([yshift=.17pt]frame.south west) -- ([yshift=.17pt]frame.south east)
+      ([yshift=.18pt-1.5em]frame.north west)
+      -- ([yshift=.18pt-1.5em]frame.north east);
+    \node[anchor=north east,inner sep=.3mm]
+      at ([yshift=-.14em]frame.north east)
+      {\mbox{\textcolor{rulemain!80}{\rule@meter{#4}　}}};
+  },
+  left=1.5mm,right=0mm,top=6mm,bottom=1mm,before upper=\段落下げ}
+\newenvironment{鉄則}[1]{\usetessoku{#1}%
+  \begin{jquote}(0zw)(0zw)%
+  \begin{@rulebox}{\vphantom{あ}\:\rulelabel\:\,}%
+    {\vphantom{あ}\ihspace{-.2zw}\@nameuse{rule@no@#1}\ihspace{-.5zw}}%
+    {\,\@nameuse{rule@ti@#1}}{#1}}{%
+  \end{@rulebox}\end{jquote}}
+
+\newcommand\rulekey[1]{{\fboxsep=1pt\colorbox{rulemain!22}{%
+  \bgtfamily\vphantom{あ}#1}}}
+
+\defrule****{同じ形}{同じ形\ \naraba\ 同じ意味}
+\defrule****{対比}{〈対比〉は宝の山}
+\defrule****{言い換え}{物書きは，同じ言葉を嫌う}
+\defrule****{同じ行為}{同一人物は同時に一つのことしかできない！}
+\defrule****{大切}{筆者が「大切」と言う部分は 大切}
+\defrule****{繰り返し}{人は言いたいことを繰り返す動物}
+\defrule***{抽象名詞}{〈抽象名詞〉は 最強の道しるべ！}
+\defrule**{情報の新旧}{情報は「古い」か「新しい」の２択}
+\defrule***{訳語選択}{知っている単語をうまく訳す}
+\defrule***{具体例}{『具体例』には合図がある}
+\defrule**{対象}{比較そのものは，なんの意味もない}
+\defrule***{原因}{アメリカ人は，「原因」を「原因」と言わない！}
+\defrule**{subj}{\kenten{感想} に \kenten{理由} はつきもの！}
+\defrule**{SVthat}{SV that ＝ 出典}
+\defrule**{as}{asの識別}
+\defrule**{no}{no ＝ とんでもない}

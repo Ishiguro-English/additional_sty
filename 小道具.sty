@@ -318,3 +318,31 @@ overlay unbroken={%
 }
 \let\星の数\星数
 \let\星の個数\星数
+
+\newlength\ichimatsusize \setlength\ichimatsusize{6mm}
+\newdimen\ichimatsu@x
+\newif\ifichimatsu@fill
+% \市松描画[色]{左下の座標}{文字列}
+\newcommand\市松描画[3][\basiccolor]{%
+  \coordinate (ichimatsu) at #2;
+  \ichimatsu@x=\z@ \ichimatsu@filltrue
+  \@tfor\ichimatsu@c:=#3\do{%
+    \ifichimatsu@fill
+      \fill[#1] ([xshift=\ichimatsu@x]ichimatsu)
+        rectangle +(\ichimatsusize,\ichimatsusize);
+      \def\ichimatsu@fg{white}\ichimatsu@fillfalse
+    \else
+      \def\ichimatsu@fg{black}\ichimatsu@filltrue
+    \fi
+    \node[text=\ichimatsu@fg,inner sep=0pt]
+      at ([xshift=\dimexpr\ichimatsu@x+.5\ichimatsusize\relax,
+           yshift=.5\ichimatsusize]ichimatsu)
+      {\Large\bgt{\ichimatsu@c}};
+    \advance\ichimatsu@x\ichimatsusize}%
+  \draw[thick] (ichimatsu)
+    rectangle +(\ichimatsu@x,\ichimatsusize);
+  \coordinate (ichimatsu-east) at
+    ([xshift=\ichimatsu@x,yshift=.5\ichimatsusize]ichimatsu);}
+% \市松[色]{文字列}
+\newcommand\市松[2][\basiccolor]{%
+  \tikz[baseline={([yshift=-.6ex]ichimatsu-east)}]{\市松描画[#1]{(0,0)}{#2}}}
