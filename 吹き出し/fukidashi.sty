@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{fukidashi}[2026/12/29]
+\ProvidesPackage{fukidashi}[2026/12/31]
 
 \pgfkeys{
   /fd/.is family, /fd,
@@ -13,71 +13,160 @@
   width/.store in=\fd@wid,            % 尻尾の付け根の幅
   sep/.store in=\fd@sep,              % 文字の余白
   radius/.store in=\fd@rad,           % 角の丸み
-  drop/.store in=\fd@drop,            % 先端を基準線から下げる量
-  reserve/.store in=\fd@res,          % 下に確保する高さ（最低値）
+  drop/.store in=\fd@drop,            % 下側配置時の下げ量
+  raise/.store in=\fd@raise,          % 上側配置時の上げ量
+  mid/.store in=\fd@mid,              % 左右配置時の高さ
+  gap/.store in=\fd@gap,              % 左右配置時の余白
+  step/.store in=\fd@step,            % <>の1文字あたりの移動量
+  xshift/.store in=\fd@xshift,
+  yshift/.store in=\fd@yshift,
+  reserve/.store in=\fd@res,          % 上下に確保する高さ・深さ（最低値）
   height/.store in=\fd@ht, height=0pt,
   font/.store in=\fd@font,
+  pos/.is choice,
+  pos/below/.code={\def\fd@dir{0}\def\fd@sx{0}\def\fd@sy{-1}},
+  pos/below left/.code={\def\fd@dir{1}\def\fd@sx{-1}\def\fd@sy{-1}},
+  pos/below right/.code={\def\fd@dir{1}\def\fd@sx{1}\def\fd@sy{-1}},
+  pos/above/.code={\def\fd@dir{0}\def\fd@sx{0}\def\fd@sy{1}},
+  pos/above left/.code={\def\fd@dir{1}\def\fd@sx{-1}\def\fd@sy{1}},
+  pos/above right/.code={\def\fd@dir{1}\def\fd@sx{1}\def\fd@sy{1}},
+  pos/left/.code={\def\fd@dir{2}\def\fd@sx{-1}\def\fd@sy{0}},
+  pos/right/.code={\def\fd@dir{2}\def\fd@sx{1}\def\fd@sy{0}},
+  pos/b/.style={/fd/pos=below},
+  pos/bl/.style={/fd/pos=below left},
+  pos/br/.style={/fd/pos=below right},
+  pos/a/.style={/fd/pos=above},
+  pos/al/.style={/fd/pos=above left},
+  pos/ar/.style={/fd/pos=above right},
+  pos/l/.style={/fd/pos=left},
+  pos/r/.style={/fd/pos=right},
+  below/.style={pos=below},             b/.style={pos=below},
+  below left/.style={pos=below left},   bl/.style={pos=below left},
+  below right/.style={pos=below right}, br/.style={pos=below right},
+  above/.style={pos=above},             a/.style={pos=above},
+  above left/.style={pos=above left},   al/.style={pos=above left},
+  above right/.style={pos=above right}, ar/.style={pos=above right},
+  left/.style={pos=left},               l/.style={pos=left},
+  right/.style={pos=right},             r/.style={pos=right},
   fill=white, line=black, text=black, tail fill=lightgray, tail line=black,
   line width=.3pt, length=4pt, width=3pt,
-  sep=1.3pt, radius=0pt, drop=.2em, reserve=1.9em,
+  sep=1.3pt, radius=0pt,
+  drop=.2em, raise=1em, mid=.38em, gap=.15em, step=.4em,
+  xshift=0pt, yshift=0pt, reserve=1.9em, pos=below,
   font={\footnotesize\ifdefined\gtfamily\gtfamily\fi},
 }
 
 \newcommand{\fdset}[1]{\pgfkeys{/fd,#1}}
 \newsavebox{\fd@box}
-\newdimen\fd@W \newdimen\fd@H \newdimen\fd@X \newdimen\fd@D
-\newif\iffd@left
+\newdimen\fd@W \newdimen\fd@H
+\newdimen\fd@X \newdimen\fd@Y
+\newdimen\fd@U \newdimen\fd@D
+\newdimen\fd@tipX \newdimen\fd@tipY
+\newcount\fd@shift
+\newif\iffd@hastail
 
-\NewDocumentCommand{\fd}{ s O{} m }{%
+\NewDocumentCommand{\fd}{ s s D<>{} O{} m }{%
   \begingroup
-  \IfBooleanTF{#1}{\fd@lefttrue}{\fd@leftfalse}%
-  \pgfkeys{/fd,#2}%
-  % fbox と同じく文字の実寸で組む（tabular の支柱を使わない）
-  \sbox\fd@box{\fd@font\shortstack{#3}}%
+  \pgfkeys{/fd,#4}%
+  \IfBooleanT{#1}{%
+    \IfBooleanTF{#2}{\let\fd@fill\fd@tailfill}{\def\fd@tailfill{white}}%
+  }%
+  \def\fd@l{l}\def\fd@r{r}%
+  \fd@shift=0\relax
+  \@tfor\fd@ch:=#3\do{%
+    \ifx\fd@ch\fd@l \advance\fd@shift-1\relax\fi
+    \ifx\fd@ch\fd@r \advance\fd@shift 1\relax\fi
+  }%
+  \sbox\fd@box{\fd@font\shortstack{#5}}%
   \edef\fd@ysep{\fd@sep}%
-  \ifdim\dimexpr\fd@ht\relax>0pt % 高さ指定あり：箱の高さそのものを固定
+  \ifdim\dimexpr\fd@ht\relax>0pt
     \setbox\fd@box=\hbox{\vbox to \dimexpr\fd@ht\relax{\vss\box\fd@box\vss}}%
     \def\fd@ysep{0pt}%
   \fi
   \fd@W=\dimexpr\wd\fd@box+\fd@sep*2\relax
   \fd@H=\dimexpr\ht\fd@box+\dp\fd@box+\fd@ysep*2\relax
-  % 尻尾の形：(\fd@L,\fd@A,\fd@B) = 付け根の深さと左右の x 座標
-  \iffd@left % 右上へ伸びる斜めの尻尾
-    \edef\fd@L{\the\dimexpr\fd@len+.3pt\relax}%
-    \edef\fd@A{\the\dimexpr 0pt-(\fd@L)*1128/1000-(\fd@wid)*3/4\relax}%
-    \edef\fd@B{\the\dimexpr 0pt-(\fd@L)*1128/1000+(\fd@wid)*3/4\relax}%
-    \fd@X=\dimexpr-.5\fd@H-1.8pt\relax
-    % 尻尾の付け根が本体からはみ出さないように横位置を調整
-    \ifdim\fd@X>\dimexpr\fd@A+.5\fd@W-.6pt\relax \fd@X=\dimexpr\fd@A+.5\fd@W-.6pt\relax\fi
-    \ifdim\fd@X<\dimexpr\fd@B-.5\fd@W+.6pt\relax \fd@X=\dimexpr\fd@B-.5\fd@W+.6pt\relax\fi
-  \else
+  \ifnum\fd@dir=2
     \edef\fd@L{\the\dimexpr\fd@len\relax}%
     \edef\fd@A{\the\dimexpr 0pt-(\fd@wid)/2\relax}%
     \edef\fd@B{\the\dimexpr(\fd@wid)/2\relax}%
-    \fd@X=0pt
+    \ifnum\fd@sx<0
+      \fd@X=\dimexpr 0pt-\fd@L-.5\fd@W\relax
+      \fd@tipX=\dimexpr 0pt-(\fd@gap)+\fd@xshift\relax
+    \else
+      \fd@X=\dimexpr\fd@L+.5\fd@W\relax
+      \fd@tipX=\dimexpr(\fd@gap)+\fd@xshift\relax
+    \fi
+    \fd@Y=0pt
+    \fd@tipY=\dimexpr\fd@mid+\fd@yshift\relax
+    \fd@U=\dimexpr\fd@tipY+.5\fd@H\relax
+    \fd@D=\dimexpr.5\fd@H-\fd@tipY\relax
+  \else
+    \ifnum\fd@dir=1
+      \edef\fd@L{\the\dimexpr\fd@len+.3pt\relax}%
+      \edef\fd@A{\the\dimexpr 0pt-(\fd@L)*1128/1000-(\fd@wid)*3/4\relax}%
+      \edef\fd@B{\the\dimexpr 0pt-(\fd@L)*1128/1000+(\fd@wid)*3/4\relax}%
+      \ifnum\fd@sx>0
+        \edef\fd@tmp{\fd@A}%
+        \edef\fd@A{\the\dimexpr 0pt-(\fd@B)\relax}%
+        \edef\fd@B{\the\dimexpr 0pt-(\fd@tmp)\relax}%
+      \fi
+    \else
+      \edef\fd@L{\the\dimexpr\fd@len\relax}%
+      \edef\fd@A{\the\dimexpr 0pt-(\fd@wid)/2\relax}%
+      \edef\fd@B{\the\dimexpr(\fd@wid)/2\relax}%
+    \fi
+    \fd@X=\dimexpr(\fd@A+\fd@B)/2+(\fd@step)*\fd@shift\relax
+    \ifdim\dimexpr\fd@B-.5\fd@W+.6pt\relax>\dimexpr\fd@A+.5\fd@W-.6pt\relax
+      \fd@X=\dimexpr(\fd@A+\fd@B)/2\relax
+    \else
+      \ifdim\fd@X>\dimexpr\fd@A+.5\fd@W-.6pt\relax \fd@X=\dimexpr\fd@A+.5\fd@W-.6pt\relax\fi
+      \ifdim\fd@X<\dimexpr\fd@B-.5\fd@W+.6pt\relax \fd@X=\dimexpr\fd@B-.5\fd@W+.6pt\relax\fi
+    \fi
+    \fd@tipX=\dimexpr\fd@xshift\relax
+    \ifnum\fd@sy<0
+      \fd@Y=\dimexpr 0pt-\fd@L-.5\fd@H\relax
+      \fd@tipY=\dimexpr 0pt-(\fd@drop)+\fd@yshift\relax
+      \fd@U=0pt
+      \fd@D=\dimexpr-\fd@tipY+\fd@L+\fd@H\relax
+      \ifdim\fd@D<\dimexpr\fd@res\relax \fd@D=\dimexpr\fd@res\relax\fi
+    \else
+      \fd@Y=\dimexpr\fd@L+.5\fd@H\relax
+      \fd@tipY=\dimexpr\fd@raise+\fd@yshift\relax
+      \fd@U=\dimexpr\fd@tipY+\fd@L+\fd@H\relax
+      \ifdim\fd@U<\dimexpr\fd@res\relax \fd@U=\dimexpr\fd@res\relax\fi
+      \fd@D=0pt
+    \fi
   \fi
-  \fd@D=\dimexpr\fd@drop+\fd@L+\fd@H\relax
-  \ifdim\fd@D<\dimexpr\fd@res\relax \fd@D=\dimexpr\fd@res\relax\fi
+  \ifdim\fd@U<0pt \fd@U=0pt\fi
+  \ifdim\fd@D<0pt \fd@D=0pt\fi
   \ifmmode\else\leavevmode\fi
-  \vrule width 0pt depth \fd@D
-  \hbox to 0pt{\hss\smash{\lower\dimexpr\fd@drop\relax\hbox{%
+  \vrule width 0pt height \fd@U depth \fd@D\relax
+  \hbox to 0pt{\kern\fd@tipX\smash{\raise\fd@tipY\hbox{%
     \begin{tikzpicture}[baseline=0pt]
       \useasboundingbox (0,0);
-      % 本体の左下 (l,b) と右上 (r,t)
-      \coordinate (lb) at (\dimexpr\fd@X-.5\fd@W\relax, \dimexpr-\fd@L-\fd@H\relax);
-      \coordinate (rt) at (\dimexpr\fd@X+.5\fd@W\relax, -\fd@L);
-      % 付け根は本体の中へ約 1pt 差し込む
-      \pgfmathsetmacro{\fd@s}{(\fd@L+1pt)/\fd@L}
-      \def\fd@tail{(0,0) -- ({\fd@s*\fd@A},{-\fd@s*\fd@L})
-        -- ({\fd@s*\fd@B},{-\fd@s*\fd@L}) -- cycle}
+      \coordinate (lb) at (\dimexpr\fd@X-.5\fd@W\relax, \dimexpr\fd@Y-.5\fd@H\relax);
+      \coordinate (rt) at (\dimexpr\fd@X+.5\fd@W\relax, \dimexpr\fd@Y+.5\fd@H\relax);
+      \ifdim\dimexpr\fd@L\relax>0pt
+        \fd@hastailtrue
+        \pgfmathsetmacro{\fd@s}{(\fd@L+1pt)/\fd@L}%
+        \ifnum\fd@dir=2
+          \def\fd@tail{(0,0) -- ({\fd@sx*\fd@s*\fd@L},{\fd@s*\fd@A})
+            -- ({\fd@sx*\fd@s*\fd@L},{\fd@s*\fd@B}) -- cycle}%
+        \else
+          \def\fd@tail{(0,0) -- ({\fd@s*\fd@A},{\fd@sy*\fd@s*\fd@L})
+            -- ({\fd@s*\fd@B},{\fd@sy*\fd@s*\fd@L}) -- cycle}%
+        \fi
+      \else
+        \fd@hastailfalse
+      \fi
       \begin{scope}[line width=2*\fd@lw]
         \draw[\fd@line, rounded corners=\fd@rad] (lb) rectangle (rt);
-        \draw[\fd@tailline, line join=round] \fd@tail;
+        \iffd@hastail\draw[\fd@tailline, line join=round] \fd@tail;\fi
       \end{scope}
-      \fill[\fd@tailfill] \fd@tail;
+      \iffd@hastail\fill[\fd@tailfill] \fd@tail;\fi
       \fill[\fd@fill, rounded corners=\fd@rad] (lb) rectangle (rt);
-      \node[anchor=north, inner xsep=\fd@sep, inner ysep=\fd@ysep, outer sep=0pt, text=\fd@text]
-        at (\fd@X,-\fd@L) {\usebox\fd@box};
+      \node[anchor=center, inner xsep=\fd@sep, inner ysep=\fd@ysep, outer sep=0pt, text=\fd@text]
+        at (\fd@X,\fd@Y) {\usebox\fd@box};
     \end{tikzpicture}}}\hss}%
   \endgroup
 }

@@ -54,7 +54,7 @@
 \RUBYsetup{J}% pxrubrica2.styをruby->RUBYに一斉変更
 \renewcommand{\kenten}{\KENTEN}%
 \renewcommand{\ruby}{\RUBY}%
-% 最新の鉄TeXに対応--------------------------------------------------
+% 最新の鉄TeXに対応------------------------------------------------
 \resetlastupdate% アップデート日の警告を削除
 
 \providecommand{\注釈}[3][]{}
@@ -784,6 +784,31 @@
 \providecommand{\英文中下線中}[2][5]{%
 \下線{\makebox[#1zw][c]{#2}}%
 }
+
+\let\orig@marukakomi\丸囲み
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \__marukakomi_check:n #1
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_trim_spaces:N \l_tmpa_tl
+    \exp_args:NV \str_case:nnTF \l_tmpa_tl
+      {
+        { + }    { \orig@marukakomi{＋} }
+        { ＋ }   { \orig@marukakomi{＋} }
+        { - }    { \orig@marukakomi{−} }
+        { − }    { \orig@marukakomi{−} }
+        { － }   { \orig@marukakomi{－} }
+      }
+      { }
+      { \orig@marukakomi{\scalebox{.9}{#1}} }
+  }
+
+\RenewDocumentCommand{\丸囲み}{ m }
+  {
+    \__marukakomi_check:n {#1}
+  }
+\ExplSyntaxOff
 % 空白-------------------------------------------------------------
 \newcommand{\qqquad}{\qquad\quad}%
 \newcommand{\qqqquad}{\qqquad\quad}%
