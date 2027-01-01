@@ -66,6 +66,39 @@
     \path[fill=#1!50!black,draw=none] (interior.south west) rectangle node[white]{\huge\bgt{!}} ([xshift=4mm]interior.north west);
     },
   drop fuzzy shadow}
+% newptbox---------------------------------------------
+\newcommand\newptbox@color{}
+\tcbset{
+  ptcolor/.store in=\newptbox@color,
+  ptcolor/.initial=\basiccolor,
+}
+
+\DeclareTColorBox{newptbox}{ m O{} O{} }{%
+  enhanced,
+  ptcolor=\basiccolor,
+  colback=\newptbox@color!10!white,
+  colframe=\newptbox@color!10!white,
+  breakable,
+  arc=0mm,
+  enlarge top by=6mm,
+  before upper=\段落下げ,
+  underlay unbroken and first={%
+    \draw[\newptbox@color,ultra thick] (frame.north west) -- (frame.north east);
+    \draw[\newptbox@color] ([yshift=-.8mm]frame.north west) -- ([yshift=-.8mm]frame.north east);
+    \市松描画[\newptbox@color]{([yshift=1mm]frame.north west)}{#1};
+    \def\newptbox@tmp{#2}%
+    \ifx\newptbox@tmp\@empty\else
+      \node[anchor=west,font=\gtfamily]
+        at ([xshift=2mm,yshift=\dimexpr1mm+.5\ichimatsusize\relax]frame.north west -| ichimatsu-east)
+        {\textgt{#2}};
+    \fi
+  },
+  underlay unbroken and last={%
+    \draw[\newptbox@color,ultra thick] (frame.south west) -- (frame.south east);
+    \draw[\newptbox@color] ([yshift=.8mm]frame.south west) -- ([yshift=.8mm]frame.south east);
+  },
+  #3
+}
 % tilebox----------------------------------------------
 \newlength{\tileboxlength}
 \DeclareTColorBox{tilebox}{ m }{%

@@ -1,5 +1,5 @@
 \NeedsTeXFormat{pLaTeX2e}
-\ProvidesPackage{鉄緑会}[2025/03/14, ver.1.0.0]
+\ProvidesPackage{鉄緑会}[2027/01/01, ver.2.0.0]
 
 \usepackage{tetsuryoku}%
 
@@ -191,22 +191,16 @@
 %    \end{tabular}\hspace{.1zw}}%
 %    %\renewcommand{\arraystretch}{r}%
 %  }%
-
-\newsavebox\uo@main
-\newsavebox\uo@note
 \newdimen\uo@wd
 \newskip\uo@space
-
-\newcommand\uugap{.75zw}       % \uu の本文下端から注記までの隙間（元コード準拠）
-\newcommand\uudepth{1.25zw}    % \uu の行下側に確保する深さ（元コード準拠）
+\newcommand\uugap{.75zw}       % \uu の本文下端から注記までの隙間
+\newcommand\uudepth{1.25zw}    % \uu の行下側に確保する深さ
 \newcommand\oogap{.15zw}       % \oo の本文上端から注記下端までの隙間
 \newcommand\uuextraspace{.2zw} % \uu で空白を挟んだときの上乗せ幅
 \newcommand\ooextraspace{.1zw} % \oo で空白を挟んだときの上乗せ幅
-
 \newcommand\uo@setspace[1]{%
   \uo@space=\fontdimen2\font \@plus\fontdimen3\font \@minus\fontdimen4\font
   \advance\uo@space\dimexpr#1\relax}
-
 \newcommand\uo@prespace[1]{%
   \ifhmode
     \ifdim\lastskip>\z@
@@ -216,7 +210,6 @@
       \fi
     \fi
   \fi}
-
 \newcommand\uo@postspace[1]{%
   \uo@setspace{#1}%
   \futurelet\@let@token\uo@postspace@i}
@@ -226,39 +219,36 @@
   \fi}
 \def\uo@eatspace{\afterassignment\uo@insertspace\let\@let@token= }
 \def\uo@insertspace{\hskip\uo@space}
-
-% #1:星の有無  #2:本体  #3:注記
-\newcommand\uo@setboxes[3]{%
-  \sbox\uo@main{#2}\sbox\uo@note{#3}%
-  \uo@wd=\wd\uo@main
-  \IfBooleanF{#1}{\ifdim\wd\uo@note>\uo@wd \uo@wd=\wd\uo@note \fi}}
+% #1:星の有無 #2:本体 #3:注記 #4:本文用ボックス構築処理
+\newcommand\uo@build[4]{%
+  \begingroup
+    \sbox\z@{#3}%
+    \sbox\tw@{#2}%
+    \uo@wd=\wd\tw@
+    \IfBooleanF{#1}{\ifdim\wd\z@>\uo@wd \uo@wd=\wd\z@ \fi}%
+    #4%
+  \endgroup}
 \newcommand\uo@center[1]{\hb@xt@\uo@wd{\hss#1\hss}}
-
 % \uu*[線の命令]<書体>{本文}{下の注記}
 \DeclareDocumentCommand\uu{ s O{\uline} D<>{\scriptsize} m m }{%
   \uo@prespace\uuextraspace
   \leavevmode
-  \begingroup
-    \uo@setboxes{#1}{#2{#4}}{#3#5}%
+  \uo@build{#1}{#2{\mbox{#4}}}{#3#5}{%
     \vtop{\offinterlineskip
-      \uo@center{\usebox\uo@main}%
+      \uo@center{\box\tw@}%
       \kern\dimexpr\uugap\relax
-      \uo@center{\smash{\usebox\uo@note}}}%
-    \vrule \@width\z@ \@height\z@ \@depth\dimexpr\uudepth\relax
-  \endgroup
+      \uo@center{\smash{\box\z@}}}%
+    \vrule \@width\z@ \@height\z@ \@depth\dimexpr\uudepth\relax}%
   \uo@postspace\uuextraspace}
-
 % \oo*[線の命令]<書体>{本文}{上の注記}
 \DeclareDocumentCommand\oo{ s O{\oline} D<>{\scriptsize} m m }{%
   \uo@prespace\ooextraspace
   \leavevmode
-  \begingroup
-    \uo@setboxes{#1}{#2{#4}}{#3#5}%
+  \uo@build{#1}{#2{\mbox{#4}}}{#3#5}{%
     \vbox{\offinterlineskip
-      \uo@center{\usebox\uo@note}%
+      \uo@center{\box\z@}%
       \kern\dimexpr\oogap\relax
-      \uo@center{\usebox\uo@main}}%
-  \endgroup
+      \uo@center{\box\tw@}}}%
   \uo@postspace\ooextraspace}
 % 数式-------------------------------------------------------------
 \newcommand{\kinji}{{\rm\ensuremath{\ \risingdotseq\ }}}%
