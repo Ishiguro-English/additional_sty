@@ -1,0 +1,188 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{kakko}[2027/01/01 nested brackets]
+\RequirePackage{tikz}
+
+% ---------------- 設定 ----------------
+\newif\ifkk@auto   \kk@autotrue
+\newif\ifkk@keep   \kk@keepfalse
+\pgfkeys{/kakko/.is family, /kakko/.cd,
+  base/.store in=\kk@base,           % 最内の括弧の高さ
+  step/.store in=\kk@step,           % 1段ごとの増分
+  thickness/.store in=\kk@thick,     % 線の太さ
+  thickness step/.store in=\kk@tstep,
+  axis/.store in=\kk@axis,           % 括弧の中心の高さ
+  outer/.store in=\kk@outer,         % 外側のアキ
+  inner/.store in=\kk@inner,         % 内側のアキ
+  color/.store in=\kk@color,
+  max/.store in=\kk@max,             % 自動拡大の上限
+  auto/.is if=kk@auto,               % 自動サイズ
+  keep lines/.is if=kk@keep,         % true:行送りを変えない
+}
+\newcommand\kakkosetup[1]{\pgfkeys{/kakko/.cd,#1}}
+\kakkosetup{base=1.05em, step=.34em, thickness=.065em,
+  thickness step=0em, axis=.34em, outer=.12em, inner=.08em,
+  color=black, max=6}
+
+% ---------------- 内部処理 ----------------
+\newcount\kk@id
+\newcount\kk@lv
+\newcount\kk@n
+\newdimen\kk@H \newdimen\kk@T \newdimen\kk@B
+\newdimen\kk@W \newdimen\kk@t \newdimen\kk@C
+\gdef\kk@stack{}
+\gdef\kk@rerun{0}
+\def\kkrec#1#2{\expandafter\gdef\csname kk@rec@#1\endcsname{#2}}
+\AtBeginDocument{\if@filesw
+  \immediate\write\@auxout{\string\providecommand\string\kkrec[2]{}}\fi}
+
+% 開き括弧
+\def\kk@open#1{\leavevmode\@ifnextchar[{\kk@@open{#1}}{\kk@@open{#1}[]}}
+\def\kk@@open#1[#2]{%
+  \global\advance\kk@id\@ne
+  \def\kk@man{0}%
+  \kk@lv=\@ne
+  \if\relax\detokenize{#2}\relax
+    \ifkk@auto
+      \@ifundefined{kk@rec@\the\kk@id}{}%
+        {\kk@lv=\csname kk@rec@\the\kk@id\endcsname\relax}%
+    \fi
+  \else
+    \kk@lv=#2\relax \def\kk@man{1}%
+  \fi
+  \expandafter\gdef\csname kk@child@\the\kk@id\endcsname{0}%
+  \xdef\kk@stack{\noexpand\kk@frame{#1}{\the\kk@id}{\the\kk@lv}{\kk@man}%
+    \unexpanded\expandafter{\kk@stack}}%
+  % 直前も開き括弧なら改行させない
+  \ifdim\lastkern=1sp \nobreak
+  \else\ifdim\lastskip=\z@ \hskip\dimexpr\kk@outer\relax\@plus.1em\fi\fi
+  \kk@draw{#1}{1}%
+  \nobreak\hskip\dimexpr\kk@inner\relax \kern1sp
+  \ignorespaces}
+
+% 閉じ括弧
+\def\kk@close#1{%
+  \ifx\kk@stack\@empty
+    \PackageError{kakko}{Closing bracket without opening one}{}%
+    \expandafter\@gobble
+  \else
+    \expandafter\@firstofone
+  \fi
+  {\expandafter\kk@pop\kk@stack\@nil{#1}}}
+\def\kk@pop\kk@frame#1#2#3#4#5\@nil#6{%
+  \gdef\kk@stack{#5}%
+  \def\kk@tmp{#1}\def\kk@tmpb{#6}%
+  \ifx\kk@tmp\kk@tmpb\else
+    \PackageWarning{kakko}{Mismatched bracket pair}\fi
+  % この組の「あるべき段数」
+  \ifnum#4=1
+    \kk@n=#3\relax
+  \else
+    \kk@n=\csname kk@child@#2\endcsname\relax \advance\kk@n\@ne
+    \ifnum\kk@n>\kk@max\relax \kk@n=\kk@max\relax\fi
+    \ifkk@auto\ifnum\kk@n=#3\else\gdef\kk@rerun{1}\fi\fi
+  \fi
+  \if@filesw
+    \immediate\write\@auxout{\string\kkrec{#2}{\the\kk@n}}\fi
+  % 親に段数を伝える
+  \ifx\kk@stack\@empty\else
+    \expandafter\kk@parent\kk@stack\@nil
+  \fi
+  \kk@lv=#3\relax
+  \unskip \nobreak\hskip\dimexpr\kk@inner\relax
+  \kk@draw{#6}{-1}%
+  \futurelet\kk@next\kk@after}
+\def\kk@parent\kk@frame#1#2#3#4#5\@nil{%
+  \ifnum\kk@n>\csname kk@child@#2\endcsname\relax
+    \expandafter\xdef\csname kk@child@#2\endcsname{\the\kk@n}%
+  \fi}
+
+% 直後が空白・句読点ならアキを入れない
+\def\kk@after{%
+  \let\kk@do\kk@space
+  \ifx\kk@next\@sptoken \let\kk@do\relax\fi
+  \@tfor\kk@p:=.,;:!?、。，．\do{%
+    \expandafter\ifx\kk@p\kk@next \let\kk@do\relax\fi}%
+  \kk@do}
+\def\kk@space{\hskip\dimexpr\kk@outer\relax\@plus.1em\relax}
+
+% ---------------- 描画 ----------------
+\def\kk@draw#1#2{%
+  \kk@H=\dimexpr\kk@base+(\kk@step)*(\kk@lv-1)\relax
+  \kk@C=\dimexpr\kk@axis\relax
+  \kk@T=\dimexpr\kk@C+\kk@H/2\relax
+  \kk@B=\dimexpr\kk@C-\kk@H/2\relax
+  \kk@t=\dimexpr\kk@thick+(\kk@tstep)*(\kk@lv-1)\relax
+  \csname kk@width@#1\endcsname
+  \ifkk@keep
+    \raisebox{\z@}[\z@][\z@]{\kk@pic{#1}{#2}}%
+  \else
+    \kk@pic{#1}{#2}%
+  \fi}
+\def\kk@pic#1#2{%
+  \tikz[baseline=0pt, xscale=#2, line width=\kk@t,
+        fill=\kk@color, draw=\kk@color]{%
+    \useasboundingbox (0pt,\kk@B) rectangle (\kk@W,\kk@T);
+    \csname kk@shape@#1\endcsname}}
+\def\kk@setw#1#2{\kk@W=\dimexpr#1+(#2)*(\kk@lv-1)\relax}
+
+% （ ） 中央が太く両端が細い丸括弧
+\def\kk@width@round{\kk@setw{.27em}{.035em}}
+\def\kk@shape@round{%
+  \fill (\kk@W,\kk@T)
+    .. controls (-.25\kk@W,\kk@T-.22\kk@H) and (-.25\kk@W,\kk@B+.22\kk@H)
+    .. (\kk@W,\kk@B)
+    .. controls (-.25\kk@W+1.5\kk@t,\kk@B+.22\kk@H)
+        and (-.25\kk@W+1.5\kk@t,\kk@T-.22\kk@H)
+    .. cycle;}
+% ［ ］
+\def\kk@width@square{\kk@setw{.26em}{.015em}}
+\def\kk@shape@square{% 縦線も横線も段数によらず一定の太さ
+  \fill (0pt,\kk@T) -- (\kk@W,\kk@T) -- (\kk@W,\kk@T-.75\kk@t)
+    -- (.9\kk@t,\kk@T-.75\kk@t) -- (.9\kk@t,\kk@B+.75\kk@t)
+    -- (\kk@W,\kk@B+.75\kk@t) -- (\kk@W,\kk@B) -- (0pt,\kk@B) -- cycle;}
+% 〈 〉
+\def\kk@width@angle{\kk@setw{.3em}{.045em}}
+\def\kk@shape@angle{%
+  \fill (\kk@W-.75\kk@t,\kk@T) -- (0pt,\kk@C) -- (\kk@W-.75\kk@t,\kk@B)
+    -- (\kk@W,\kk@B) -- (1.15\kk@t,\kk@C) -- (\kk@W,\kk@T) -- cycle;}
+% ｛ ｝
+\def\kk@width@brace{\kk@setw{.3em}{.03em}}
+\def\kk@shape@brace{%
+  \draw[line cap=round, line join=round] (\kk@W,\kk@T)
+    .. controls (.45\kk@W,\kk@T) and (.45\kk@W,\kk@T-.08\kk@H)
+    .. (.5\kk@W,\kk@T-.22\kk@H)
+    .. controls (.6\kk@W,\kk@C+.1\kk@H) and (.4\kk@W,\kk@C)
+    .. (0pt,\kk@C)
+    .. controls (.4\kk@W,\kk@C) and (.6\kk@W,\kk@C-.1\kk@H)
+    .. (.5\kk@W,\kk@B+.22\kk@H)
+    .. controls (.45\kk@W,\kk@B+.08\kk@H) and (.45\kk@W,\kk@B)
+    .. (\kk@W,\kk@B);}
+% 〔 〕
+\def\kk@width@kikko{\kk@setw{.27em}{.025em}}
+\def\kk@shape@kikko{%
+  \draw (\kk@W,\kk@T) -- (.5\kk@t,\kk@T-.13\kk@H)
+    -- (.5\kk@t,\kk@B+.13\kk@H) -- (\kk@W,\kk@B);}
+% 【 】
+\def\kk@width@sumi{\kk@setw{.34em}{.04em}}
+\def\kk@shape@sumi{%
+  \fill (0pt,\kk@T) -- (\kk@W,\kk@T)
+    .. controls (.15\kk@W,\kk@T-.25\kk@H) and (.15\kk@W,\kk@B+.25\kk@H)
+    .. (\kk@W,\kk@B) -- (0pt,\kk@B) -- cycle;}
+
+\protected\def\［{\kk@open{square}}  \protected\def\］{\kk@close{square}}
+\protected\def\（{\kk@open{round}}   \protected\def\）{\kk@close{round}}
+\protected\def\＜{\kk@open{angle}}   \protected\def\＞{\kk@close{angle}}
+\protected\def\｛{\kk@open{brace}}   \protected\def\｝{\kk@close{brace}}
+\protected\def\〔{\kk@open{kikko}}   \protected\def\〕{\kk@close{kikko}}
+\protected\def\【{\kk@open{sumi}}    \protected\def\】{\kk@close{sumi}}
+
+\AtEndDocument{%
+  \ifx\kk@stack\@empty\else
+    \PackageWarning{kakko}{Some brackets are not closed}\fi
+  \if1\kk@rerun
+    \PackageWarning{kakko}{Bracket sizes changed. Compile again}\fi}
+
+\let\〈\＜
+\let\〉\＞
+
+\endinput

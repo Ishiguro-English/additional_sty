@@ -1,6 +1,9 @@
 \NeedsTeXFormat{pLaTeX2e}
 \ProvidesPackage{構文}[2026/08/22, ver.1.0.1]
 
+\usepackage{矢印}
+\矢印設定{フォント=\gtfamily,文字サイズ=\footnotesize}
+
 %\fboxsep=1pt
 \let\originalfbox\fbox
 \renewcommand{\fbox}[1]{\originalfbox{\vphantom{あ}#1}}

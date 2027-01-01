@@ -5,7 +5,7 @@
 
 % 私家版======================================================================
 % 読み込み---------------------------------------------------------
-\usepackage{ascolorbox,arrowdown,ceo,changecolumnseprule,fukidashi,kcolorbox,setspace,pxrubrica2,
+\usepackage{ascolorbox,arrowdown,ceo,changecolumnseprule,fukidashi,kakko,kcolorbox,setspace,pxrubrica2,
 色,グラフ描画,罫線ノート,小道具,デザイン,%ノート,% \爪と相性が悪い（\checknotedataのせい）ため見送り
 表紙,品詞,吹き出し}%
 \usepackage[explicit]{titlesec}%
@@ -192,26 +192,74 @@
 %    %\renewcommand{\arraystretch}{r}%
 %  }%
 
-\usepackage{stackengine}
-\DeclareDocumentCommand\uu{ O{\uline} D<>{\scriptsize} m m }%
-  {%
-    \bgroup
-    \hspace{0.2zw}%
-    \vphantom{\raisebox{-1.25zw}{あ}}\stackunder[.75zw]{#1{#3}}{\smash{#2#4}}%
-    \hspace{0.2zw}%
-    \egroup
-  }
+\newsavebox\uo@main
+\newsavebox\uo@note
+\newdimen\uo@wd
+\newskip\uo@space
 
+\newcommand\uugap{.75zw}       % \uu の本文下端から注記までの隙間（元コード準拠）
+\newcommand\uudepth{1.25zw}    % \uu の行下側に確保する深さ（元コード準拠）
+\newcommand\oogap{.15zw}       % \oo の本文上端から注記下端までの隙間
+\newcommand\uuextraspace{.2zw} % \uu で空白を挟んだときの上乗せ幅
+\newcommand\ooextraspace{.1zw} % \oo で空白を挟んだときの上乗せ幅
 
-\DeclareDocumentCommand\oo{ O{\oline} D<>{\scriptsize} m m  }%
-  {%
-    {\renewcommand{\arraystretch}{0.65}%
-    \hspace{.1zw}\begin{tabular}[b]{@{}c@{}}%
-      #2#4\\%
-      #1{#3}\\%
-    \end{tabular}\hspace{.1zw}}%
-    \renewcommand{\arraystretch}{r}%
-  }%
+\newcommand\uo@setspace[1]{%
+  \uo@space=\fontdimen2\font \@plus\fontdimen3\font \@minus\fontdimen4\font
+  \advance\uo@space\dimexpr#1\relax}
+
+\newcommand\uo@prespace[1]{%
+  \ifhmode
+    \ifdim\lastskip>\z@
+      \uo@setspace{#1}%
+      \ifdim\lastskip<\uo@space
+        \unskip\hskip\uo@space
+      \fi
+    \fi
+  \fi}
+
+\newcommand\uo@postspace[1]{%
+  \uo@setspace{#1}%
+  \futurelet\@let@token\uo@postspace@i}
+\newcommand\uo@postspace@i{%
+  \ifx\@let@token\@sptoken
+    \expandafter\uo@eatspace
+  \fi}
+\def\uo@eatspace{\afterassignment\uo@insertspace\let\@let@token= }
+\def\uo@insertspace{\hskip\uo@space}
+
+% #1:星の有無  #2:本体  #3:注記
+\newcommand\uo@setboxes[3]{%
+  \sbox\uo@main{#2}\sbox\uo@note{#3}%
+  \uo@wd=\wd\uo@main
+  \IfBooleanF{#1}{\ifdim\wd\uo@note>\uo@wd \uo@wd=\wd\uo@note \fi}}
+\newcommand\uo@center[1]{\hb@xt@\uo@wd{\hss#1\hss}}
+
+% \uu*[線の命令]<書体>{本文}{下の注記}
+\DeclareDocumentCommand\uu{ s O{\uline} D<>{\scriptsize} m m }{%
+  \uo@prespace\uuextraspace
+  \leavevmode
+  \begingroup
+    \uo@setboxes{#1}{#2{#4}}{#3#5}%
+    \vtop{\offinterlineskip
+      \uo@center{\usebox\uo@main}%
+      \kern\dimexpr\uugap\relax
+      \uo@center{\smash{\usebox\uo@note}}}%
+    \vrule \@width\z@ \@height\z@ \@depth\dimexpr\uudepth\relax
+  \endgroup
+  \uo@postspace\uuextraspace}
+
+% \oo*[線の命令]<書体>{本文}{上の注記}
+\DeclareDocumentCommand\oo{ s O{\oline} D<>{\scriptsize} m m }{%
+  \uo@prespace\ooextraspace
+  \leavevmode
+  \begingroup
+    \uo@setboxes{#1}{#2{#4}}{#3#5}%
+    \vbox{\offinterlineskip
+      \uo@center{\usebox\uo@note}%
+      \kern\dimexpr\oogap\relax
+      \uo@center{\usebox\uo@main}}%
+  \endgroup
+  \uo@postspace\ooextraspace}
 % 数式-------------------------------------------------------------
 \newcommand{\kinji}{{\rm\ensuremath{\ \risingdotseq\ }}}%
 \let\近似\kinji%
@@ -798,7 +846,7 @@
         { ＋ }   { \orig@marukakomi{＋} }
         { - }    { \orig@marukakomi{−} }
         { − }    { \orig@marukakomi{−} }
-        { － }   { \orig@marukakomi{－} }
+        { − }   { \orig@marukakomi{−} }
       }
       { }
       { \orig@marukakomi{\scalebox{.9}{#1}} }

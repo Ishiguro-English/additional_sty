@@ -1,9 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{矢印}[2026/12/31 v1.0.1]
-
-\RequirePackage{xcolor}
-\RequirePackage{tikz}
-\usetikzlibrary{arrows.meta, calc}
+\ProvidesPackage{矢印}[2026/12/31 v1.0.0]
 
 \definecolor{m-blue}{HTML}{1D4ED8}
 \definecolor{m-red}{HTML}{B91C1C}
@@ -12,10 +8,17 @@
 \definecolor{m-orange}{HTML}{C2410C}
 \definecolor{m-gray}{HTML}{4B5563}
 
+\newcommand{\yj@setcolor}[2]{%
+  \@ifundefinedcolor{#1}{\def\yj@color{#2}}{\def\yj@color{#1}}%
+}
+
+\newif\ifyj@invmode
 \newdimen\yj@xs
 \newdimen\yj@ys
 \newdimen\yj@xe
 \newdimen\yj@ye
+\newdimen\yj@ryS
+\newdimen\yj@ryE
 \newdimen\yj@ym
 \newdimen\yj@dx
 \newdimen\yj@dy
@@ -23,7 +26,16 @@
 \newdimen\yj@vb
 \newdimen\yj@vmin
 \newdimen\yj@rc
+\newdimen\yj@rco
+\newdimen\yj@rci
 \newdimen\yj@tmpd
+\newdimen\yj@tiplen
+\newdimen\yj@margin
+\newdimen\yj@lx
+\newdimen\yj@rx
+\newdimen\yj@dxdet
+\newdimen\yj@dgap
+\newdimen\yj@dstep
 
 \tikzset{
   yj/line/solid/.style={solid, line width=0.65pt},
@@ -31,36 +43,47 @@
   yj/line/dotted/.style={densely dotted, line width=0.85pt},
   yj/line/double/.style={double, double distance=1.0pt, line width=0.45pt},
   yj/type/-/.style={-},
-  yj/type/equal/.style={-, double, double distance=1.1pt, line width=0.5pt},
+  yj/type/equal/.style={-, solid, line width=0.45pt},
   yj/type/eq/.style={-},
-  yj/tip/triangle/->/.style={-{Triangle[length=3.8pt, width=3.2pt]}},
-  yj/tip/triangle/<-/.style={{Triangle[length=3.8pt, width=3.2pt]}-},
-  yj/tip/triangle/<->/.style={{Triangle[length=3.8pt, width=3.2pt]}-{Triangle[length=3.8pt, width=3.2pt]}},
+  yj/tip/triangle/->/.style={-{Triangle[length=\yj@tiplenstr, width=\yj@tipwidstr]}},
+  yj/tip/triangle/<-/.style={{Triangle[length=\yj@tiplenstr, width=\yj@tipwidstr]}-},
+  yj/tip/triangle/<->/.style={{Triangle[length=\yj@tiplenstr, width=\yj@tipwidstr]}-{Triangle[length=\yj@tiplenstr, width=\yj@tipwidstr]}},
   yj/tip/triangle/-/.style={yj/type/-},
   yj/tip/triangle/equal/.style={yj/type/equal},
   yj/tip/triangle/eq/.style={yj/type/eq},
-  yj/tip/stealth/->/.style={-{Stealth[length=4.2pt, width=3.4pt]}},
-  yj/tip/stealth/<-/.style={{Stealth[length=4.2pt, width=3.4pt]}-},
-  yj/tip/stealth/<->/.style={{Stealth[length=4.2pt, width=3.4pt]}-{Stealth[length=4.2pt, width=3.4pt]}},
+  yj/tip/stealth/->/.style={-{Stealth[length=\yj@tiplenstr, width=\yj@tipwidstr]}},
+  yj/tip/stealth/<-/.style={{Stealth[length=\yj@tiplenstr, width=\yj@tipwidstr]}-},
+  yj/tip/stealth/<->/.style={{Stealth[length=\yj@tiplenstr, width=\yj@tipwidstr]}-{Stealth[length=\yj@tiplenstr, width=\yj@tipwidstr]}},
   yj/tip/stealth/-/.style={yj/type/-},
   yj/tip/stealth/equal/.style={yj/type/equal},
   yj/tip/stealth/eq/.style={yj/type/eq},
-  yj/tip/open/->/.style={-{To[length=3.5pt, width=3.8pt]}},
-  yj/tip/open/<-/.style={{To[length=3.5pt, width=3.8pt]}-},
-  yj/tip/open/<->/.style={{To[length=3.5pt, width=3.8pt]}-{To[length=3.5pt, width=3.8pt]}},
+  yj/tip/open/->/.style={-{To[length=\yj@tiplenstr, width=\yj@tipwidstr]}},
+  yj/tip/open/<-/.style={{To[length=\yj@tiplenstr, width=\yj@tipwidstr]}-},
+  yj/tip/open/<->/.style={{To[length=\yj@tiplenstr, width=\yj@tipwidstr]}-{To[length=\yj@tiplenstr, width=\yj@tipwidstr]}},
   yj/tip/open/-/.style={yj/type/-},
   yj/tip/open/equal/.style={yj/type/equal},
   yj/tip/open/eq/.style={yj/type/eq},
 }
 
-\def\yj@c@up{up}
 \def\yj@c@down{down}
 \def\yj@c@downup{down-up}
 \def\yj@c@updown{up-down}
-\def\yj@c@curve{curve}
+\def\yj@c@cross{cross}
+\def\yj@c@bottom{bottom}
+\def\yj@c@mid{mid}
+\def\yj@c@auto{auto}
+\def\yj@c@none{none}
+\def\yj@c@zv{z-v}
+\def\yj@c@zh{z-h}
+\def\yj@c@le{l-end}
+\def\yj@c@ls{l-start}
+\def\yj@c@left{left}
+\def\yj@c@right{right}
+\def\yj@c@detour{detour}
 \def\yj@c@ortho{ortho}
 \def\yj@c@straight{straight}
 \def\yj@c@eq{eq}
+\def\yj@c@equal{equal}
 \def\yj@c@eqmark{=}
 \def\yj@c@fwd{->}
 \def\yj@c@rev{<-}
@@ -68,6 +91,7 @@
 
 \pgfkeys{
   /yajirushi/.is family, /yajirushi,
+  user/.style={},
   dir/.is choice,
   dir/up/.code={\def\yj@dir{up}},
   dir/上/.code={\def\yj@dir{up}},
@@ -79,6 +103,58 @@
   dir/up-down/.code={\def\yj@dir{up-down}},
   dir/上から下/.code={\def\yj@dir{up-down}},
   dir/上下/.code={\def\yj@dir{up-down}},
+  dir/cross/.code={\def\yj@dir{cross}},
+  dir/行またぎ/.code={\def\yj@dir{cross}},
+  dir/自動/.code={\def\yj@dir{cross}},
+  from-side/.is choice,
+  from-side/auto/.code={\def\yj@fside{auto}},
+  from-side/自動/.code={\def\yj@fside{auto}},
+  from-side/top/.code={\def\yj@fside{top}},
+  from-side/up/.code={\def\yj@fside{top}},
+  from-side/上/.code={\def\yj@fside{top}},
+  from-side/bottom/.code={\def\yj@fside{bottom}},
+  from-side/down/.code={\def\yj@fside{bottom}},
+  from-side/下/.code={\def\yj@fside{bottom}},
+  from-side/mid/.code={\def\yj@fside{mid}},
+  from-side/center/.code={\def\yj@fside{mid}},
+  from-side/中央/.code={\def\yj@fside{mid}},
+  to-side/.is choice,
+  to-side/auto/.code={\def\yj@tside{auto}},
+  to-side/自動/.code={\def\yj@tside{auto}},
+  to-side/top/.code={\def\yj@tside{top}},
+  to-side/up/.code={\def\yj@tside{top}},
+  to-side/上/.code={\def\yj@tside{top}},
+  to-side/bottom/.code={\def\yj@tside{bottom}},
+  to-side/down/.code={\def\yj@tside{bottom}},
+  to-side/下/.code={\def\yj@tside{bottom}},
+  to-side/mid/.code={\def\yj@tside{mid}},
+  to-side/center/.code={\def\yj@tside{mid}},
+  to-side/中央/.code={\def\yj@tside{mid}},
+  route/.is choice,
+  route/auto/.code={\def\yj@route{auto}},
+  route/自動/.code={\def\yj@route{auto}},
+  route/z-v/.code={\def\yj@route{z-v}},
+  route/zv/.code={\def\yj@route{z-v}},
+  route/縦Z/.code={\def\yj@route{z-v}},
+  route/z-h/.code={\def\yj@route{z-h}},
+  route/zh/.code={\def\yj@route{z-h}},
+  route/横Z/.code={\def\yj@route{z-h}},
+  route/l-end/.code={\def\yj@route{l-end}},
+  route/le/.code={\def\yj@route{l-end}},
+  route/終点L/.code={\def\yj@route{l-end}},
+  route/l-start/.code={\def\yj@route{l-start}},
+  route/ls/.code={\def\yj@route{l-start}},
+  route/始点L/.code={\def\yj@route{l-start}},
+  route/left/.code={\def\yj@route{left}},
+  route/左回り/.code={\def\yj@route{left}},
+  route/左迂回/.code={\def\yj@route{left}},
+  route/right/.code={\def\yj@route{right}},
+  route/右回り/.code={\def\yj@route{right}},
+  route/右迂回/.code={\def\yj@route{right}},
+  route/detour/.code={\def\yj@route{detour}},
+  route/迂回/.code={\def\yj@route{detour}},
+  route/回り込み/.code={\def\yj@route{detour}},
+  route/自動迂回/.code={\def\yj@route{detour}},
   style/.is choice,
   style/curve/.code={\def\yj@style{curve}},
   style/曲線/.code={\def\yj@style{curve}},
@@ -139,14 +215,14 @@
     }%
   },
   color@val/黒/.code={\def\yj@color{black}},
-  color@val/青/.code={\def\yj@color{m-blue}},
-  color@val/赤/.code={\def\yj@color{m-red}},
-  color@val/緑/.code={\def\yj@color{m-green}},
-  color@val/紫/.code={\def\yj@color{m-purple}},
-  color@val/橙/.code={\def\yj@color{m-orange}},
-  color@val/オレンジ/.code={\def\yj@color{m-orange}},
-  color@val/灰/.code={\def\yj@color{m-gray}},
-  color@val/グレー/.code={\def\yj@color{m-gray}},
+  color@val/青/.code={\yj@setcolor{taBlue}{m-blue}},
+  color@val/赤/.code={\yj@setcolor{taRed}{m-red}},
+  color@val/緑/.code={\yj@setcolor{taGreen}{m-green}},
+  color@val/紫/.code={\yj@setcolor{taPurple}{m-purple}},
+  color@val/橙/.code={\yj@setcolor{taOrange}{m-orange}},
+  color@val/オレンジ/.code={\yj@setcolor{taOrange}{m-orange}},
+  color@val/灰/.code={\yj@setcolor{taGray}{m-gray}},
+  color@val/グレー/.code={\yj@setcolor{taGray}{m-gray}},
   text-bg/.code={%
     \pgfkeysifdefined{/yajirushi/bg@val/#1/.@cmd}{%
       \pgfkeysalso{/yajirushi/bg@val/#1}%
@@ -179,10 +255,30 @@
   anchor@val/center/.code={\def#1{0.5}},
   anchor@val/右/.code={\def#1{1}},
   anchor@val/right/.code={\def#1{1}},
+  radius/.code={%
+    \def\yj@tmp{#1}%
+    \def\yj@tmp@jp{自動}%
+    \ifx\yj@tmp\yj@tmp@jp
+      \def\yj@rad{auto}%
+    \else
+      \def\yj@rad{#1}%
+    \fi
+  },
+  line-width/.code={%
+    \def\yj@tmp{#1}%
+    \def\yj@tmp@jp{自動}%
+    \ifx\yj@tmp\yj@tmp@jp
+      \def\yj@lw{auto}%
+    \else
+      \def\yj@lw{#1}%
+    \fi
+  },
   height/.store in=\yj@height,
   depth/.store in=\yj@height,
   text/.store in=\yj@text,
   pos/.store in=\yj@pos,
+  label-x/.store in=\yj@lblx,
+  label-y/.store in=\yj@lbly,
   top-offset/.store in=\yj@topoff,
   bot-offset/.store in=\yj@botoff,
   sx/.store in=\yj@sx,
@@ -190,16 +286,34 @@
   ex/.store in=\yj@ex,
   ey/.store in=\yj@ey,
   mid-shift/.store in=\yj@midshift,
+  mid-x/.store in=\yj@midx,
+  bend-from/.store in=\yj@bendfrom,
+  bend-to/.store in=\yj@bendto,
+  detour-gap/.store in=\yj@dgapstr,
+  detour-step/.store in=\yj@dstepstr,
   curve-flat/.store in=\yj@cflat,
+  out/.store in=\yj@out,
+  in/.store in=\yj@in,
+  looseness/.store in=\yj@loose,
+  tip-length/.store in=\yj@tiplenstr,
+  tip-width/.store in=\yj@tipwidstr,
+  font/.store in=\yj@lfont,
   label-size/.store in=\yj@lsize,
+  tikz/.store in=\yj@extra,
   % 日本語オプション名
   向き/.forward to=/yajirushi/dir,
-  形/.forward to=/yajirushi/style,
+  始点側/.forward to=/yajirushi/from-side,
+  終点側/.forward to=/yajirushi/to-side,
+  経路/.forward to=/yajirushi/route,
   形状/.forward to=/yajirushi/style,
+  形/.forward to=/yajirushi/style,
   種類/.forward to=/yajirushi/type,
   矢尻/.forward to=/yajirushi/type,
   先端/.forward to=/yajirushi/tip,
+  先端長さ/.forward to=/yajirushi/tip-length,
+  先端幅/.forward to=/yajirushi/tip-width,
   線種/.forward to=/yajirushi/line,
+  線幅/.forward to=/yajirushi/line-width,
   高さ/.forward to=/yajirushi/height,
   深さ/.forward to=/yajirushi/height,
   色/.forward to=/yajirushi/color,
@@ -207,7 +321,10 @@
   ラベル/.forward to=/yajirushi/text,
   文字背景/.forward to=/yajirushi/text-bg,
   文字位置/.forward to=/yajirushi/pos,
+  文字X/.forward to=/yajirushi/label-x,
+  文字Y/.forward to=/yajirushi/label-y,
   文字サイズ/.forward to=/yajirushi/label-size,
+  フォント/.forward to=/yajirushi/font,
   上余白/.forward to=/yajirushi/top-offset,
   下余白/.forward to=/yajirushi/bot-offset,
   始点X/.forward to=/yajirushi/sx,
@@ -217,18 +334,36 @@
   始点位置/.forward to=/yajirushi/from-pos,
   終点位置/.forward to=/yajirushi/to-pos,
   中間移動/.forward to=/yajirushi/mid-shift,
+  中間X/.forward to=/yajirushi/mid-x,
+  始点折れ/.forward to=/yajirushi/bend-from,
+  終点折れ/.forward to=/yajirushi/bend-to,
+  迂回余白/.forward to=/yajirushi/detour-gap,
+  迂回高さ/.forward to=/yajirushi/detour-step,
   丸み/.forward to=/yajirushi/curve-flat,
+  角丸/.forward to=/yajirushi/radius,
+  始点角度/.forward to=/yajirushi/out,
+  終点角度/.forward to=/yajirushi/in,
+  膨らみ/.forward to=/yajirushi/looseness,
+  描画オプション/.forward to=/yajirushi/tikz,
   default/.style={
     dir=up,
+    from-side=auto,
+    to-side=auto,
+    route=auto,
     style=curve,
     type=->,
     tip=triangle,
+    tip-length=3.8pt,
+    tip-width=3.2pt,
     line=solid,
+    line-width=auto,
     height=7pt,
     color=black,
     text={},
-    text-bg=white,
+    text-bg=none,
     pos=0.5,
+    label-x=0pt,
+    label-y=0pt,
     top-offset=8.2pt,
     bot-offset=4.2pt,
     sx=0pt,
@@ -238,22 +373,77 @@
     from-pos=0.5,
     to-pos=0.5,
     mid-shift=0pt,
+    mid-x=0pt,
+    bend-from={},
+    bend-to={},
+    detour-gap=6pt,
+    detour-step=5.5pt,
     curve-flat=0.15,
+    radius=auto,
+    out={},
+    in={},
+    looseness=1,
+    tikz={},
+    font=\normalfont,
     label-size={\fontsize{7pt}{7.5pt}\selectfont},
   },
 }
 
-\DeclareRobustCommand{\マーク}[2][]{%
-  \if\relax\detokenize{#1}\relax
-    #2%
-  \else
-    \leavevmode
-    \tikz[remember picture, overlay, baseline=0pt]{\coordinate (#1-s) at (0,0);}%
-    \nobreak
-    #2%
-    \nobreak
-    \tikz[remember picture, overlay, baseline=0pt]{\coordinate (#1-e) at (0,0);}%
+% 全体設定コマンド（星なし：追記・上書き／星あり：リセット後に設定）
+\newcommand{\矢印設定}{%
+  \@ifstar\yj@set@reset\yj@set@append
+}
+\newcommand{\yj@set@append}[1]{%
+  \pgfkeys{/yajirushi/user/.append style={#1}}%
+}
+\newcommand{\yj@set@reset}[1]{%
+  \pgfkeys{/yajirushi/user/.style={#1}}%
+}
+\newcommand{\矢印設定初期化}{%
+  \pgfkeys{/yajirushi/user/.style={}}%
+}
+
+\DeclareRobustCommand{\マーク}{%
+  \@ifnextchar<{\yj@mark@bg}{\yj@mark@bg<>}%
+}
+\def\yj@mark@bg<#1>{%
+  \@ifnextchar[{\yj@mark@body{#1}}{\yj@mark@body{#1}[]}%
+}
+\def\yj@mark@body#1[#2]#3{%
+  \yj@ulbegin{#1}{#2}\nobreak#3\nobreak\yj@ulend{#1}{#2}%
+}
+\newcount\yj@hlcnt
+\newsavebox\yj@markbox
+\gdef\yj@hlstack{}
+\newcommand{\yj@ulbegin}[2]{%
+  \leavevmode
+  \if\relax\detokenize{#2}\relax\else
+    \tikz[remember picture, overlay, baseline=0pt]{\coordinate (#2-s) at (0,0);}%
   \fi
+  \if\relax\detokenize{#1}\relax\else
+    \global\advance\yj@hlcnt by 1
+    \xdef\yj@hlstack{{\the\yj@hlcnt}\unexpanded\expandafter{\yj@hlstack}}%
+    \tikz[remember picture, overlay, baseline=0pt]{\coordinate (yj@hl\the\yj@hlcnt) at (0,0);}%
+  \fi
+}
+\newcommand{\yj@ulend}[2]{%
+  \if\relax\detokenize{#1}\relax\else
+    \expandafter\yj@hlpop\yj@hlstack\@nil{#1}%
+  \fi
+  \if\relax\detokenize{#2}\relax\else
+    \tikz[remember picture, overlay, baseline=0pt]{\coordinate (#2-e) at (0,0);}%
+  \fi
+}
+\def\yj@hlpop#1#2\@nil#3{%
+  \gdef\yj@hlstack{#2}%
+  \begingroup
+    \pgfkeys{/yajirushi, color=#3}%
+    \sbox\yj@markbox{Ag}%
+    \tikz[remember picture, overlay, baseline=0pt]{%
+      \path[fill=\yj@color, blend mode=multiply]
+        ($(yj@hl#1)+(-1pt,{-\dp\yj@markbox-1pt})$)
+        rectangle (1pt,{\ht\yj@markbox+1pt});}%
+  \endgroup
 }
 
 \newcommand{\yj@defpoint}[3]{%
@@ -264,12 +454,95 @@
   }%
 }
 
+\newcommand{\yj@setdblrc}{%
+  \ifdim\yj@rc>0.3pt
+    \yj@rco=\yj@rc \advance\yj@rco by 0.7pt
+    \yj@rci=\yj@rc \advance\yj@rci by -0.7pt
+    \ifdim\yj@rci<0pt \yj@rci=0pt \fi
+    \ifdim\yj@dx>0pt
+      \yj@tmpd=\yj@dx \advance\yj@tmpd by -\yj@rci
+      \ifdim\yj@rco>\yj@tmpd
+        \ifdim\yj@dx<1.5pt
+          \yj@rco=0pt \yj@rci=0pt
+        \else
+          \yj@rco=\yj@tmpd
+        \fi
+      \fi
+    \fi
+  \else
+    \yj@rco=0pt \yj@rci=0pt
+  \fi
+}
+
+\newcommand{\yj@stroke}[3]{%
+  \ifnum\yj@haslbl=1\relax
+    \ifx\yj@textbg\yj@c@none
+      \path[#1] #2 node[yj/@lbl] (yj-L) {\yj@text} #3;
+      \begin{scope}[even odd rule]
+        \clip
+          ($(yj-L)+(-50cm,-50cm)$) rectangle ($(yj-L)+(50cm,50cm)$)
+          (yj-L.south west) rectangle (yj-L.north east);
+        \draw[yj/@path, #1] #2 #3;
+      \end{scope}
+    \else
+      \draw[yj/@path, #1] #2 #3;
+      \path[#1] #2 node[yj/@lbl]{\yj@text} #3;
+    \fi
+  \else
+    \draw[yj/@path, #1] #2 #3;
+  \fi
+}
+
+% 透過平行2本線（両端フラット揃え・角丸同心円対応）
+\newcommand{\yj@stroke@pair}[4]{%
+  \ifnum\yj@haslbl=1\relax
+    \ifx\yj@textbg\yj@c@none
+      \path #1 node[yj/@lbl] (yj-L) {\yj@text} #2;
+      \begin{scope}[even odd rule]
+        \clip
+          ($(yj-L)+(-50cm,-50cm)$) rectangle ($(yj-L)+(50cm,50cm)$)
+          (yj-L.south west) rectangle (yj-L.north east);
+        \draw[yj/@path] #3;
+        \draw[yj/@path] #4;
+      \end{scope}
+    \else
+      \draw[yj/@path] #3;
+      \draw[yj/@path] #4;
+      \path #1 node[yj/@lbl]{\yj@text} #2;
+    \fi
+  \else
+    \draw[yj/@path] #3;
+    \draw[yj/@path] #4;
+  \fi
+}
+
+% 行またぎの中間点 yj-M を決定（始点折れ / 終点折れ / 中間移動 / 2行以上自動回避）
+\newcommand{\yj@calcM}{%
+  \coordinate (yj-M) at ($(yj-S)!0.5!(yj-E) + ({\yj@midx}, 0pt)$);
+  \if\relax\detokenize\expandafter{\yj@bendfrom}\relax
+    \if\relax\detokenize\expandafter{\yj@bendto}\relax
+      \yj@tmpd=\yj@midshift\relax
+      \ifdim\yj@tmpd=0pt
+        \ifdim\yj@dy>22pt
+          \coordinate (yj-M) at ($(yj-M |- yj-S) + (0pt, {\yj@dsy*5pt})$);
+        \fi
+      \else
+        \coordinate (yj-M) at ($(yj-M) + (0pt, {\yj@midshift})$);
+      \fi
+    \else
+      \coordinate (yj-M) at ($(yj-M |- yj-E) + (0pt, {-\yj@dsy*(\yj@bendto)})$);
+    \fi
+  \else
+    \coordinate (yj-M) at ($(yj-M |- yj-S) + (0pt, {\yj@dsy*(\yj@bendfrom)})$);
+  \fi
+}
+
 \newcommand{\yj@draw}[3]{%
   \begingroup
-  \pgfkeys{/yajirushi, default, #1}%
+  \pgfkeys{/yajirushi, default, user, #1}%
   \ifx\yj@type\yj@c@eq
     \if\relax\detokenize\expandafter{\yj@text}\relax
-      \def\yj@text{\!\丸囲み{\bgt{＝}}\!}%
+      \def\yj@text{\!\丸囲み{\gt{＝}}\!}%
     \fi
   \fi
   \def\yj@ready{1}%
@@ -279,27 +552,61 @@
     \begin{tikzpicture}[remember picture, overlay]
       \yj@defpoint{yj-raw-s}{#2}{\yj@frompos}
       \yj@defpoint{yj-raw-e}{#3}{\yj@topos}
+      \pgfextracty{\yj@ryS}{\pgfpointanchor{yj-raw-s}{center}}%
+      \pgfextracty{\yj@ryE}{\pgfpointanchor{yj-raw-e}{center}}%
+      % 既定の始点側・終点側と行またぎフラグを決定
+      \def\yj@sside@def{top}%
+      \def\yj@eside@def{top}%
+      \def\yj@sign{1}%
+      \def\yj@cross{0}%
       \ifx\yj@dir\yj@c@down
-        \coordinate (yj-S) at ($(yj-raw-s) + ({\yj@sx}, {-(\yj@botoff) + (\yj@sy)})$);
-        \coordinate (yj-E) at ($(yj-raw-e) + ({\yj@ex}, {-(\yj@botoff) + (\yj@ey)})$);
+        \def\yj@sside@def{bottom}%
+        \def\yj@eside@def{bottom}%
         \def\yj@sign{-1}%
-        \def\yj@cross{0}%
       \else\ifx\yj@dir\yj@c@downup
-        \coordinate (yj-S) at ($(yj-raw-s) + ({\yj@sx}, {-(\yj@botoff) + (\yj@sy)})$);
-        \coordinate (yj-E) at ($(yj-raw-e) + ({\yj@ex}, {(\yj@topoff) + (\yj@ey)})$);
-        \def\yj@sign{-1}%
+        \def\yj@sside@def{top}%
+        \def\yj@eside@def{bottom}%
+        \def\yj@sign{1}%
         \def\yj@cross{1}%
       \else\ifx\yj@dir\yj@c@updown
-        \coordinate (yj-S) at ($(yj-raw-s) + ({\yj@sx}, {(\yj@topoff) + (\yj@sy)})$);
-        \coordinate (yj-E) at ($(yj-raw-e) + ({\yj@ex}, {-(\yj@botoff) + (\yj@ey)})$);
-        \def\yj@sign{1}%
+        \def\yj@sside@def{bottom}%
+        \def\yj@eside@def{top}%
+        \def\yj@sign{-1}%
         \def\yj@cross{1}%
+      \else\ifx\yj@dir\yj@c@cross
+        \yj@tmpd=\yj@ryE \advance\yj@tmpd by -\yj@ryS
+        \ifdim\yj@tmpd>4pt
+          \def\yj@sside@def{top}%
+          \def\yj@eside@def{bottom}%
+          \def\yj@sign{1}%
+          \def\yj@cross{1}%
+        \else\ifdim\yj@tmpd<-4pt
+          \def\yj@sside@def{bottom}%
+          \def\yj@eside@def{top}%
+          \def\yj@sign{-1}%
+          \def\yj@cross{1}%
+        \fi\fi
+      \fi\fi\fi\fi
+      % 手動の始点側・終点側で上書き
+      \ifx\yj@fside\yj@c@auto \let\yj@sside\yj@sside@def \else \let\yj@sside\yj@fside \fi
+      \ifx\yj@tside\yj@c@auto \let\yj@eside\yj@eside@def \else \let\yj@eside\yj@tside \fi
+      \ifx\yj@sside\yj@eside \else \def\yj@cross{1}\fi
+      % 始点座標 yj-S
+      \ifx\yj@sside\yj@c@bottom
+        \coordinate (yj-S) at ($(yj-raw-s) + ({\yj@sx}, {-(\yj@botoff) + (\yj@sy)})$);
+      \else\ifx\yj@sside\yj@c@mid
+        \coordinate (yj-S) at ($(yj-raw-s) + ({\yj@sx}, {0.35*(\yj@topoff) + (\yj@sy)})$);
       \else
         \coordinate (yj-S) at ($(yj-raw-s) + ({\yj@sx}, {(\yj@topoff) + (\yj@sy)})$);
+      \fi\fi
+      % 終点座標 yj-E
+      \ifx\yj@eside\yj@c@bottom
+        \coordinate (yj-E) at ($(yj-raw-e) + ({\yj@ex}, {-(\yj@botoff) + (\yj@ey)})$);
+      \else\ifx\yj@eside\yj@c@mid
+        \coordinate (yj-E) at ($(yj-raw-e) + ({\yj@ex}, {0.35*(\yj@topoff) + (\yj@ey)})$);
+      \else
         \coordinate (yj-E) at ($(yj-raw-e) + ({\yj@ex}, {(\yj@topoff) + (\yj@ey)})$);
-        \def\yj@sign{1}%
-        \def\yj@cross{0}%
-      \fi\fi\fi
+      \fi\fi
       \pgfextractx{\yj@xs}{\pgfpointanchor{yj-S}{center}}%
       \pgfextracty{\yj@ys}{\pgfpointanchor{yj-S}{center}}%
       \pgfextractx{\yj@xe}{\pgfpointanchor{yj-E}{center}}%
@@ -308,15 +615,32 @@
       \ifdim\yj@dx<0pt \yj@dx=-\yj@dx \fi
       \yj@dy=\yj@ye \advance\yj@dy by -\yj@ys
       \ifdim\yj@dy<0pt \yj@dy=-\yj@dy \fi
+      \def\yj@dblmode{0}%
+      \ifx\yj@type\yj@c@equal \def\yj@dblmode{1}\fi
+      \ifdim\yj@xe<\yj@xs \def\yj@dsx{-1}\else \def\yj@dsx{1}\fi
+      \ifdim\yj@ye<\yj@ys \def\yj@dsy{-1}\else \def\yj@dsy{1}\fi
+      \yj@tiplen=\yj@tiplenstr\relax
+      \yj@margin=\yj@tiplen \advance\yj@margin by 0.6pt
+      \ifx\yj@lw\yj@c@auto
+        \tikzset{yj/@lw/.style={}}%
+      \else
+        \tikzset{yj/@lw/.style={line width=\yj@lw}}%
+      \fi
+      \edef\yj@setextra{\noexpand\tikzset{yj/@extra/.style={\unexpanded\expandafter{\yj@extra}}}}%
+      \yj@setextra
       \tikzset{
         yj/@path/.style={
           draw=\yj@color,
           yj/line/\yj@line,
+          yj/@lw,
           yj/tip/\yj@tip/\yj@type,
+          yj/@extra,
         },
         yj/@lbl/.style={
           pos=\yj@pos,
           anchor=center,
+          xshift=\yj@lblx,
+          yshift=\yj@lbly,
           draw=none,
           solid,
           text=\yj@color,
@@ -324,7 +648,7 @@
           inner xsep=1.5pt,
           inner ysep=0.6pt,
           rounded corners=1pt,
-          font=\yj@lsize,
+          font={\normalfont\yj@lfont\yj@lsize},
         },
       }
       \if\relax\detokenize\expandafter{\yj@text}\relax
@@ -332,15 +656,154 @@
       \else
         \def\yj@haslbl{1}%
       \fi
-      \ifx\yj@style\yj@c@straight
-        \ifnum\yj@haslbl=1\relax
-          \draw[yj/@path] (yj-S) -- node[yj/@lbl]{\yj@text} (yj-E);
+      % 余白迂回モード判定（1:左回り / 2:右回り / 3:自動迂回）
+      \def\yj@isdetour{0}%
+      \ifx\yj@route\yj@c@left \def\yj@isdetour{1}\fi
+      \ifx\yj@route\yj@c@right \def\yj@isdetour{2}\fi
+      \ifx\yj@route\yj@c@detour \def\yj@isdetour{3}\fi
+      % 手動角度（out / in）が指定されているか判定
+      \def\yj@hasang{0}%
+      \if\relax\detokenize\expandafter{\yj@out}\relax\else\def\yj@hasang{1}\fi
+      \if\relax\detokenize\expandafter{\yj@in}\relax\else\def\yj@hasang{1}\fi
+      \ifnum\yj@hasang=1\relax
+        \if\relax\detokenize\expandafter{\yj@out}\relax
+          \def\yj@toopt{in=\yj@in, looseness=\yj@loose}%
+        \else\if\relax\detokenize\expandafter{\yj@in}\relax
+          \def\yj@toopt{out=\yj@out, looseness=\yj@loose}%
         \else
-          \draw[yj/@path] (yj-S) -- (yj-E);
+          \def\yj@toopt{out=\yj@out, in=\yj@in, looseness=\yj@loose}%
+        \fi\fi
+        \edef\yj@setto{\noexpand\tikzset{yj/@to/.style={\yj@toopt}}}%
+        \yj@setto
+        \ifnum\yj@dblmode=1\relax
+          \yj@stroke@pair{(yj-S) to[yj/@to]}{(yj-E)}
+            {($(yj-S)!0.7pt!90:(yj-E)$) to[yj/@to] ($(yj-E)!0.7pt!-90:(yj-S)$)}
+            {($(yj-S)!0.7pt!-90:(yj-E)$) to[yj/@to] ($(yj-E)!0.7pt!90:(yj-S)$)}
+        \else
+          \yj@stroke{}{(yj-S) to[yj/@to]}{(yj-E)}
+        \fi
+      \else\ifnum\yj@isdetour>0\relax
+        % 余白迂回折れ線（複数行またぎで本文を横切らない）
+        \ifyj@invmode
+          \coordinate (yj-orig-l) at (0pt, 0pt);
+          \coordinate (yj-orig-r) at (\linewidth, 0pt);
+          \pgfextractx{\yj@lx}{\pgfpointanchor{yj-orig-l}{center}}%
+          \pgfextractx{\yj@rx}{\pgfpointanchor{yj-orig-r}{center}}%
+          \ifdim\yj@xs<\yj@lx \yj@lx=\yj@xs \fi
+          \ifdim\yj@xe<\yj@lx \yj@lx=\yj@xe \fi
+          \ifdim\yj@xs>\yj@rx \yj@rx=\yj@xs \fi
+          \ifdim\yj@xe>\yj@rx \yj@rx=\yj@xe \fi
+        \else
+          \ifdim\yj@xs<\yj@xe \yj@lx=\yj@xs \yj@rx=\yj@xe \else \yj@lx=\yj@xe \yj@rx=\yj@xs \fi
+        \fi
+        \ifnum\yj@isdetour=3\relax
+          \yj@va=\yj@xs \advance\yj@va by -\yj@lx
+          \advance\yj@va by \yj@xe \advance\yj@va by -\yj@lx
+          \yj@vb=\yj@rx \advance\yj@vb by -\yj@xs
+          \advance\yj@vb by \yj@rx \advance\yj@vb by -\yj@xe
+          \ifdim\yj@va<\yj@vb
+            \def\yj@isdetour{1}%
+          \else
+            \def\yj@isdetour{2}%
+          \fi
+        \fi
+        \yj@dgap=\yj@dgapstr\relax
+        \ifnum\yj@isdetour=1\relax
+          \yj@dxdet=\yj@lx \advance\yj@dxdet by -\yj@dgap
+          \def\yj@detdir{-1}%
+        \else
+          \yj@dxdet=\yj@rx \advance\yj@dxdet by \yj@dgap
+          \def\yj@detdir{1}%
+        \fi
+        \yj@tmpd=\yj@midx\relax
+        \advance\yj@dxdet by \yj@tmpd
+        \yj@dstep=\yj@dstepstr\relax
+        \ifx\yj@sside\yj@c@mid
+          \yj@tmpd=\yj@dxdet \advance\yj@tmpd by -\yj@xs
+          \coordinate (yj-D1) at ($(yj-S) + (\the\yj@tmpd, 0pt)$);
+          \def\yj@det@pre{(yj-S) -- (yj-D1) --}%
+          \yj@va=\yj@tmpd \ifdim\yj@va<0pt \yj@va=-\yj@va \fi
+        \else
+          \ifx\yj@sside\yj@c@bottom \def\yj@ssign{-1}\else \def\yj@ssign{1}\fi
+          \coordinate (yj-S1) at ($(yj-S) + (0pt, {\yj@ssign*\the\yj@dstep})$);
+          \yj@tmpd=\yj@dxdet \advance\yj@tmpd by -\yj@xs
+          \coordinate (yj-D1) at ($(yj-S1) + (\the\yj@tmpd, 0pt)$);
+          \def\yj@det@pre{(yj-S) -- (yj-S1) -- (yj-D1) --}%
+          \yj@va=\yj@dstep
+        \fi
+        \ifx\yj@eside\yj@c@mid
+          \coordinate (yj-D2) at (yj-D1 |- yj-E);
+          \def\yj@det@post{(yj-D2) -- (yj-E)}%
+          \yj@vb=\yj@dxdet \advance\yj@vb by -\yj@xe
+          \ifdim\yj@vb<0pt \yj@vb=-\yj@vb \fi
+        \else
+          \ifx\yj@eside\yj@c@bottom \def\yj@esign{-1}\else \def\yj@esign{1}\fi
+          \coordinate (yj-E1) at ($(yj-E) + (0pt, {\yj@esign*\the\yj@dstep})$);
+          \coordinate (yj-D2) at (yj-D1 |- yj-E1);
+          \def\yj@det@post{(yj-D2) -- (yj-E1) -- (yj-E)}%
+          \yj@vb=\yj@dstep
+        \fi
+        \ifx\yj@rad\yj@c@auto
+          \yj@tmpd=\yj@va
+          \ifx\yj@type\yj@c@rev \advance\yj@tmpd by -\yj@tiplen \advance\yj@tmpd by -0.2pt
+          \else\ifx\yj@type\yj@c@both \advance\yj@tmpd by -\yj@tiplen \advance\yj@tmpd by -0.2pt
+          \else \divide\yj@tmpd by 2
+          \fi\fi
+          \yj@rc=\yj@vb
+          \ifx\yj@type\yj@c@fwd \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+          \else\ifx\yj@type\yj@c@both \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+          \else \divide\yj@rc by 2
+          \fi\fi
+          \ifdim\yj@tmpd<\yj@rc \yj@rc=\yj@tmpd \fi
+          \ifdim\yj@rc>2pt \yj@rc=2pt \fi
+          \ifdim\yj@rc<0pt \yj@rc=0pt \fi
+        \else
+          \yj@rc=\yj@rad\relax
+          \ifdim\yj@rc<0pt \yj@rc=0pt \fi
+        \fi
+        \ifnum\yj@dblmode=1\relax
+          \yj@setdblrc
+          \ifx\yj@sside\yj@c@mid
+            \def\yj@det@pA{($(yj-S)+(0pt,{-\yj@dsy*0.7pt})$) -- ($(yj-D1)+({\yj@detdir*0.7pt},{-\yj@dsy*0.7pt})$) --}%
+            \def\yj@det@pB{($(yj-S)+(0pt,{\yj@dsy*0.7pt})$) -- ($(yj-D1)+({-\yj@detdir*0.7pt},{\yj@dsy*0.7pt})$) --}%
+          \else
+            \def\yj@det@pA{($(yj-S)+({-\yj@detdir*0.7pt},0pt)$) -- ($(yj-S1)+({-\yj@detdir*0.7pt},{-\yj@dsy*0.7pt})$) -- ($(yj-D1)+({\yj@detdir*0.7pt},{-\yj@dsy*0.7pt})$) --}%
+            \def\yj@det@pB{($(yj-S)+({\yj@detdir*0.7pt},0pt)$) -- ($(yj-S1)+({\yj@detdir*0.7pt},{\yj@dsy*0.7pt})$) -- ($(yj-D1)+({-\yj@detdir*0.7pt},{\yj@dsy*0.7pt})$) --}%
+          \fi
+          \ifx\yj@eside\yj@c@mid
+            \def\yj@det@qA{($(yj-D2)+({\yj@detdir*0.7pt},{\yj@dsy*0.7pt})$) -- ($(yj-E)+(0pt,{\yj@dsy*0.7pt})$)}%
+            \def\yj@det@qB{($(yj-D2)+({-\yj@detdir*0.7pt},{-\yj@dsy*0.7pt})$) -- ($(yj-E)+(0pt,{-\yj@dsy*0.7pt})$)}%
+          \else
+            \def\yj@det@qA{($(yj-D2)+({\yj@detdir*0.7pt},{\yj@dsy*0.7pt})$) -- ($(yj-E1)+({-\yj@detdir*0.7pt},{\yj@dsy*0.7pt})$) -- ($(yj-E)+({-\yj@detdir*0.7pt},0pt)$)}%
+            \def\yj@det@qB{($(yj-D2)+({-\yj@detdir*0.7pt},{-\yj@dsy*0.7pt})$) -- ($(yj-E1)+({\yj@detdir*0.7pt},{-\yj@dsy*0.7pt})$) -- ($(yj-E)+({\yj@detdir*0.7pt},0pt)$)}%
+          \fi
+          \edef\yj@det@call{%
+            \noexpand\yj@stroke@pair
+              {\unexpanded\expandafter{\yj@det@pre}}%
+              {\unexpanded\expandafter{\yj@det@post}}%
+              {[rounded corners=\the\yj@rco] \unexpanded\expandafter{\yj@det@pA} \unexpanded\expandafter{\yj@det@qA}}%
+              {[rounded corners=\the\yj@rci] \unexpanded\expandafter{\yj@det@pB} \unexpanded\expandafter{\yj@det@qB}}%
+          }%
+          \yj@det@call
+        \else
+          \edef\yj@det@call{%
+            \noexpand\yj@stroke{rounded corners=\the\yj@rc}%
+              {\unexpanded\expandafter{\yj@det@pre}}%
+              {\unexpanded\expandafter{\yj@det@post}}%
+          }%
+          \yj@det@call
+        \fi
+      \else\ifx\yj@style\yj@c@straight
+        \ifnum\yj@dblmode=1\relax
+          \yj@stroke@pair{(yj-S) --}{(yj-E)}
+            {($(yj-S)!0.7pt!90:(yj-E)$) -- ($(yj-E)!0.7pt!-90:(yj-S)$)}
+            {($(yj-S)!0.7pt!-90:(yj-E)$) -- ($(yj-E)!0.7pt!90:(yj-S)$)}
+        \else
+          \yj@stroke{}{(yj-S) --}{(yj-E)}
         \fi
       \else\ifx\yj@style\yj@c@ortho
         \ifnum\yj@cross=1\relax
-          \coordinate (yj-M) at ($(yj-S)!0.5!(yj-E) + (0pt, {\yj@midshift})$);
+          \yj@calcM
           \pgfextracty{\yj@ym}{\pgfpointanchor{yj-M}{center}}%
           \yj@va=\yj@ym \advance\yj@va by -\yj@ys
           \ifdim\yj@va<0pt \yj@va=-\yj@va \fi
@@ -349,132 +812,210 @@
           \ifdim\yj@va<\yj@vb \yj@vmin=\yj@va \else \yj@vmin=\yj@vb \fi
           % 0:縦Z型 / 1:終点L字 / 2:始点L字 / 3:水平Z型 / 4:直線
           \def\yj@mode{3}%
-          \ifx\yj@type\yj@c@fwd
-            \ifdim\yj@vb<4.2pt
-              \ifdim\yj@dy<4.2pt \else \ifdim\yj@dx<6pt \else \def\yj@mode{1}\fi \fi
-            \else
-              \ifdim\yj@va<0.5pt
-                \ifdim\yj@dx<6pt \else \def\yj@mode{1}\fi
-              \else
-                \def\yj@mode{0}%
-              \fi
-            \fi
-          \else\ifx\yj@type\yj@c@rev
-            \ifdim\yj@va<4.2pt
-              \ifdim\yj@dy<4.2pt \else \ifdim\yj@dx<6pt \else \def\yj@mode{2}\fi \fi
-            \else
-              \ifdim\yj@vb<0.5pt
-                \ifdim\yj@dx<6pt \else \def\yj@mode{2}\fi
-              \else
-                \def\yj@mode{0}%
-              \fi
-            \fi
-          \else\ifx\yj@type\yj@c@both
-            \ifdim\yj@vmin<4.2pt \else \def\yj@mode{0}\fi
+          \ifx\yj@route\yj@c@zv
+            \def\yj@mode{0}%
+          \else\ifx\yj@route\yj@c@le
+            \def\yj@mode{1}%
+          \else\ifx\yj@route\yj@c@ls
+            \def\yj@mode{2}%
+          \else\ifx\yj@route\yj@c@zh
+            \def\yj@mode{3}%
           \else
-            \ifdim\yj@vmin<0.5pt \else \def\yj@mode{0}\fi
-          \fi\fi\fi
-          \ifnum\yj@mode=3\relax
-            \ifdim\yj@dx<12pt \def\yj@mode{4}\fi
-          \fi
+            % 自動ルーティング
+            \ifx\yj@type\yj@c@fwd
+              \ifdim\yj@dy<\yj@margin
+                \def\yj@mode{3}%
+              \else
+                \ifdim\yj@vb<\yj@margin
+                  \yj@tmpd=\yj@margin \advance\yj@tmpd by 1.0pt
+                  \ifdim\yj@dy<\yj@tmpd
+                    \ifdim\yj@dx<6pt \def\yj@mode{4}\else \def\yj@mode{1}\fi
+                  \else
+                    \ifdim\yj@ye>\yj@ys
+                      \coordinate (yj-M) at ($(yj-E) + (0pt, {-\the\yj@margin})$);
+                    \else
+                      \coordinate (yj-M) at ($(yj-E) + (0pt, {\the\yj@margin})$);
+                    \fi
+                    \yj@vb=\yj@margin
+                    \yj@va=\yj@dy \advance\yj@va by -\yj@margin
+                    \def\yj@mode{0}%
+                  \fi
+                \else
+                  \ifdim\yj@va<0.5pt
+                    \ifdim\yj@dx<6pt \def\yj@mode{4}\else \def\yj@mode{1}\fi
+                  \else
+                    \def\yj@mode{0}%
+                  \fi
+                \fi
+              \fi
+            \else\ifx\yj@type\yj@c@rev
+              \ifdim\yj@dy<\yj@margin
+                \def\yj@mode{3}%
+              \else
+                \ifdim\yj@va<\yj@margin
+                  \yj@tmpd=\yj@margin \advance\yj@tmpd by 1.0pt
+                  \ifdim\yj@dy<\yj@tmpd
+                    \ifdim\yj@dx<6pt \def\yj@mode{4}\else \def\yj@mode{2}\fi
+                  \else
+                    \ifdim\yj@ye>\yj@ys
+                      \coordinate (yj-M) at ($(yj-S) + (0pt, {\the\yj@margin})$);
+                    \else
+                      \coordinate (yj-M) at ($(yj-S) + (0pt, {-\the\yj@margin})$);
+                    \fi
+                    \yj@va=\yj@margin
+                    \yj@vb=\yj@dy \advance\yj@vb by -\yj@margin
+                    \def\yj@mode{0}%
+                  \fi
+                \else
+                  \ifdim\yj@vb<0.5pt
+                    \ifdim\yj@dx<6pt \def\yj@mode{4}\else \def\yj@mode{2}\fi
+                  \else
+                    \def\yj@mode{0}%
+                  \fi
+                \fi
+              \fi
+            \else\ifx\yj@type\yj@c@both
+              \ifdim\yj@vmin<\yj@margin \def\yj@mode{3}\else \def\yj@mode{0}\fi
+            \else
+              \ifdim\yj@vmin<0.5pt \def\yj@mode{3}\else \def\yj@mode{0}\fi
+            \fi\fi\fi
+            \ifnum\yj@mode=3\relax
+              \ifdim\yj@dx<12pt \def\yj@mode{4}\fi
+            \fi
+          \fi\fi\fi\fi
           \ifcase\yj@mode\relax
             % 0: 縦Z型
-            \yj@tmpd=\yj@va
-            \ifx\yj@type\yj@c@rev \advance\yj@tmpd by -3.8pt
-            \else\ifx\yj@type\yj@c@both \advance\yj@tmpd by -3.8pt
-            \else \divide\yj@tmpd by 2
-            \fi\fi
-            \yj@rc=\yj@vb
-            \ifx\yj@type\yj@c@fwd \advance\yj@rc by -3.8pt
-            \else\ifx\yj@type\yj@c@both \advance\yj@rc by -3.8pt
-            \else \divide\yj@rc by 2
-            \fi\fi
-            \ifdim\yj@tmpd<\yj@rc \yj@rc=\yj@tmpd \fi
-            \ifdim\yj@rc>2pt \yj@rc=2pt \fi
-            \yj@tmpd=\yj@dx \divide\yj@tmpd by 3
-            \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
-            \ifdim\yj@rc<0pt \yj@rc=0pt \fi
-            \ifnum\yj@haslbl=1\relax
-              \draw[yj/@path, rounded corners=\the\yj@rc]
-                (yj-S) -- (yj-S |- yj-M) -- node[yj/@lbl]{\yj@text} (yj-E |- yj-M) -- (yj-E);
+            \ifx\yj@rad\yj@c@auto
+              \yj@tmpd=\yj@va
+              \ifx\yj@type\yj@c@rev \advance\yj@tmpd by -\yj@tiplen \advance\yj@tmpd by -0.2pt
+              \else\ifx\yj@type\yj@c@both \advance\yj@tmpd by -\yj@tiplen \advance\yj@tmpd by -0.2pt
+              \else \divide\yj@tmpd by 2
+              \fi\fi
+              \yj@rc=\yj@vb
+              \ifx\yj@type\yj@c@fwd \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+              \else\ifx\yj@type\yj@c@both \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+              \else \divide\yj@rc by 2
+              \fi\fi
+              \ifdim\yj@tmpd<\yj@rc \yj@rc=\yj@tmpd \fi
+              \ifdim\yj@rc>2pt \yj@rc=2pt \fi
+              \yj@tmpd=\yj@dx \divide\yj@tmpd by 3
+              \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
+              \ifdim\yj@rc<0pt \yj@rc=0pt \fi
             \else
-              \draw[yj/@path, rounded corners=\the\yj@rc]
-                (yj-S) -- (yj-S |- yj-M) -- (yj-E |- yj-M) -- (yj-E);
+              \yj@rc=\yj@rad\relax
+              \ifdim\yj@rc<0pt \yj@rc=0pt \fi
+            \fi
+            \ifnum\yj@dblmode=1\relax
+              \yj@setdblrc
+              \yj@stroke@pair{(yj-S) -- (yj-S |- yj-M) --}{(yj-E |- yj-M) -- (yj-E)}
+                {($(yj-S)+({\yj@dsx*0.7pt},0pt)$) {[rounded corners=\the\yj@rci] -- ($(yj-S |- yj-M)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$)} {[rounded corners=\the\yj@rco] -- ($(yj-E |- yj-M)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$)} -- ($(yj-E)+({\yj@dsx*0.7pt},0pt)$)}
+                {($(yj-S)+({-\yj@dsx*0.7pt},0pt)$) {[rounded corners=\the\yj@rco] -- ($(yj-S |- yj-M)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$)} {[rounded corners=\the\yj@rci] -- ($(yj-E |- yj-M)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$)} -- ($(yj-E)+({-\yj@dsx*0.7pt},0pt)$)}
+            \else
+              \yj@stroke{rounded corners=\the\yj@rc}{(yj-S) -- (yj-S |- yj-M) --}{(yj-E |- yj-M) -- (yj-E)}
             \fi
           \or
             % 1: 終点L字
-            \yj@rc=\yj@dy \advance\yj@rc by -3.8pt
-            \ifdim\yj@rc>2pt \yj@rc=2pt \fi
-            \yj@tmpd=\yj@dx \divide\yj@tmpd by 3
-            \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
-            \ifdim\yj@rc<0pt \yj@rc=0pt \fi
-            \ifnum\yj@haslbl=1\relax
-              \draw[yj/@path, rounded corners=\the\yj@rc]
-                (yj-S) -- node[yj/@lbl]{\yj@text} (yj-E |- yj-S) -- (yj-E);
+            \ifx\yj@rad\yj@c@auto
+              \yj@rc=\yj@dy \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+              \ifdim\yj@rc>2pt \yj@rc=2pt \fi
+              \yj@tmpd=\yj@dx \divide\yj@tmpd by 3
+              \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
+              \ifdim\yj@rc<0pt \yj@rc=0pt \fi
             \else
-              \draw[yj/@path, rounded corners=\the\yj@rc]
-                (yj-S) -- (yj-E |- yj-S) -- (yj-E);
+              \yj@rc=\yj@rad\relax
+              \ifdim\yj@rc<0pt \yj@rc=0pt \fi
+            \fi
+            \ifnum\yj@dblmode=1\relax
+              \yj@setdblrc
+              \yj@stroke@pair{(yj-S) --}{(yj-E |- yj-S) -- (yj-E)}
+                {($(yj-S)+(0pt,{\yj@dsy*0.7pt})$) {[rounded corners=\the\yj@rci] -- ($(yj-E |- yj-S)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$)} -- ($(yj-E)+({-\yj@dsx*0.7pt},0pt)$)}
+                {($(yj-S)+(0pt,{-\yj@dsy*0.7pt})$) {[rounded corners=\the\yj@rco] -- ($(yj-E |- yj-S)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$)} -- ($(yj-E)+({\yj@dsx*0.7pt},0pt)$)}
+            \else
+              \yj@stroke{rounded corners=\the\yj@rc}{(yj-S) --}{(yj-E |- yj-S) -- (yj-E)}
             \fi
           \or
             % 2: 始点L字
-            \yj@rc=\yj@dy \advance\yj@rc by -3.8pt
-            \ifdim\yj@rc>2pt \yj@rc=2pt \fi
-            \yj@tmpd=\yj@dx \divide\yj@tmpd by 3
-            \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
-            \ifdim\yj@rc<0pt \yj@rc=0pt \fi
-            \ifnum\yj@haslbl=1\relax
-              \draw[yj/@path, rounded corners=\the\yj@rc]
-                (yj-S) -- (yj-S |- yj-E) -- node[yj/@lbl]{\yj@text} (yj-E);
+            \ifx\yj@rad\yj@c@auto
+              \yj@rc=\yj@dy \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+              \ifdim\yj@rc>2pt \yj@rc=2pt \fi
+              \yj@tmpd=\yj@dx \divide\yj@tmpd by 3
+              \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
+              \ifdim\yj@rc<0pt \yj@rc=0pt \fi
             \else
-              \draw[yj/@path, rounded corners=\the\yj@rc]
-                (yj-S) -- (yj-S |- yj-E) -- (yj-E);
+              \yj@rc=\yj@rad\relax
+              \ifdim\yj@rc<0pt \yj@rc=0pt \fi
+            \fi
+            \ifnum\yj@dblmode=1\relax
+              \yj@setdblrc
+              \yj@stroke@pair{(yj-S) -- (yj-S |- yj-E) --}{(yj-E)}
+                {($(yj-S)+({\yj@dsx*0.7pt},0pt)$) {[rounded corners=\the\yj@rci] -- ($(yj-S |- yj-E)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$)} -- ($(yj-E)+(0pt,{-\yj@dsy*0.7pt})$)}
+                {($(yj-S)+({-\yj@dsx*0.7pt},0pt)$) {[rounded corners=\the\yj@rco] -- ($(yj-S |- yj-E)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$)} -- ($(yj-E)+(0pt,{\yj@dsy*0.7pt})$)}
+            \else
+              \yj@stroke{rounded corners=\the\yj@rc}{(yj-S) -- (yj-S |- yj-E) --}{(yj-E)}
             \fi
           \or
             % 3: 水平進入Z型
-            \yj@rc=\yj@dy \divide\yj@rc by 3
-            \ifdim\yj@rc>1.5pt \yj@rc=1.5pt \fi
-            \ifdim\yj@rc<0pt \yj@rc=0pt \fi
-            \ifnum\yj@haslbl=1\relax
-              \draw[yj/@path, rounded corners=\the\yj@rc]
-                (yj-S) -- (yj-M |- yj-S) -- node[yj/@lbl]{\yj@text} (yj-M |- yj-E) -- (yj-E);
+            \ifx\yj@rad\yj@c@auto
+              \yj@rc=\yj@dy \divide\yj@rc by 3
+              \ifdim\yj@rc>1.5pt \yj@rc=1.5pt \fi
+              \yj@tmpd=\yj@dx \divide\yj@tmpd by 4
+              \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
+              \ifdim\yj@rc<0pt \yj@rc=0pt \fi
             \else
-              \draw[yj/@path, rounded corners=\the\yj@rc]
-                (yj-S) -- (yj-M |- yj-S) -- (yj-M |- yj-E) -- (yj-E);
+              \yj@rc=\yj@rad\relax
+              \ifdim\yj@rc<0pt \yj@rc=0pt \fi
+            \fi
+            \ifnum\yj@dblmode=1\relax
+              \yj@setdblrc
+              \yj@stroke@pair{(yj-S) -- (yj-M |- yj-S) --}{(yj-M |- yj-E) -- (yj-E)}
+                {($(yj-S)+(0pt,{\yj@dsy*0.7pt})$) {[rounded corners=\the\yj@rci] -- ($(yj-M |- yj-S)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$)} {[rounded corners=\the\yj@rco] -- ($(yj-M |- yj-E)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$)} -- ($(yj-E)+(0pt,{\yj@dsy*0.7pt})$)}
+                {($(yj-S)+(0pt,{-\yj@dsy*0.7pt})$) {[rounded corners=\the\yj@rco] -- ($(yj-M |- yj-S)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$)} {[rounded corners=\the\yj@rci] -- ($(yj-M |- yj-E)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$)} -- ($(yj-E)+(0pt,{-\yj@dsy*0.7pt})$)}
+            \else
+              \yj@stroke{rounded corners=\the\yj@rc}{(yj-S) -- (yj-M |- yj-S) --}{(yj-M |- yj-E) -- (yj-E)}
             \fi
           \else
             % 4: 直線フォールバック
-            \ifnum\yj@haslbl=1\relax
-              \draw[yj/@path] (yj-S) -- node[yj/@lbl]{\yj@text} (yj-E);
+            \ifnum\yj@dblmode=1\relax
+              \yj@stroke@pair{(yj-S) --}{(yj-E)}
+                {($(yj-S)!0.7pt!90:(yj-E)$) -- ($(yj-E)!0.7pt!-90:(yj-S)$)}
+                {($(yj-S)!0.7pt!-90:(yj-E)$) -- ($(yj-E)!0.7pt!90:(yj-S)$)}
             \else
-              \draw[yj/@path] (yj-S) -- (yj-E);
+              \yj@stroke{}{(yj-S) --}{(yj-E)}
             \fi
           \fi
         \else
           \coordinate (yj-Cs) at ($(yj-S) + (0pt, {\yj@sign*(\yj@height)})$);
           \coordinate (yj-Ce) at ($(yj-E) + (0pt, {\yj@sign*(\yj@height)})$);
-          \yj@va=\yj@height\relax
-          \ifdim\yj@va<0pt \yj@va=-\yj@va \fi
-          \yj@rc=\yj@va
-          \ifx\yj@type\yj@c@fwd \advance\yj@rc by -3.8pt
-          \else\ifx\yj@type\yj@c@rev \advance\yj@rc by -3.8pt
-          \else\ifx\yj@type\yj@c@both \advance\yj@rc by -3.8pt
-          \else \divide\yj@rc by 2
-          \fi\fi\fi
-          \ifdim\yj@rc>2pt \yj@rc=2pt \fi
-          \yj@tmpd=\yj@dx \divide\yj@tmpd by 3
-          \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
-          \ifdim\yj@rc<0pt \yj@rc=0pt \fi
-          \ifnum\yj@haslbl=1\relax
-            \draw[yj/@path, rounded corners=\the\yj@rc]
-              (yj-S) -- (yj-Cs) -- node[yj/@lbl]{\yj@text} (yj-Ce) -- (yj-E);
+          \ifx\yj@rad\yj@c@auto
+            \yj@va=\yj@height\relax
+            \ifdim\yj@va<0pt \yj@va=-\yj@va \fi
+            \yj@rc=\yj@va
+            \ifx\yj@type\yj@c@fwd \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+            \else\ifx\yj@type\yj@c@rev \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+            \else\ifx\yj@type\yj@c@both \advance\yj@rc by -\yj@tiplen \advance\yj@rc by -0.2pt
+            \else \divide\yj@rc by 2
+            \fi\fi\fi
+            \ifdim\yj@rc>2pt \yj@rc=2pt \fi
+            \yj@tmpd=\yj@dx \divide\yj@tmpd by 3
+            \ifdim\yj@rc>\yj@tmpd \yj@rc=\yj@tmpd \fi
+            \ifdim\yj@rc<0pt \yj@rc=0pt \fi
           \else
-            \draw[yj/@path, rounded corners=\the\yj@rc]
-              (yj-S) -- (yj-Cs) -- (yj-Ce) -- (yj-E);
+            \yj@rc=\yj@rad\relax
+            \ifdim\yj@rc<0pt \yj@rc=0pt \fi
+          \fi
+          \ifnum\yj@dblmode=1\relax
+            \yj@setdblrc
+            \yj@stroke@pair{(yj-S) -- (yj-Cs) --}{(yj-Ce) -- (yj-E)}
+              {[rounded corners=\the\yj@rco] ($(yj-S)+({-\yj@dsx*0.7pt},0pt)$) -- ($(yj-Cs)+({-\yj@dsx*0.7pt},{\yj@sign*0.7pt})$) -- ($(yj-Ce)+({\yj@dsx*0.7pt},{\yj@sign*0.7pt})$) -- ($(yj-E)+({\yj@dsx*0.7pt},0pt)$)}
+              {[rounded corners=\the\yj@rci] ($(yj-S)+({\yj@dsx*0.7pt},0pt)$) -- ($(yj-Cs)+({\yj@dsx*0.7pt},{-\yj@sign*0.7pt})$) -- ($(yj-Ce)+({-\yj@dsx*0.7pt},{-\yj@sign*0.7pt})$) -- ($(yj-E)+({-\yj@dsx*0.7pt},0pt)$)}
+          \else
+            \yj@stroke{rounded corners=\the\yj@rc}{(yj-S) -- (yj-Cs) --}{(yj-Ce) -- (yj-E)}
           \fi
         \fi
       \else
+        % 曲線（デフォルト）
         \ifnum\yj@cross=1\relax
-          \coordinate (yj-M) at ($(yj-S)!0.5!(yj-E) + (0pt, {\yj@midshift})$);
+          \yj@calcM
           \pgfextracty{\yj@ym}{\pgfpointanchor{yj-M}{center}}%
           \yj@va=\yj@ym \advance\yj@va by -\yj@ys
           \ifdim\yj@va<0pt \yj@va=-\yj@va \fi
@@ -482,41 +1023,44 @@
           \ifdim\yj@vb<0pt \yj@vb=-\yj@vb \fi
           \ifdim\yj@va<\yj@vb \yj@vmin=\yj@va \else \yj@vmin=\yj@vb \fi
           \def\yj@chz{0}%
-          \ifdim\yj@vmin<4.5pt
-            \ifdim\yj@dx<12pt \else \def\yj@chz{1}\fi
-          \fi
+          \ifx\yj@route\yj@c@zh
+            \def\yj@chz{1}%
+          \else\ifx\yj@route\yj@c@zv
+            \def\yj@chz{0}%
+          \else
+            \ifdim\yj@vmin<\yj@margin
+              \ifdim\yj@dx<12pt \else \def\yj@chz{1}\fi
+            \fi
+          \fi\fi
           \ifnum\yj@chz=1\relax
-            \ifnum\yj@haslbl=1\relax
-              \draw[yj/@path]
-                (yj-S) .. controls (yj-M |- yj-S) and (yj-M |- yj-E) ..
-                node[yj/@lbl]{\yj@text} (yj-E);
+            \ifnum\yj@dblmode=1\relax
+              \yj@stroke@pair{(yj-S) .. controls (yj-M |- yj-S) and (yj-M |- yj-E) ..}{(yj-E)}
+                {($(yj-S)+(0pt,{\yj@dsy*0.7pt})$) .. controls ($(yj-M |- yj-S)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$) and ($(yj-M |- yj-E)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$) .. ($(yj-E)+(0pt,{\yj@dsy*0.7pt})$)}
+                {($(yj-S)+(0pt,{-\yj@dsy*0.7pt})$) .. controls ($(yj-M |- yj-S)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$) and ($(yj-M |- yj-E)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$) .. ($(yj-E)+(0pt,{-\yj@dsy*0.7pt})$)}
             \else
-              \draw[yj/@path]
-                (yj-S) .. controls (yj-M |- yj-S) and (yj-M |- yj-E) .. (yj-E);
+              \yj@stroke{}{(yj-S) .. controls (yj-M |- yj-S) and (yj-M |- yj-E) ..}{(yj-E)}
             \fi
           \else
-            \ifnum\yj@haslbl=1\relax
-              \draw[yj/@path]
-                (yj-S) .. controls (yj-S |- yj-M) and (yj-E |- yj-M) ..
-                node[yj/@lbl]{\yj@text} (yj-E);
+            \ifnum\yj@dblmode=1\relax
+              \yj@stroke@pair{(yj-S) .. controls (yj-S |- yj-M) and (yj-E |- yj-M) ..}{(yj-E)}
+                {($(yj-S)+({\yj@dsx*0.7pt},0pt)$) .. controls ($(yj-S |- yj-M)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$) and ($(yj-E |- yj-M)+({\yj@dsx*0.7pt},{-\yj@dsy*0.7pt})$) .. ($(yj-E)+({\yj@dsx*0.7pt},0pt)$)}
+                {($(yj-S)+({-\yj@dsx*0.7pt},0pt)$) .. controls ($(yj-S |- yj-M)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$) and ($(yj-E |- yj-M)+({-\yj@dsx*0.7pt},{\yj@dsy*0.7pt})$) .. ($(yj-E)+({-\yj@dsx*0.7pt},0pt)$)}
             \else
-              \draw[yj/@path]
-                (yj-S) .. controls (yj-S |- yj-M) and (yj-E |- yj-M) .. (yj-E);
+              \yj@stroke{}{(yj-S) .. controls (yj-S |- yj-M) and (yj-E |- yj-M) ..}{(yj-E)}
             \fi
           \fi
         \else
           \coordinate (yj-C1) at ($(yj-S)!\yj@cflat!(yj-E) + (0pt, {\yj@sign*1.3333*(\yj@height)})$);
           \coordinate (yj-C2) at ($(yj-E)!\yj@cflat!(yj-S) + (0pt, {\yj@sign*1.3333*(\yj@height)})$);
-          \ifnum\yj@haslbl=1\relax
-            \draw[yj/@path]
-              (yj-S) .. controls (yj-C1) and (yj-C2) ..
-              node[yj/@lbl]{\yj@text} (yj-E);
+          \ifnum\yj@dblmode=1\relax
+            \yj@stroke@pair{(yj-S) .. controls (yj-C1) and (yj-C2) ..}{(yj-E)}
+              {($(yj-S)+({-\yj@dsx*0.7pt},0pt)$) .. controls ($(yj-C1)+({-\yj@dsx*0.5pt},{\yj@sign*0.7pt})$) and ($(yj-C2)+({\yj@dsx*0.5pt},{\yj@sign*0.7pt})$) .. ($(yj-E)+({\yj@dsx*0.7pt},0pt)$)}
+              {($(yj-S)+({\yj@dsx*0.7pt},0pt)$) .. controls ($(yj-C1)+({\yj@dsx*0.5pt},{-\yj@sign*0.7pt})$) and ($(yj-C2)+({-\yj@dsx*0.5pt},{-\yj@sign*0.7pt})$) .. ($(yj-E)+({-\yj@dsx*0.7pt},0pt)$)}
           \else
-            \draw[yj/@path]
-              (yj-S) .. controls (yj-C1) and (yj-C2) .. (yj-E);
+            \yj@stroke{}{(yj-S) .. controls (yj-C1) and (yj-C2) ..}{(yj-E)}
           \fi
         \fi
-      \fi\fi
+      \fi\fi\fi\fi
     \end{tikzpicture}%
   \fi
   \endgroup
@@ -526,12 +1070,13 @@
   \ifvmode
     \edef\yj@pd{\the\prevdepth}%
     \nointerlineskip
-    \vbox to 0pt{\vss\hbox to 0pt{\yj@draw{#1}{#2}{#3}\hss}}%
+    \moveright\@totalleftmargin\vbox to 0pt{\vss\hbox to 0pt{\yj@invmodetrue\yj@draw{#1}{#2}{#3}\hss}}%
     \prevdepth=\yj@pd\relax
   \else
-    \yj@draw{#1}{#2}{#3}%
+    \begingroup\yj@invmodefalse\yj@draw{#1}{#2}{#3}\endgroup
   \fi
   \ignorespaces
 }
+\let\mk\マーク
 
 \endinput

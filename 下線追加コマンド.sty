@@ -1457,7 +1457,11 @@
       \x{\daen}{normal[1][n]}%
       \x{\支柱}{normal[1][*o]}%
       \x{\fd}{fukidashi}%
+      \xx{\マーク}{mark}%
+      \x{\mk}{mark}%
       \x{\fdset}{skip[1][]}%
+      \xx{\uu}{normal[2][o]}%
+      \xx{\oo}{normal[2][o]}%
       \x{\四角品詞}{normal[1][o]}%
       \x{\英文中括弧A}{normal[1][o]}%
       \x{\英文中括弧B}{normal[1][o]}%
@@ -3112,7 +3116,7 @@
    \単発hKakkoAlph
    \単発hKakuAlph
    \単発Jikkan
-      \フォントサイズ \fsize \支柱 \fd \fdset \linelabel \daen
+      \フォントサイズ \fsize \支柱 \fd \fdset \マーク \mk \uu \oo \linelabel \daen
    \カメレオン化 \kakuSuji \Ⅰ \Ⅱ \Ⅲ
    \cedil \cedille
    \Lhyphen \Dhyphen
@@ -5348,6 +5352,15 @@
    \let\@uline@saved@protect\@empty
    \@uline@add@nonletter{\begingroup\@uline@reset@pattern#1{#2}\endgroup}%
    \@@uline}
+
+\def\@uline@mark#1{%
+   \@ifnextchar<{\@uline@mark@b}{\@uline@mark@b<>}}
+\def\@uline@mark@b<#1>{%
+   \@ifnextchar[{\@uline@mark@c{#1}}{\@uline@mark@c{#1}[]}}
+\def\@uline@mark@c#1[#2]#3{%
+   \let\@uline@saved@protect\@empty
+   \@@uline\nonletter{\yj@ulbegin{#1}{#2}}#3\nonletter{\yj@ulend{#1}{#2}}}
+
 \def\@uline@ajTsumesuji#1#2#3{% #1: \ajTsumesuji etc., #2: *, 1, 2, 3, 4
    \@uline@add@special@item@asjchar{#1#2{#3}}%
    \@@uline}
