@@ -1079,4 +1079,69 @@
 }
 \let\mk\マーク
 
+% \論理<色>[型]{語句}
+\def\yj@rdef#1#2#3#4#5{\expandafter\def\csname yj@rt@#1\endcsname{%
+  \def\yj@L{#2}\def\yj@R{#3}\def\yj@B{#4}\def\yj@O{#5}}}
+\yj@rdef{<-}{1}{0}{0}{0}
+\yj@rdef{->}{0}{1}{0}{0}
+\yj@rdef{<->}{1}{1}{0}{0}
+\yj@rdef{<=}{1}{0}{0}{1}
+\yj@rdef{=>}{0}{1}{0}{1}
+\yj@rdef{<=>}{1}{1}{0}{1}
+\yj@rdef{=}{0}{0}{1}{0}
+\yj@rdef{!=}{0}{0}{1}{0}
+\def\yj@c@neq{!=}
+\def\yj@over{3pt}
+\newcount\yj@ronrino
+\newsavebox\yj@ronribox
+\DeclareRobustCommand{\論理}{\@ifnextchar<{\yj@ronri@a}{\yj@ronri@a<black>}}
+\def\yj@ronri@a<#1>{\@ifnextchar[{\yj@ronri@b{#1}}{\yj@ronri@b{#1}[<-]}}
+\def\yj@ronri@b#1[#2]#3{\yj@ronribegin\nobreak#3\nobreak\yj@ronriend{#1}{#2}}
+\newcommand{\yj@ronribegin}{%
+  \leavevmode
+  \global\advance\yj@ronrino by 1
+  \tikz[remember picture, overlay, baseline=0pt]{\coordinate (yj@rs\the\yj@ronrino) at (0,0);}%
+}
+\newcommand{\yj@ronriend}[2]{%
+  \begingroup
+    \pgfkeys{/yajirushi, color=#1}%
+    \def\yj@tmp{#2}%
+    \@ifundefined{yj@rt@#2}{\errmessage{Unknown arrow type: #2}}{}%
+    \csname yj@rt@#2\endcsname
+    \sbox\yj@ronribox{Ag}%
+    \edef\yj@top{\the\dimexpr\ht\yj@ronribox-1.5pt\relax}%
+    \edef\yj@bot{\the\dimexpr-\dp\yj@ronribox+1.5pt\relax}%
+    \edef\yj@mid{\the\dimexpr(\ht\yj@ronribox-\dp\yj@ronribox)/2\relax}%
+    \edef\yj@htop{\the\dimexpr\yj@top+5pt\relax}%
+    \edef\yj@hbot{\the\dimexpr\yj@bot-5pt\relax}%
+    \tikz[remember picture, overlay, baseline=0pt]{%
+      \coordinate (yj@a) at (yj@rs\the\yj@ronrino);
+      \coordinate (yj@b) at (0pt,0pt);
+      \tikzset{yj/band/.style={fill=\yj@color!22, blend mode=multiply}}
+      \ifnum\yj@O=1 \tikzset{yj/band/.append style={draw=\yj@color!60, line width=0.6pt}}\fi
+      \ifnum\yj@B=1
+        \path[yj/band] ($(yj@a)+(0pt,\yj@top)$) rectangle ($(yj@b)+(0pt,\yj@mid+1.3pt)$);
+        \path[yj/band] ($(yj@a)+(0pt,\yj@mid-1.3pt)$) rectangle ($(yj@b)+(0pt,\yj@bot)$);
+      \else
+        \ifnum\yj@R=1
+          \def\yj@rp{-- ($(yj@b)+(\yj@over-8pt,\yj@top)$) -- ($(yj@b)+(\yj@over-8pt,\yj@htop)$)
+            -- ($(yj@b)+(\yj@over,\yj@mid)$) -- ($(yj@b)+(\yj@over-8pt,\yj@hbot)$) -- ($(yj@b)+(\yj@over-8pt,\yj@bot)$)}%
+        \else
+          \def\yj@rp{-- ($(yj@b)+(0pt,\yj@top)$) -- ($(yj@b)+(0pt,\yj@bot)$)}%
+        \fi
+        \ifnum\yj@L=1
+          \def\yj@lp{($(yj@a)+(8pt-\yj@over,\yj@bot)$) -- ($(yj@a)+(8pt-\yj@over,\yj@hbot)$) -- ($(yj@a)+(-\yj@over,\yj@mid)$)
+            -- ($(yj@a)+(8pt-\yj@over,\yj@htop)$) -- ($(yj@a)+(8pt-\yj@over,\yj@top)$)}%
+        \else
+          \def\yj@lp{($(yj@a)+(0pt,\yj@bot)$) -- ($(yj@a)+(0pt,\yj@top)$)}%
+        \fi
+        \path[yj/band] \yj@lp \yj@rp -- cycle;
+      \fi
+      \ifx\yj@tmp\yj@c@neq
+        \path[draw=\yj@color!45, line width=2.4pt, blend mode=multiply]
+          ($(yj@a)!0.5!(yj@b)+(-3.5pt,\yj@bot-2.5pt)$) -- ($(yj@a)!0.5!(yj@b)+(3.5pt,\yj@top+2.5pt)$);
+      \fi}%
+  \endgroup
+}
+
 \endinput

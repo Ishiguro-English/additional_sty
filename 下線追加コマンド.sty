@@ -1459,6 +1459,7 @@
       \x{\fd}{fukidashi}%
       \xx{\マーク}{mark}%
       \x{\mk}{mark}%
+      \xx{\論理}{ronri}%
       \x{\fdset}{skip[1][]}%
       \xx{\uu}{normal[2][o]}%
       \xx{\oo}{normal[2][o]}%
@@ -5360,6 +5361,14 @@
 \def\@uline@mark@c#1[#2]#3{%
    \let\@uline@saved@protect\@empty
    \@@uline\nonletter{\yj@ulbegin{#1}{#2}}#3\nonletter{\yj@ulend{#1}{#2}}}
+
+\def\@uline@ronri#1{%
+   \@ifnextchar<{\@uline@ronri@a}{\@uline@ronri@a<black>}}
+\def\@uline@ronri@a<#1>{%
+   \@ifnextchar[{\@uline@ronri@b{#1}}{\@uline@ronri@b{#1}[<-]}}
+\def\@uline@ronri@b#1[#2]#3{%
+   \let\@uline@saved@protect\@empty
+   \@@uline\nonletter{\yj@ronribegin}#3\nonletter{\yj@ronriend{#1}{#2}}}
 
 \def\@uline@ajTsumesuji#1#2#3{% #1: \ajTsumesuji etc., #2: *, 1, 2, 3, 4
    \@uline@add@special@item@asjchar{#1#2{#3}}%

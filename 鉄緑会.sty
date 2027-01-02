@@ -121,6 +121,17 @@
 \newenvironment{pt}[1]{\begin{組カラーボックス}{POINT}{#1}\mgfamily\fboxsep=1pt}{\end{組カラーボックス}}
 \newenvironment{tessokubox}[1]{\begin{組カラーボックス}{鉄則}{#1}\mgfamily}{\end{組カラーボックス}}
 \newenvironment{tessokubox*}[1]{\begin{長い組カラーボックス}{鉄則}{#1}\mgfamily}{\end{長い組カラーボックス}}
+\newsavebox{\upsidedownbox}
+\newenvironment{反転解答}{%
+  \vfill
+  \noindent
+  \begin{lrbox}{\upsidedownbox}%
+    \begin{minipage}{\linewidth}\段落下げ%
+}{%
+    \end{minipage}%
+  \end{lrbox}%
+  \rotatebox[origin=c]{180}{\usebox{\upsidedownbox}}%
+}
 %\NewDocumentCommand\pdf挿入{ O{} D<>{0pt} m O{} }%
 %  {%
 %    \ifthenelse{\equal{#1}{full}}
